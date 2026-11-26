@@ -59,7 +59,7 @@ Then bump nothing: `1.0.0+1` is right for the first upload. Every later upload n
 | Full description | `full_description.txt` | 4,000 | ready, about 1,100–1,300 chars |
 | App icon | `images/icon.png` | 512×512, 32-bit PNG, ≤1 MB | ready |
 | Feature graphic | `images/featureGraphic.png` | 1024×500, no transparency | ready, tagline in each language |
-| Phone screenshots | `images/phoneScreenshots/1–6.png` | 2–8, 9:16, ≥1080 px for best placement | **drafts**; replace with real captures (section 5) |
+| Phone screenshots | `images/phoneScreenshots/1–8.png` | 2–8, 9:16, ≥1080 px for best placement | ready: real Galaxy S22 captures, captions in each language (section 5) |
 
 Languages: **en-US** (default), **pt-BR**, **es-ES**, **fr-FR**, **de-DE**. Add each one under *Manage translations › Add your own translations* and paste its files.
 - If you want Latin America too, add **es-419** with the same Spanish files.
@@ -67,26 +67,23 @@ Languages: **en-US** (default), **pt-BR**, **es-ES**, **fr-FR**, **de-DE**. Add 
 
 ## 5. Screenshots: real captures from your phone
 
-The drafts in the folder use design images: they show the look, not the shipped app. Google expects screenshots of the real app, so capture 6 screens on the Galaxy S22 per language. Use Laboratory › Strava demo data so the activities look good, and add Francisco's own photo for the editor shots.
+Done on 20 Nov 2026: 8 captures from the Galaxy S22 (1080 x 2340, JPG) in `store/google-play/captures/en-US/`, framed and captioned for all five languages by `tool/store/make_play_screenshots.py` (1080 x 1920 PNGs). The other languages reuse the English captures with translated captions.
 
 | # | Screen | Caption (en) |
 |---|---|---|
 | 1 | Home with the templates carousel | Make posts like these |
-| 2 | Editor, a photo with the Inline Top theme | Your photo. Your stats. |
-| 3 | Editor, the sticker selected (handles showing) | Every stat, your way |
-| 4 | Editor with a Pro chart sticker (pace or heart rate) on the photo | Charts from your real data |
-| 5 | Share screen with Sticker only on | Share to Stories, or just the sticker |
-| 6 | Pro screen | Pay once. Keep it forever. |
+| 2 | Editor, a photo with a theme, sticker selected | Your photo. Your stats. |
+| 3 | Editor, chart stickers (Your data) | Charts from your real data |
+| 4 | Phrase and heart-rate chart in colour | Make it yours |
+| 5 | Route, start time and stamp | Your route, your way |
+| 6 | Photo effects | Photo effects in one tap |
+| 7 | Share without watermark (Pro) | Pay once. No watermark. |
+| 8 | Connect Strava or Health Connect | Connect Strava or Health Connect |
 
-How to capture:
-1. Plug the phone in. With Developer options › USB debugging on, run for each screen:
-   `adb exec-out screencap -p > store/google-play/captures/en-US/1.png`
-   (or take normal screenshots and copy them across).
-2. Switch the app's language (Settings › Language) and repeat into `captures/pt-BR/`, `es-ES/`, `fr-FR/` and `de-DE/`. A language without captures falls back to the English captures.
-3. Run `pip3 install pillow` (once), then:
-   `python3 tool/store/make_play_assets.py --shots store/google-play/captures`
-   This rewrites the icon, the feature graphics and the framed, captioned screenshots for all five languages.
-4. Hide the clock and battery clutter if you like: Developer options › System UI demo mode.
+To redo them:
+1. Capture each screen (normal phone screenshots, or `adb exec-out screencap -p > shot.png`) and save them as `store/google-play/captures/en-US/1.jpg` … `8.jpg` in the order above. For translated screens, put them in `captures/pt-BR/`, `es-ES/`, `fr-FR/` or `de-DE/`; a missing file falls back to English.
+2. Run `pip3 install pillow` (once), then `python3 tool/store/make_play_screenshots.py`. Captions live in its `SHOTS` table.
+3. The icon and feature graphics come from `python3 tool/store/make_play_assets.py`.
 
 ## 6. App content: every questionnaire and its answer
 

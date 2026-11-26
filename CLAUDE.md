@@ -582,6 +582,20 @@ guide (it supersedes section 5 of the release checklist).
   `tools:node="remove"`; WRITE_EXTERNAL_STORAGE max SDK 28 stays (gal).
   iOS: `NSPhotoLibraryUsageDescription` removed (Info.plist and the five
   InfoPlist.strings); `NSPhotoLibraryAddUsageDescription` stays.
+- Support page: `docs/support/index.html`, public at
+  https://franciscosouza.github.io/run4share/support/ (commit `23ea960`).
+- Store listing in `store/google-play/` (fastlane layout). Phone
+  screenshots: 8 real Galaxy S22 captures (`captures/en-US/N.jpg`)
+  framed and captioned in five languages by
+  `tool/store/make_play_screenshots.py`; `make_play_assets.py` now only
+  makes the icon and feature graphics. `store/strava-review/` holds the
+  screenshots sent with Strava's app review.
+- Closed test: 12 testers opted in on 26 Nov 2026 (Francisco); the
+  14 days end about 10 Dec 2026, then apply for production access
+  (`docs/google-play.md`).
+- `docs/ai_studio.md` + `design/AI Studio · *.png`: approved design for
+  an on-device AI Studio (Pro), not started; its "Phase 19" label is
+  stale (19 was taken).
 - `compileSdk = 36`, `targetSdk = 36` explicitly. Release bundle checked:
   targetSdkVersion 36, versionCode 1 / versionName 1.0.0, no READ_MEDIA_*
   and no AD_ID.

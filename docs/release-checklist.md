@@ -139,6 +139,8 @@ signed with the upload key (SHA-256 `DE:8D:3E:29:…:B0:D7`, matching
 
 ## 6. iOS (on the Mac)
 
+Superseded by `docs/app-store.md` (28 Nov 2026), the full guide.
+
 - Open `ios/Runner.xcworkspace` in Xcode, set the signing team; bundle ID
   is `com.run4share.app`.
 - App Store Connect: create the app and an in-app purchase,

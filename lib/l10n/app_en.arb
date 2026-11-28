@@ -57,7 +57,8 @@
     }
   },
   "settingsRate": "Rate run4share",
-  "settingsRateSubtitle": "On the App Store or Google Play",
+  "settingsRateSubtitleApple": "On the App Store",
+  "settingsRateSubtitlePlay": "On Google Play",
   "settingsInvite": "Invite a friend",
   "settingsInviteSubtitle": "Send your invite link",
   "settingsPrivacy": "Privacy policy",

@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import 'package:run4share/app/app_icons.dart';
 import 'package:run4share/app/links.dart';
 import 'package:run4share/app/material.dart';
+import 'package:run4share/app/platform.dart';
 import 'package:run4share/app/theme/app_colors.dart';
 import 'package:run4share/app/theme/app_spacing.dart';
 import 'package:run4share/features/editor/sticker_theme.dart';
@@ -23,7 +24,8 @@ class InviteScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
-    final link = AppLinks.playStore.toString();
+    // Settings shows Invite only when the store page is known.
+    final link = AppLinks.storePage(ref.read(platformProvider))!.toString();
     final message = '${l10n.inviteMessage} $link';
 
     return Scaffold(

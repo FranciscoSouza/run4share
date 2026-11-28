@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:in_app_review/in_app_review.dart';
+import 'package:run4share/app/links.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 /// What run4share asks of the phone outside itself, behind an interface so
@@ -61,12 +62,17 @@ class DeviceSystemActions implements SystemActions {
     if (await review.isAvailable()) {
       await review.requestReview();
     } else {
-      await review.openStoreListing();
+      await openStoreListing();
     }
   }
 
   @override
-  Future<void> openStoreListing() => InAppReview.instance.openStoreListing();
+  Future<void> openStoreListing() => InAppReview.instance.openStoreListing(
+        // Needed on iPhone; ignored on Android. Rate is hidden on iPhone
+        // while it's null.
+        // ignore: avoid_redundant_argument_values
+        appStoreId: AppLinks.appStoreId,
+      );
 }
 
 final systemActionsProvider = Provider<SystemActions>(

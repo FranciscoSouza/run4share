@@ -1,31 +1,52 @@
 #!/usr/bin/env python3
-"""Google Play phone screenshots for run4share: a headline and one line
-about the feature, over the real screen in a phone frame, on brand blue.
+"""Store phone screenshots for run4share: a headline and one line about
+the feature, over the real screen in a phone frame, on brand blue.
 
 Usage (from the repo root, Pillow installed):
-  python3 tool/store/make_play_screenshots.py
+  python3 tool/store/make_play_screenshots.py            # Google Play
+  python3 tool/store/make_play_screenshots.py --apple    # App Store
 
-Reads store/google-play/captures/<locale>/1.jpg ... 8.jpg (phone captures,
-1080 x 2340, in the order of SHOTS below; a locale without its own falls
-back to en-US) and writes store/google-play/metadata/android/<locale>/
-images/phoneScreenshots/1.png ... 8.png at 1080 x 1920 (9:16).
+Google Play: reads store/google-play/captures/<locale>/1.jpg ... 8.jpg
+(Galaxy S22 captures, 1080 x 2340, in the order of SHOTS below) and writes
+store/google-play/metadata/android/<locale>/images/phoneScreenshots/N.png
+at 1080 x 1920 (9:16).
+
+App Store: reads store/app-store/captures/<locale>/1.png ... 8.png (iPhone
+screenshots, any size, same order) and writes
+store/app-store/screenshots/<locale>/N.png at 1320 x 2868 (6.9" iPhone,
+which App Store Connect scales down for smaller iPhones). Shot 8 says
+Apple Health instead of Health Connect.
+
+A locale without its own capture falls back to en-US.
 """
+import argparse
+import glob
 import os
 
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-CAPTURES = os.path.join(ROOT, "store/google-play/captures")
-OUT = os.path.join(ROOT, "store/google-play/metadata/android")
 LOCALES = ["en-US", "pt-BR", "es-ES", "fr-FR", "de-DE"]
 
-W, H = 1080, 1920
+# Layout is drawn 1080 wide; Apple's taller canvas is drawn at 1080 x 2347
+# and scaled up to 1320 x 2868 when saved.
+W = 1080
+STORES = {
+    "play": dict(captures="store/google-play/captures", ext="jpg",
+                 out="store/google-play/metadata/android/{loc}/images/phoneScreenshots",
+                 h=1920, size=None, phone_w=740),
+    "apple": dict(captures="store/app-store/captures", ext="png",
+                  out="store/app-store/screenshots/{loc}",
+                  h=2347, size=(1320, 2868), phone_w=840),
+}
 TOP = (0, 119, 189)        # brand blue #0077BD
 BOTTOM = (0, 46, 74)       # deep blue
 WHITE = (255, 255, 255)
 
-# Android's status bar and navigation bar on the Galaxy S22 captures.
-CROP_TOP, CROP_BOTTOM = 96, 150
+# Status bar and navigation bar, as fractions of the capture's height:
+# Android (Galaxy S22, 1080 x 2340: 96 and 150 px) and iPhone (status bar
+# 59 pt of 874; the home indicator stays, it sits on the app's own bar).
+CROP = {"play": (96 / 2340, 150 / 2340), "apple": (59 / 874, 0)}
 
 # (headline, line about the feature) per screenshot, in capture order:
 # 1 Home, 2 a Pro theme on a photo, 3 charts (Your data), 4 phrase and
@@ -85,6 +106,16 @@ SHOTS = {
 }
 
 
+# Shot 8 on iPhone: the phone's own health source is Apple Health.
+APPLE_SHOT_8 = {
+    "en-US": ("Connect Strava or Apple Health", "Your latest workouts, ready the moment you finish."),
+    "pt-BR": ("Conecte o Strava ou o Apple Health", "Seus treinos mais recentes, prontos assim que você termina."),
+    "es-ES": ("Conecta Strava o Apple Health", "Tus últimos entrenos, listos en cuanto terminas."),
+    "fr-FR": ("Connecte Strava ou Apple Health", "Tes dernières séances, prêtes dès que tu termines."),
+    "de-DE": ("Verbinde Strava oder Apple Health", "Deine neuesten Workouts, bereit sobald du fertig bist."),
+}
+
+
 def font(name, size):
     return ImageFont.truetype(os.path.join(ROOT, "assets/fonts", name), size)
 
@@ -102,7 +133,7 @@ def wrap(draw, text, f, max_w):
     return lines
 
 
-def gradient():
+def gradient(H):
     img = Image.new("RGB", (W, H))
     d = ImageDraw.Draw(img)
     for y in range(H):
@@ -110,7 +141,7 @@ def gradient():
         d.line([(0, y), (W, y)], fill=tuple(int(a + (b - a) * t) for a, b in zip(TOP, BOTTOM)))
     # A soft light behind the phone.
     glow = Image.new("L", (W, H), 0)
-    ImageDraw.Draw(glow).ellipse((90, 520, W - 90, 1700), fill=70)
+    ImageDraw.Draw(glow).ellipse((90, 520, W - 90, H - 220), fill=70)
     glow = glow.filter(ImageFilter.GaussianBlur(160))
     img.paste(Image.new("RGB", (W, H), (60, 170, 230)), (0, 0), glow)
     return img
@@ -122,9 +153,10 @@ def rounded_mask(size, radius):
     return mask
 
 
-def phone(capture, width):
+def phone(capture, width, crop):
     shot = Image.open(capture).convert("RGB")
-    shot = shot.crop((0, CROP_TOP, shot.width, shot.height - CROP_BOTTOM))
+    top, bottom = (round(shot.height * f) for f in crop)
+    shot = shot.crop((0, top, shot.width, shot.height - bottom))
     scale = width / shot.width
     shot = shot.resize((width, int(shot.height * scale)), Image.LANCZOS)
     bezel, radius = 16, 56
@@ -135,10 +167,14 @@ def phone(capture, width):
     return body
 
 
-def screenshot(loc, n, capture, out):
-    img = gradient()
+def screenshot(store, loc, n, capture, out):
+    cfg = STORES[store]
+    H = cfg["h"]
+    img = gradient(H)
     d = ImageDraw.Draw(img)
     headline, line = SHOTS[loc][n - 1]
+    if store == "apple":
+        headline, line = APPLE_SHOT_8[loc] if n == 8 else (headline, line)
 
     size = 100
     f = font("BarlowCondensed-ExtraBoldItalic.ttf", size)
@@ -160,7 +196,7 @@ def screenshot(loc, n, capture, out):
         d.text(((W - w) / 2, y), text, font=fs, fill=(225, 238, 247))
         y += 52
 
-    body = phone(capture, 740)
+    body = phone(capture, cfg["phone_w"], CROP[store])
     top = max(y + 50, 470)
     shadow = Image.new("L", (W, H), 0)
     ImageDraw.Draw(shadow).rounded_rectangle(
@@ -169,22 +205,33 @@ def screenshot(loc, n, capture, out):
     shadow = shadow.filter(ImageFilter.GaussianBlur(40))
     img.paste(Image.new("RGB", (W, H), (0, 20, 35)), (0, 0), shadow)
     img.paste(body, ((W - body.width) // 2, top), body)
+    if cfg["size"]:
+        img = img.resize(cfg["size"], Image.LANCZOS)
     img.save(out, optimize=True)
 
 
 def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--apple", action="store_true", help="App Store screenshots")
+    store = "apple" if ap.parse_args().apple else "play"
+    cfg = STORES[store]
+    captures = os.path.join(ROOT, cfg["captures"])
     for loc in LOCALES:
-        dest = os.path.join(OUT, loc, "images/phoneScreenshots")
+        dest = os.path.join(ROOT, cfg["out"].format(loc=loc))
         os.makedirs(dest, exist_ok=True)
-        for old in os.listdir(dest):
-            if old.endswith(".png"):
-                os.remove(os.path.join(dest, old))
+        for old in glob.glob(os.path.join(dest, "*.png")):
+            os.remove(old)
+        made = 0
         for n in range(1, len(SHOTS[loc]) + 1):
-            src = os.path.join(CAPTURES, loc, f"{n}.jpg")
+            src = os.path.join(captures, loc, f"{n}.{cfg['ext']}")
             if not os.path.exists(src):
-                src = os.path.join(CAPTURES, "en-US", f"{n}.jpg")
-            screenshot(loc, n, src, os.path.join(dest, f"{n}.png"))
-        print(f"{loc}: {len(SHOTS[loc])} screenshots")
+                src = os.path.join(captures, "en-US", f"{n}.{cfg['ext']}")
+            if not os.path.exists(src):
+                print(f"  missing capture {n}: {src}")
+                continue
+            screenshot(store, loc, n, src, os.path.join(dest, f"{n}.png"))
+            made += 1
+        print(f"{loc}: {made} screenshots")
 
 
 if __name__ == "__main__":

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:run4share/app/brand.dart';
@@ -91,104 +92,109 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     final last = _page == _pageCount - 1;
     return Theme(
       data: AppTheme.dark,
-      child: PopScope(
-        canPop: _page == 0,
-        onPopInvokedWithResult: (didPop, _) {
-          if (!didPop && _page > 0) _goTo(_page - 1);
-        },
-        child: Scaffold(
-          backgroundColor: AppColors.neutral0,
-          body: SafeArea(
-            child: Column(
-              children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(24, 4, 12, 0),
-                  child: SizedBox(
-                    height: 48,
-                    child: Row(
-                      children: [
-                        const AppLogo(
-                          fontSize: 24,
-                          color: AppColors.neutral100,
-                        ),
-                        const Spacer(),
-                        if (last)
-                          const Padding(
-                            padding: EdgeInsets.only(right: 12),
-                            child: ProBadge(),
-                          )
-                        else
-                          TextButton(
-                            onPressed: _finish,
-                            style: TextButton.styleFrom(
-                              foregroundColor: AppColors.neutral80,
+      // No app bar here, so the status bar is set by hand: light icons on
+      // the dark page (they were dark on dark on iPhone).
+      child: AnnotatedRegion<SystemUiOverlayStyle>(
+        value: SystemUiOverlayStyle.light,
+        child: PopScope(
+          canPop: _page == 0,
+          onPopInvokedWithResult: (didPop, _) {
+            if (!didPop && _page > 0) _goTo(_page - 1);
+          },
+          child: Scaffold(
+            backgroundColor: AppColors.neutral0,
+            body: SafeArea(
+              child: Column(
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(24, 4, 12, 0),
+                    child: SizedBox(
+                      height: 48,
+                      child: Row(
+                        children: [
+                          const AppLogo(
+                            fontSize: 24,
+                            color: AppColors.neutral100,
+                          ),
+                          const Spacer(),
+                          if (last)
+                            const Padding(
+                              padding: EdgeInsets.only(right: 12),
+                              child: ProBadge(),
+                            )
+                          else
+                            TextButton(
+                              onPressed: _finish,
+                              style: TextButton.styleFrom(
+                                foregroundColor: AppColors.neutral80,
+                              ),
+                              child: Text(
+                                l10n.onboardingSkip,
+                                style: AppText.button,
+                              ),
                             ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  Expanded(
+                    child: PageView(
+                      controller: _pages,
+                      onPageChanged: (page) => setState(() => _page = page),
+                      children: [
+                        for (var i = 1; i <= _pageCount; i++) _Page(page: i),
+                      ],
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(24, 16, 24, 16),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        _Dots(page: _page),
+                        const SizedBox(height: 20),
+                        SizedBox(
+                          width: double.infinity,
+                          height: 56,
+                          child: FilledButton(
+                            style: FilledButton.styleFrom(
+                              backgroundColor: AppColors.primary50,
+                              foregroundColor: AppColors.neutral100,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(14),
+                              ),
+                              textStyle: AppText.button.copyWith(fontSize: 17),
+                            ),
+                            onPressed: last ? _finish : () => _goTo(_page + 1),
                             child: Text(
-                              l10n.onboardingSkip,
-                              style: AppText.button,
+                              last ? l10n.onboardingStart : l10n.onboardingNext,
+                            ),
+                          ),
+                        ),
+                        if (last)
+                          FutureBuilder<ProOffer?>(
+                            future: _offer,
+                            builder: (context, snapshot) => TextButton(
+                              onPressed: () => _finish(seePro: true),
+                              style: TextButton.styleFrom(
+                                foregroundColor: AppColors.neutral90,
+                                minimumSize: const Size.fromHeight(48),
+                              ),
+                              child: Text(
+                                switch (snapshot.data) {
+                                  final offer? =>
+                                    l10n.onboardingSeeProPrice(offer.price),
+                                  null => l10n.onboardingSeePro,
+                                },
+                                style: AppText.button,
+                              ),
                             ),
                           ),
                       ],
                     ),
                   ),
-                ),
-                Expanded(
-                  child: PageView(
-                    controller: _pages,
-                    onPageChanged: (page) => setState(() => _page = page),
-                    children: [
-                      for (var i = 1; i <= _pageCount; i++) _Page(page: i),
-                    ],
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(24, 16, 24, 16),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      _Dots(page: _page),
-                      const SizedBox(height: 20),
-                      SizedBox(
-                        width: double.infinity,
-                        height: 56,
-                        child: FilledButton(
-                          style: FilledButton.styleFrom(
-                            backgroundColor: AppColors.primary50,
-                            foregroundColor: AppColors.neutral100,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(14),
-                            ),
-                            textStyle: AppText.button.copyWith(fontSize: 17),
-                          ),
-                          onPressed: last ? _finish : () => _goTo(_page + 1),
-                          child: Text(
-                            last ? l10n.onboardingStart : l10n.onboardingNext,
-                          ),
-                        ),
-                      ),
-                      if (last)
-                        FutureBuilder<ProOffer?>(
-                          future: _offer,
-                          builder: (context, snapshot) => TextButton(
-                            onPressed: () => _finish(seePro: true),
-                            style: TextButton.styleFrom(
-                              foregroundColor: AppColors.neutral90,
-                              minimumSize: const Size.fromHeight(48),
-                            ),
-                            child: Text(
-                              switch (snapshot.data) {
-                                final offer? =>
-                                  l10n.onboardingSeeProPrice(offer.price),
-                                null => l10n.onboardingSeePro,
-                              },
-                              style: AppText.button,
-                            ),
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),

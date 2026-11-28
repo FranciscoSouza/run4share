@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:run4share/app/links.dart';
 import 'package:run4share/app/material.dart';
+import 'package:run4share/app/platform.dart';
 import 'package:run4share/features/invite/invite_screen.dart';
 import 'package:run4share/features/settings/settings_screen.dart';
 
@@ -17,11 +18,15 @@ void main() {
   Future<void> openSettings(
     WidgetTester tester, {
     bool hasAppLanguageScreen = true,
+    TargetPlatform platform = TargetPlatform.android,
   }) async {
     system = FakeSystemActions(hasAppLanguageScreen: hasAppLanguageScreen);
     share = FakeShareActions();
     await tester.pumpApp(
-      overrides: baseOverrides(system: system, share: share),
+      overrides: [
+        ...baseOverrides(system: system, share: share),
+        platformProvider.overrideWithValue(platform),
+      ],
     );
     await tester.tap(find.byTooltip('Settings'));
     await settle(tester);
@@ -112,5 +117,28 @@ void main() {
     await settle(tester);
     expect(share.texts.single, contains(AppLinks.playStore.toString()));
     expect(share.texts.single, startsWith('I use run4share'));
+  });
+
+  testWidgets(
+      'iPhone: no Google Play anywhere, and no Rate or Invite '
+      'until the App Store ID is known', (tester) async {
+    await openSettings(tester, platform: TargetPlatform.iOS);
+    await tester.scrollUntilVisible(
+      find.text('Privacy policy'),
+      200,
+      scrollable: find
+          .descendant(
+            of: find.byType(SettingsScreen),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+    expect(find.textContaining('Google Play'), findsNothing);
+    if (AppLinks.appStoreId == null) {
+      expect(find.text('Rate run4share'), findsNothing);
+      expect(find.text('Invite a friend'), findsNothing);
+    } else {
+      expect(find.text('On the App Store'), findsOneWidget);
+    }
   });
 }

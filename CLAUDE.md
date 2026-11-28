@@ -600,6 +600,32 @@ guide (it supersedes section 5 of the release checklist).
   targetSdkVersion 36, versionCode 1 / versionName 1.0.0, no READ_MEDIA_*
   and no AD_ID.
 
+**App Store prep (28 Nov 2026):** on `support-page`, from
+`docs/app-store.md` (Francisco's full App Store guide; supersedes the
+checklist's iOS section). Francisco has the Apple Developer account and
+an iPhone for TestFlight.
+- iPhone only (Francisco): `TARGETED_DEVICE_FAMILY = 1`, iPad
+  orientations removed. `ITSAppUsesNonExemptEncryption` false.
+  `ios/Runner/PrivacyInfo.xcprivacy` (no tracking, nothing collected,
+  file timestamps C617.1, UserDefaults CA92.1), added with the xcodeproj
+  gem.
+- Signing: no `DEVELOPMENT_TEAM` yet; Francisco sets the team in Xcode
+  (guide step 2) or gives the Team ID.
+- Store links by platform: `AppLinks.storePage` (Play on Android, App
+  Store on iPhone); `AppLinks.appStoreId` is null until App Store Connect
+  gives the numeric ID, and while null Rate and Invite are hidden on
+  iPhone. Rate subtitle split into `settingsRateSubtitleApple` /
+  `Play` (no "Google Play" on iPhone).
+- Onboarding sets light status-bar icons (were dark on dark on iPhone).
+- `store/app-store/metadata/<locale>/` (fastlane deliver layout):
+  name, subtitle, promotional text, keywords, description (Apple Health
+  instead of Health Connect), support and privacy URLs.
+  `make_play_screenshots.py --apple` frames iPhone captures
+  (`store/app-store/captures/en-US/N.png`) at 1320 x 2868; captures not
+  taken yet (Francisco, from the TestFlight build).
+- Unsigned release archive builds; not yet signed, uploaded or run on a
+  real iPhone.
+
 ## Decisions already taken (do not reopen without asking)
 
 - Clean start: nothing from `~/development/src/run_sharing` (older

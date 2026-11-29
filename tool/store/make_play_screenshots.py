@@ -14,8 +14,8 @@ at 1080 x 1920 (9:16).
 App Store: reads store/app-store/captures/<locale>/1.png ... 8.png (iPhone
 screenshots, any size, same order) and writes
 store/app-store/screenshots/<locale>/N.png at 1320 x 2868 (6.9" iPhone,
-which App Store Connect scales down for smaller iPhones). Shot 8 says
-Apple Health instead of Health Connect.
+which App Store Connect scales down for smaller iPhones). Its captions are
+APPLE_SHOTS; finished images (not phone screens) are drawn as cards.
 
 A locale without its own capture falls back to en-US.
 """
@@ -106,13 +106,62 @@ SHOTS = {
 }
 
 
-# Shot 8 on iPhone: the phone's own health source is Apple Health.
-APPLE_SHOT_8 = {
-    "en-US": ("Connect Strava or Apple Health", "Your latest workouts, ready the moment you finish."),
-    "pt-BR": ("Conecte o Strava ou o Apple Health", "Seus treinos mais recentes, prontos assim que você termina."),
-    "es-ES": ("Conecta Strava o Apple Health", "Tus últimos entrenos, listos en cuanto terminas."),
-    "fr-FR": ("Connecte Strava ou Apple Health", "Tes dernières séances, prêtes dès que tu termines."),
-    "de-DE": ("Verbinde Strava oder Apple Health", "Deine neuesten Workouts, bereit sobald du fertig bist."),
+# App Store set (iPhone captures, 29 Nov 2026): 1 Home, 2 editor, 3-6
+# finished images (heart-rate chart; phrase and start time; record label
+# and route; race bib and splits), 7 My Creations, 8 connect Strava. A
+# capture that isn't phone-shaped (a finished image) is drawn as a card,
+# not inside a phone.
+APPLE_SHOTS = {
+    "en-US": [
+        SHOTS["en-US"][0],
+        SHOTS["en-US"][1],
+        ("Charts from your real data", "Heart rate, pace, elevation and splits from your workouts."),
+        ("Make it yours", "Phrases, start time and colours on your photo."),
+        ("Your route, your records", "Your route and automatic labels like Record and Race day."),
+        ("Themes for every run", "Race bib, receipt, scoreboard and more, with splits and charts."),
+        ("Every image, kept for you", "Share again or edit anything you've made."),
+        ("Connect Strava or Apple Health", "Your latest workouts, ready the moment you finish."),
+    ],
+    "pt-BR": [
+        SHOTS["pt-BR"][0],
+        SHOTS["pt-BR"][1],
+        ("Gráficos com seus dados reais", "Frequência cardíaca, ritmo, altimetria e parciais dos seus treinos."),
+        ("Do seu jeito", "Frases, horário de início e cores na sua foto."),
+        ("Seu percurso, seus recordes", "Seu percurso e selos automáticos como Recorde e Dia de prova."),
+        ("Temas para cada corrida", "Número de peito, recibo, placar e mais, com parciais e gráficos."),
+        ("Todas as imagens guardadas", "Compartilhe de novo ou edite o que você já criou."),
+        ("Conecte o Strava ou o Apple Health", "Seus treinos mais recentes, prontos assim que você termina."),
+    ],
+    "es-ES": [
+        SHOTS["es-ES"][0],
+        SHOTS["es-ES"][1],
+        ("Gráficos con tus datos reales", "Frecuencia cardiaca, ritmo, desnivel y parciales de tus entrenos."),
+        ("Hazlo tuyo", "Frases, hora de inicio y colores en tu foto."),
+        ("Tu ruta, tus récords", "Tu ruta y etiquetas automáticas como Récord y Día de carrera."),
+        ("Temas para cada carrera", "Dorsal, ticket, marcador y más, con parciales y gráficos."),
+        ("Todas tus imágenes, guardadas", "Vuelve a compartir o edita lo que ya has creado."),
+        ("Conecta Strava o Apple Health", "Tus últimos entrenos, listos en cuanto terminas."),
+    ],
+    "fr-FR": [
+        SHOTS["fr-FR"][0],
+        SHOTS["fr-FR"][1],
+        ("Des graphiques de tes vraies données", "Fréquence cardiaque, allure, dénivelé et temps intermédiaires."),
+        ("À ta façon", "Phrases, heure de départ et couleurs sur ta photo."),
+        ("Ton tracé, tes records", "Ton tracé et des étiquettes automatiques comme Record et Jour de course."),
+        ("Des thèmes pour chaque course", "Dossard, ticket, tableau d'affichage et plus, avec graphiques."),
+        ("Toutes tes images, gardées", "Partage à nouveau ou modifie ce que tu as créé."),
+        ("Connecte Strava ou Apple Health", "Tes dernières séances, prêtes dès que tu termines."),
+    ],
+    "de-DE": [
+        SHOTS["de-DE"][0],
+        SHOTS["de-DE"][1],
+        ("Diagramme aus echten Daten", "Herzfrequenz, Pace, Höhenprofil und Splits deiner Workouts."),
+        ("Mach es zu deinem", "Sprüche, Startzeit und Farben auf deinem Foto."),
+        ("Deine Strecke, deine Rekorde", "Deine Strecke und automatische Labels wie Rekord und Wettkampftag."),
+        ("Themes für jeden Lauf", "Startnummer, Kassenbon, Anzeigetafel und mehr, mit Splits."),
+        ("Alle Bilder, gut aufbewahrt", "Teile erneut oder bearbeite alles, was du erstellt hast."),
+        ("Verbinde Strava oder Apple Health", "Deine neuesten Workouts, bereit sobald du fertig bist."),
+    ],
 }
 
 
@@ -167,14 +216,24 @@ def phone(capture, width, crop):
     return body
 
 
+def card(capture, width):
+    """A finished image (not a screen), as a rounded card with a white rim."""
+    shot = Image.open(capture).convert("RGB")
+    shot = shot.resize((width, round(shot.height * width / shot.width)), Image.LANCZOS)
+    rim, radius = 10, 40
+    body = Image.new("RGBA", (shot.width + 2 * rim, shot.height + 2 * rim), (0, 0, 0, 0))
+    ImageDraw.Draw(body).rounded_rectangle(
+        (0, 0, body.width - 1, body.height - 1), radius + rim, fill=(255, 255, 255, 255))
+    body.paste(shot, (rim, rim), rounded_mask(shot.size, radius))
+    return body
+
+
 def screenshot(store, loc, n, capture, out):
     cfg = STORES[store]
     H = cfg["h"]
     img = gradient(H)
     d = ImageDraw.Draw(img)
-    headline, line = SHOTS[loc][n - 1]
-    if store == "apple":
-        headline, line = APPLE_SHOT_8[loc] if n == 8 else (headline, line)
+    headline, line = (APPLE_SHOTS if store == "apple" else SHOTS)[loc][n - 1]
 
     size = 100
     f = font("BarlowCondensed-ExtraBoldItalic.ttf", size)
@@ -196,8 +255,15 @@ def screenshot(store, loc, n, capture, out):
         d.text(((W - w) / 2, y), text, font=fs, fill=(225, 238, 247))
         y += 52
 
-    body = phone(capture, cfg["phone_w"], CROP[store])
+    with Image.open(capture) as probe:
+        phone_shaped = probe.height / probe.width > 1.8
+    if phone_shaped:
+        body = phone(capture, cfg["phone_w"], CROP[store])
+    else:
+        body = card(capture, min(W - 140, int((H - y - 170) * probe.width / probe.height)))
     top = max(y + 50, 470)
+    if not phone_shaped:  # centred in the space under the caption
+        top = y + (H - y - body.height) // 2
     shadow = Image.new("L", (W, H), 0)
     ImageDraw.Draw(shadow).rounded_rectangle(
         ((W - body.width) // 2 + 10, top + 30, (W + body.width) // 2 - 10, top + body.height + 30),
@@ -222,7 +288,7 @@ def main():
         for old in glob.glob(os.path.join(dest, "*.png")):
             os.remove(old)
         made = 0
-        for n in range(1, len(SHOTS[loc]) + 1):
+        for n in range(1, len(SHOTS[loc]) + 1):  # 8 in both stores
             src = os.path.join(captures, loc, f"{n}.{cfg['ext']}")
             if not os.path.exists(src):
                 src = os.path.join(captures, "en-US", f"{n}.{cfg['ext']}")

@@ -109,16 +109,18 @@ The first in-app purchase is reviewed together with the app: on the version page
    - Settings: privacy policy, language; the onboarding status bar is readable.
 5. Take the **8 screenshots** on the iPhone (side button + volume up), in this order:
 
-| # | Screen | Caption (en) |
+| # | Capture (in `store/app-store/captures/en-US/`) | Caption (en) |
 |---|---|---|
 | 1 | Home with the templates carousel | Make posts like these |
-| 2 | Editor, a photo with a theme, sticker selected | Your photo. Your stats. |
-| 3 | Editor, chart stickers (Your data) | Charts from your real data |
-| 4 | Phrase and heart-rate chart in colour | Make it yours |
-| 5 | Route, start time and stamp | Your route, your way |
-| 6 | Photo effects | Photo effects in one tap |
-| 7 | Share without watermark (Pro) | Pay once. No watermark. |
-| 8 | Settings › Workout sources (Strava, Apple Health) | Connect Strava or Apple Health |
+| 2 | Editor, route sticker selected | Your photo. Your stats. |
+| 3 | Finished image: heart-rate chart | Charts from your real data |
+| 4 | Finished image: phrase and start time | Make it yours |
+| 5 | Finished image: Record label and route | Your route, your records |
+| 6 | Finished image: race bib and splits | Themes for every run |
+| 7 | My Creations | Every image, kept for you |
+| 8 | Connect Strava | Connect Strava or Apple Health |
+
+   Finished images (exported from the app, not screen captures) are drawn as cards instead of inside a phone. The set above was chosen on 29 Nov 2026 from Francisco's iPhone captures.
 
    AirDrop them to the Mac and save them as `store/app-store/captures/en-US/1.png` … `8.png` (Photos exports HEIC by default: choose *File › Export › PNG*, or ask Claude Code to convert them). Then:
    ```bash

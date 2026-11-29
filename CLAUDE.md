@@ -633,6 +633,18 @@ an iPhone for TestFlight.
   saying the library is never read; the app never requests it. Crash logs: `xcrun devicectl device
   info files --domain-type systemCrashLogs`.
 
+**App Store submission (29 Nov 2026):** iOS App 1.0, build 1.0.0 (1), and
+`run4share_pro` submitted together for review (manual release). App
+Store Connect app ID 6840551673, primary language English (U.K.) using
+the `en-US` metadata; China mainland excluded (its Security Assessment
+and AI-content filings); Francisco declared as DSA trader; MRDP "no
+personal services"; not a regulated medical device. Pro base price
+United Kingdom (GBP). Screenshots: `store/app-store/screenshots/6.3/`
+(the slot App Store Connect asks for) and `6.9/`. Keywords carry no
+brand names (guideline 2.3.7). External TestFlight testers being added.
+Next: Apple's verdict, then Francisco clicks Release; any later build
+needs the build number raised.
+
 ## Decisions already taken (do not reopen without asking)
 
 - Clean start: nothing from `~/development/src/run_sharing` (older

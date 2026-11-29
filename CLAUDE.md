@@ -627,7 +627,10 @@ an iPhone for TestFlight.
   needs full library access (`NSPhotoLibraryUsageDescription`, removed in
   phase 20). Francisco chose no album on iPhone: add-only permission,
   images land in Recents; Android keeps the "run4share" album
-  (`DeviceShareActions.useAlbum`). Crash logs: `xcrun devicectl device
+  (`DeviceShareActions.useAlbum`). The App Store upload check (90683)
+  still demands `NSPhotoLibraryUsageDescription` because gal references
+  the API, so it's back in Info.plist and the five InfoPlist.strings,
+  saying the library is never read; the app never requests it. Crash logs: `xcrun devicectl device
   info files --domain-type systemCrashLogs`.
 
 ## Decisions already taken (do not reopen without asking)

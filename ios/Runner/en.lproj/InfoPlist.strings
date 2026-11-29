@@ -1,3 +1,4 @@
+"NSPhotoLibraryUsageDescription" = "run4share saves the images you make to your Photos. It never reads your photo library: you choose photos in the system picker.";
 "NSPhotoLibraryAddUsageDescription" = "run4share saves the images you make to your Photos.";
 "NSHealthShareUsageDescription" = "run4share reads your workouts (distance, time, heart rate, calories and route) to turn them into images. Nothing leaves your iPhone.";
 "NSHealthUpdateUsageDescription" = "run4share never writes to Apple Health.";

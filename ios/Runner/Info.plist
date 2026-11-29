@@ -40,6 +40,10 @@
 	<string>run4share reads your workouts (distance, time, heart rate, calories and route) to turn them into images. Nothing leaves your iPhone.</string>
 	<key>NSHealthUpdateUsageDescription</key>
 	<string>run4share never writes to Apple Health.</string>
+	<!-- Never requested: gal references full-library APIs, and App Store
+	     upload checks (90683) require this text anyway. -->
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>run4share saves the images you make to your Photos. It never reads your photo library: you choose photos in the system picker.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>run4share saves the images you make to your Photos.</string>
 	<key>PHPhotoLibraryPreventAutomaticLimitedAccessAlert</key>

@@ -1,3 +1,4 @@
+"NSPhotoLibraryUsageDescription" = "O run4share salva as imagens que você cria nas suas Fotos. Ele nunca lê sua fototeca: você escolhe as fotos no seletor do sistema.";
 "NSPhotoLibraryAddUsageDescription" = "O run4share salva as imagens que você cria nas suas Fotos.";
 "NSHealthShareUsageDescription" = "O run4share lê seus treinos (distância, tempo, frequência cardíaca, calorias e rota) para transformá-los em imagens. Nada sai do seu iPhone.";
 "NSHealthUpdateUsageDescription" = "O run4share nunca grava dados no app Saúde.";

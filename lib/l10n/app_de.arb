@@ -304,5 +304,6 @@
   "analyticsAllow": "Erlauben",
   "analyticsDecline": "Nein danke",
   "settingsAnalytics": "Hilf, run4share zu verbessern",
-  "settingsAnalyticsSubtitle": "Nutzungs- und Absturzdaten, nicht mit dir verknüpft"
+  "settingsAnalyticsSubtitle": "Nutzungs- und Absturzdaten, nicht mit dir verknüpft",
+  "newBadge": "NEU"
 }

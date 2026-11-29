@@ -23,7 +23,9 @@ import 'package:run4share/features/editor/sticker_theme.dart';
 import 'package:run4share/features/editor/story_canvas.dart';
 import 'package:run4share/features/editor/style_panels.dart';
 import 'package:run4share/features/editor/theme_messages.dart';
+import 'package:run4share/features/news/new_items.dart';
 import 'package:run4share/features/photos/photo_library.dart';
+import 'package:run4share/features/pro/free_items.dart';
 import 'package:run4share/features/pro/pro.dart';
 import 'package:run4share/features/settings/units.dart';
 import 'package:run4share/features/stickers/extra_sticker_view.dart';
@@ -32,8 +34,8 @@ import 'package:run4share/features/stickers/sticker_facts.dart';
 import 'package:run4share/features/stickers/stickers_panel.dart';
 import 'package:run4share/features/templates/template_info.dart';
 import 'package:run4share/l10n/l10n.dart';
+import 'package:run4share/shared/widgets/new_badge.dart';
 import 'package:run4share/shared/widgets/pills.dart';
-import 'package:run4share/shared/widgets/pro_badge.dart';
 
 /// Step 3: the photo with its sticker. Choose a theme, move, size and turn
 /// the sticker, then share (phase 5).
@@ -76,6 +78,26 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
     }
   }
 
+  /// Which toolbar tools hold a NEW item: themes, stickers, data, photo.
+  ({bool themes, bool stickers, bool data, bool photo}) _toolNews() {
+    ref.watch(newItemsProvider);
+    final news = ref.read(newItemsProvider.notifier);
+    bool sticker(String id, {required bool data}) =>
+        id.startsWith('sticker:') &&
+        ExtraKind.values.any(
+          (k) =>
+              isDataSticker(k) == data &&
+              (id == 'sticker:${k.name}' ||
+                  id.startsWith('sticker:${k.name}.')),
+        );
+    return (
+      themes: news.anyNew((id) => id.startsWith('theme:')),
+      stickers: news.anyNew((id) => sticker(id, data: false)),
+      data: news.anyNew((id) => sticker(id, data: true)),
+      photo: news.anyNew((id) => id.startsWith('effect:')),
+    );
+  }
+
   /// A tap on something Pro without Pro: count it, open the Pro screen.
   void _proGate(String feature) {
     ref.track(AnalyticsEvent.proGate, {'feature': feature});
@@ -107,6 +129,7 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
       'theme_id': theme.id,
       'pro': theme.pro,
     });
+    ref.read(newItemsProvider.notifier).used(themeNewId(theme.id));
     unawaited(
       ref.read(appDatabaseProvider).writePreference(themePreference, theme.id),
     );
@@ -125,14 +148,15 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
         if (id == null && _tool != null) _panel = null;
       });
 
-  /// Adds an extra sticker (Pro) and selects it.
+  /// Adds an extra sticker (Pro, unless it's a free one) and selects it.
   void _addExtra(ExtraKind kind, String value) {
-    if (!ref.read(isProProvider)) {
+    if (!ref.read(isProProvider) && !extraIsFree(kind, value)) {
       _proGate('sticker:${kind.name}');
       return;
     }
     final id = ref.read(creationDraftProvider.notifier).addExtra(kind, value);
     ref.track(AnalyticsEvent.stickerAdded, {'kind': kind.name});
+    ref.read(newItemsProvider.notifier).used(extraNewId(kind, value));
     setState(() {
       _panel = null;
       _selected = id;
@@ -378,6 +402,9 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
                                     ref.track(AnalyticsEvent.photoEffect, {
                                       'effect': effect.name,
                                     });
+                                    ref
+                                        .read(newItemsProvider.notifier)
+                                        .used(effectNewId(effect));
                                   },
                                   onClose: () => setState(() => _panel = null),
                                 ),
@@ -407,7 +434,7 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
                                   onClose: () => setState(() => _panel = null),
                                 ),
                               null => _Toolbar(
-                                  isPro: ref.watch(isProProvider),
+                                  news: _toolNews(),
                                   onThemes: () => setState(() {
                                     _panel = _Panel.themes;
                                     _selected = null;
@@ -475,16 +502,19 @@ class _BottomPanel extends StatelessWidget {
   }
 }
 
+/// The editor's four tools. Stickers, Your data and Photo each hold free
+/// items too (phase 23), so they carry no PRO mark; their tiles do. A
+/// tool holding a NEW item shows NEW.
 class _Toolbar extends StatelessWidget {
   const _Toolbar({
-    required this.isPro,
+    required this.news,
     required this.onThemes,
     required this.onStickers,
     required this.onData,
     required this.onPhoto,
   });
 
-  final bool isPro;
+  final ({bool themes, bool stickers, bool data, bool photo}) news;
   final VoidCallback onThemes;
   final VoidCallback onStickers;
   final VoidCallback onData;
@@ -503,6 +533,7 @@ class _Toolbar extends StatelessWidget {
             child: _Tool(
               icon: AppIcons.layers,
               label: l10n.editorTheme,
+              isNew: news.themes,
               onTap: onThemes,
             ),
           ),
@@ -510,7 +541,7 @@ class _Toolbar extends StatelessWidget {
             child: _Tool(
               icon: AppIcons.sticker,
               label: l10n.editorStickers,
-              pro: !isPro,
+              isNew: news.stickers,
               onTap: onStickers,
             ),
           ),
@@ -518,7 +549,7 @@ class _Toolbar extends StatelessWidget {
             child: _Tool(
               icon: AppIcons.chart,
               label: l10n.stickersYourData,
-              pro: !isPro,
+              isNew: news.data,
               onTap: onData,
             ),
           ),
@@ -526,7 +557,7 @@ class _Toolbar extends StatelessWidget {
             child: _Tool(
               icon: AppIcons.image,
               label: l10n.editorPhoto,
-              pro: !isPro,
+              isNew: news.photo,
               onTap: onPhoto,
             ),
           ),
@@ -541,15 +572,15 @@ class _Tool extends StatelessWidget {
     required this.icon,
     required this.label,
     required this.onTap,
-    this.pro = false,
+    this.isNew = false,
   });
 
   final IconData icon;
   final String label;
   final VoidCallback onTap;
 
-  /// Shows a small PRO mark.
-  final bool pro;
+  /// Shows a small NEW mark.
+  final bool isNew;
 
   @override
   Widget build(BuildContext context) {
@@ -574,28 +605,11 @@ class _Tool extends StatelessWidget {
                   ),
                   child: Icon(icon),
                 ),
-                if (pro)
-                  Positioned(
+                if (isNew)
+                  const Positioned(
                     right: -8,
                     top: -6,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 6,
-                        vertical: 2,
-                      ),
-                      decoration: BoxDecoration(
-                        color: AppColors.warning60,
-                        borderRadius: BorderRadius.circular(AppRadius.pill),
-                      ),
-                      child: Text(
-                        'PRO',
-                        style: theme.textTheme.labelSmall?.copyWith(
-                          color: AppColors.neutral0,
-                          fontSize: 10,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ),
+                    child: NewBadge(small: true),
                   ),
               ],
             ),
@@ -748,12 +762,14 @@ class _ThemeCarousel extends StatelessWidget {
                                   ),
                                 ),
                               ),
-                              if (themeLocked(t, isPro: isPro))
-                                const Positioned(
-                                  top: 4,
-                                  right: 4,
-                                  child: ProBadge(),
+                              Positioned(
+                                top: 4,
+                                right: 4,
+                                child: ItemBadge(
+                                  itemId: themeNewId(t.id),
+                                  pro: themeLocked(t, isPro: isPro),
                                 ),
+                              ),
                             ],
                           ),
                         ),

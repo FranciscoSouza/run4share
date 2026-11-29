@@ -49,7 +49,9 @@ enum AnalyticsEvent {
   inviteShare,
   languageOpen,
   privacyOpen,
-  introReplay;
+  introReplay,
+  newBadgeSeen,
+  newItemUsed;
 
   /// The name Firebase gets.
   String get id => name.replaceAllMapped(

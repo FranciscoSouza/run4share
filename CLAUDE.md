@@ -693,6 +693,22 @@ DebugView from the Galaxy (29 Nov 2026).
 - firebase-tools 14 installed under `~/.local/node` (the
   `/usr/local/bin/firebase` binary is Intel and doesn't run).
 
+**Phase 23 status (free tier + NEW):** code done on
+`phase-23-free-tier`; Francisco approved it on the Galaxy (29 Nov 2026).
+- Free without Pro (`lib/features/pro/free_items.dart`): the automatic
+  labels, the neon route, Black & White. `draftNeedsPro` and the
+  editor's add-sticker gate read it. The toolbar's Stickers, Your data
+  and Photo tools lost their PRO marks (each holds free items); PRO now
+  sits on each locked tile (phrases: on the section title).
+- NEW (`lib/features/news/new_items.dart`): `newItemVersions` maps item
+  IDs (`theme:`, `template:`, `effect:`, `sticker:<kind>[.<value>]`) to
+  the version that added them; empty until phase 24 adds items. NEW
+  until used once or 30 days after the first run with that version
+  (preference `new.items`, JSON: since + used). Fresh installs count
+  too. `ItemBadge` shows NEW, else PRO, else nothing; toolbar tools show
+  NEW when they hold a new item. Events `new_badge_seen` (once per item
+  per launch) and `new_item_used`, parameter `item_id`.
+
 ## Decisions already taken (do not reopen without asking)
 
 - Clean start: nothing from `~/development/src/run_sharing` (older

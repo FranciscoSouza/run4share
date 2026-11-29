@@ -9,6 +9,8 @@ import 'package:run4share/features/activities/activity_format.dart';
 import 'package:run4share/features/analytics/analytics.dart';
 import 'package:run4share/features/create/creation_draft.dart';
 import 'package:run4share/features/editor/sticker_theme.dart';
+import 'package:run4share/features/news/new_items.dart';
+import 'package:run4share/features/pro/free_items.dart';
 import 'package:run4share/features/stickers/activity_labels.dart';
 import 'package:run4share/features/stickers/extra_sticker_view.dart';
 import 'package:run4share/features/stickers/sticker_catalogue.dart';
@@ -71,6 +73,9 @@ void useTemplate(
         ? {'feature': 'template:${template.id}'}
         : {'template_id': template.id},
   );
+  if (!locked) {
+    ref.read(newItemsProvider.notifier).used(templateNewId(template.id));
+  }
   unawaited(
     context.push(
       locked ? AppRoutes.pro : AppRoutes.templateActivity(template.id),
@@ -120,9 +125,10 @@ void useTemplate(
   return (kept, missing);
 }
 
-/// Whether the draft has something only Pro may export: a Pro theme, any
-/// extra sticker (all extras are Pro stickers) or a photo effect.
+/// Whether the draft has something only Pro may export: a Pro theme, an
+/// extra sticker that isn't free, or a photo effect other than Black &
+/// White (`free_items.dart`).
 bool draftNeedsPro(CreationDraft draft) =>
     (themeById(draft.themeId)?.pro ?? false) ||
-    draft.extras.isNotEmpty ||
-    draft.effect != PhotoEffect.none;
+    draft.extras.any((e) => !extraIsFree(e.kind, e.value)) ||
+    !effectIsFree(draft.effect);

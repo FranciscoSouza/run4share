@@ -418,6 +418,31 @@ void main() {
     expect(find.byType(ProScreen), findsOneWidget);
   });
 
+  testWidgets('free stickers without Pro: Share goes straight on', (
+    tester,
+  ) async {
+    await openEditor(tester);
+    container.read(creationDraftProvider.notifier)
+      ..addExtra(ExtraKind.label, 'record')
+      ..addExtra(ExtraKind.route, 'neon');
+    await settle(tester);
+    await tester.tap(find.text('Share'));
+    await settle(tester);
+    expect(find.text('Pro on this image'), findsNothing);
+    expect(find.byType(ShareScreen), findsOneWidget);
+  });
+
+  testWidgets('toolbar: no PRO marks, free and Pro told apart on tiles', (
+    tester,
+  ) async {
+    await openEditor(tester);
+    expect(find.text('PRO'), findsNothing, reason: 'tools hold free items');
+    await tester.tap(find.text('Stickers'));
+    await settle(tester);
+    // Start time, phrases and stamps are Pro.
+    expect(find.text('PRO'), findsWidgets);
+  });
+
   testWidgets('without Pro stickers, Share goes straight on', (tester) async {
     await openEditor(tester);
     await tester.tap(find.text('Share'));
@@ -435,9 +460,9 @@ void main() {
     expect(find.bySemanticsLabel('None'), findsOneWidget);
     expect(find.text('PRO'), findsWidgets, reason: 'effects marked Pro');
 
-    await tester.tap(find.bySemanticsLabel('Black & white'));
+    await tester.tap(find.bySemanticsLabel('High contrast'));
     await settle(tester);
-    expect(draft().effect, PhotoEffect.blackWhite);
+    expect(draft().effect, PhotoEffect.highContrast);
     // Applied to the photo on the canvas (plus the panel's previews).
     expect(find.byType(ColorFiltered), findsWidgets);
 
@@ -447,10 +472,10 @@ void main() {
     await tester.tap(find.text('Cancel'));
     await settle(tester);
 
-    // Back to None: shares freely again.
-    await tester.tap(find.bySemanticsLabel('None'));
+    // Black & White is free (phase 23): shares freely.
+    await tester.tap(find.bySemanticsLabel('Black & white'));
     await settle(tester);
-    expect(draft().effect, PhotoEffect.none);
+    expect(draft().effect, PhotoEffect.blackWhite);
     await tester.tap(find.text('Share'));
     await settle(tester);
     expect(find.byType(ShareScreen), findsOneWidget);

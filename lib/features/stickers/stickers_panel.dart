@@ -4,14 +4,17 @@ import 'package:run4share/app/theme/app_colors.dart';
 import 'package:run4share/app/theme/app_spacing.dart';
 import 'package:run4share/data/database.dart';
 import 'package:run4share/features/create/creation_draft.dart';
+import 'package:run4share/features/news/new_items.dart';
+import 'package:run4share/features/pro/free_items.dart';
 import 'package:run4share/features/stickers/activity_labels.dart';
 import 'package:run4share/features/stickers/data_sticker_views.dart';
 import 'package:run4share/features/stickers/extra_sticker_view.dart';
 import 'package:run4share/features/stickers/sticker_catalogue.dart';
 import 'package:run4share/l10n/l10n.dart';
-import 'package:run4share/shared/widgets/pro_badge.dart';
+import 'package:run4share/shared/widgets/new_badge.dart';
 
-/// The editor's sticker pickers (Pro). Stickers: labels this activity
+/// The editor's sticker pickers. Labels and the neon route are free; the
+/// rest is Pro (each tile says which). Stickers: labels this activity
 /// earned, its start time, mood phrases, and stamps and seals. With
 /// [data], Your data instead: shoe, route, charts and splits.
 class StickersPanel extends StatefulWidget {
@@ -60,6 +63,10 @@ class _StickersPanelState extends State<StickersPanel> {
     final labels = labelsFor(activity, widget.history);
     Widget tile(ExtraKind kind, String value, String name) => _Tile(
           label: name,
+          badge: ItemBadge(
+            itemId: extraNewId(kind, value),
+            pro: !widget.isPro && !extraIsFree(kind, value),
+          ),
           onTap: () => widget.onAdd(kind, value),
           child: ExtraStickerView(
             kind: kind,
@@ -91,10 +98,6 @@ class _StickersPanelState extends State<StickersPanel> {
                     widget.data ? l10n.stickersYourData : l10n.editorStickers,
                     style: theme.textTheme.headlineSmall,
                   ),
-                  if (!widget.isPro) ...[
-                    const SizedBox(width: AppSpacing.sm),
-                    const ProBadge(),
-                  ],
                   const Spacer(),
                   IconButton(
                     icon: const Icon(AppIcons.down),
@@ -134,7 +137,13 @@ class _StickersPanelState extends State<StickersPanel> {
                   tile(ExtraKind.time, '', l10n.stickersTime),
                 ],
               ),
-              _Section(title: l10n.stickersPhrases),
+              _Section(
+                title: l10n.stickersPhrases,
+                badge: ItemBadge(
+                  itemId: extraNewId(ExtraKind.phrase, ''),
+                  pro: !widget.isPro,
+                ),
+              ),
               SizedBox(
                 height: 44,
                 child: ListView(
@@ -261,9 +270,10 @@ class _ReconnectTile extends StatelessWidget {
 }
 
 class _Section extends StatelessWidget {
-  const _Section({required this.title});
+  const _Section({required this.title, this.badge});
 
   final String title;
+  final Widget? badge;
 
   @override
   Widget build(BuildContext context) {
@@ -274,9 +284,17 @@ class _Section extends StatelessWidget {
         AppSpacing.page,
         AppSpacing.sm,
       ),
-      child: Text(
-        title.toUpperCase(),
-        style: Theme.of(context).textTheme.labelSmall,
+      child: Row(
+        children: [
+          Text(
+            title.toUpperCase(),
+            style: Theme.of(context).textTheme.labelSmall,
+          ),
+          if (badge != null) ...[
+            const SizedBox(width: AppSpacing.sm),
+            badge!,
+          ],
+        ],
       ),
     );
   }
@@ -308,10 +326,18 @@ class _Row extends StatelessWidget {
 
 /// A sticker preview, drawn by the real renderer and scaled down.
 class _Tile extends StatelessWidget {
-  const _Tile({required this.label, required this.onTap, required this.child});
+  const _Tile({
+    required this.label,
+    required this.onTap,
+    required this.badge,
+    required this.child,
+  });
 
   final String label;
   final VoidCallback onTap;
+
+  /// NEW, PRO or nothing, in the corner.
+  final Widget badge;
   final Widget child;
 
   @override
@@ -328,9 +354,15 @@ class _Tile extends StatelessWidget {
           borderRadius: BorderRadius.circular(AppRadius.thumb),
           child: SizedBox(
             width: 120,
-            child: Padding(
-              padding: const EdgeInsets.all(AppSpacing.md),
-              child: FittedBox(child: child),
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.all(AppSpacing.md),
+                  child: FittedBox(child: child),
+                ),
+                Positioned(top: 4, right: 4, child: badge),
+              ],
             ),
           ),
         ),

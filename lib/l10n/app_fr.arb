@@ -304,5 +304,6 @@
   "analyticsAllow": "Autoriser",
   "analyticsDecline": "Non merci",
   "settingsAnalytics": "Aider à améliorer run4share",
-  "settingsAnalyticsSubtitle": "Données d'utilisation et de plantage, non liées à vous"
+  "settingsAnalyticsSubtitle": "Données d'utilisation et de plantage, non liées à vous",
+  "newBadge": "NOUVEAU"
 }

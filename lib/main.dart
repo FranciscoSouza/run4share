@@ -11,6 +11,7 @@ import 'package:run4share/features/analytics/analytics.dart';
 import 'package:run4share/features/analytics/start_analytics.dart';
 import 'package:run4share/features/health/health_connect_sync.dart';
 import 'package:run4share/features/lab/lab.dart';
+import 'package:run4share/features/news/new_items.dart';
 import 'package:run4share/features/onboarding/onboarding.dart';
 import 'package:run4share/features/photos/photo_library.dart';
 import 'package:run4share/features/pro/pro.dart';
@@ -44,6 +45,9 @@ Future<void> main() async {
   );
   final analytics = await startAnalytics(consent: consent);
   errorReporter = analytics;
+  final newItems = NewItemsRecord.parse(
+    await db.readPreference(newItemsPreference),
+  );
   final onboardingDone =
       await onboardingAlreadyDone(db, SecureStravaSessionStore());
   // Done only because data exists (an update): remember it, so next time
@@ -65,6 +69,7 @@ Future<void> main() async {
         onboardingDoneAtLaunchProvider.overrideWithValue(onboardingDone),
         analyticsProvider.overrideWithValue(analytics),
         analyticsConsentAtLaunchProvider.overrideWithValue(consent),
+        newItemsAtLaunchProvider.overrideWithValue(newItems),
       ],
       child: const App(),
     ),

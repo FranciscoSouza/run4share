@@ -6,11 +6,14 @@ import 'package:run4share/app/theme/app_spacing.dart';
 import 'package:run4share/features/create/creation_draft.dart';
 import 'package:run4share/features/create/cropped_photo.dart';
 import 'package:run4share/features/editor/photo_effect.dart';
+import 'package:run4share/features/news/new_items.dart';
+import 'package:run4share/features/pro/free_items.dart';
 import 'package:run4share/l10n/l10n.dart';
-import 'package:run4share/shared/widgets/pro_badge.dart';
+import 'package:run4share/shared/widgets/new_badge.dart';
 
-/// The editor's Photo tool: the photo itself in each effect. Effects are
-/// Pro, but anyone may try one; Share asks for Pro while it's on.
+/// The editor's Photo tool: the photo itself in each effect. Black &
+/// White is free; the others are Pro, but anyone may try one and Share
+/// asks for Pro while it's on.
 class PhotoEffectsPanel extends StatelessWidget {
   const PhotoEffectsPanel({
     required this.bytes,
@@ -56,10 +59,6 @@ class PhotoEffectsPanel extends StatelessWidget {
           child: Row(
             children: [
               Text(l10n.editorPhoto, style: theme.textTheme.headlineSmall),
-              if (!isPro) ...[
-                const SizedBox(width: AppSpacing.sm),
-                const ProBadge(),
-              ],
               const Spacer(),
               IconButton(
                 icon: const Icon(AppIcons.down),
@@ -123,12 +122,14 @@ class PhotoEffectsPanel extends StatelessWidget {
                                           aspectRatio: 1,
                                         ),
                                       ),
-                                      if (!isPro && effect != PhotoEffect.none)
-                                        const Positioned(
-                                          top: 4,
-                                          right: 4,
-                                          child: ProBadge(),
+                                      Positioned(
+                                        top: 4,
+                                        right: 4,
+                                        child: ItemBadge(
+                                          itemId: effectNewId(effect),
+                                          pro: !isPro && !effectIsFree(effect),
                                         ),
+                                      ),
                                     ],
                                   ),
                                 ),

@@ -11,11 +11,12 @@ import 'package:run4share/app/theme/app_spacing.dart';
 import 'package:run4share/app/theme/app_text.dart';
 import 'package:run4share/features/analytics/analytics.dart';
 import 'package:run4share/features/editor/sticker_theme.dart';
+import 'package:run4share/features/news/new_items.dart';
 import 'package:run4share/features/pro/pro.dart';
 import 'package:run4share/features/templates/template_canvas.dart';
 import 'package:run4share/features/templates/template_info.dart';
 import 'package:run4share/l10n/l10n.dart';
-import 'package:run4share/shared/widgets/pro_badge.dart';
+import 'package:run4share/shared/widgets/new_badge.dart';
 
 /// Home's featured templates: one card centred, its neighbours peeking,
 /// looping, advancing by itself every 5 s; under it page dots and the
@@ -370,8 +371,14 @@ class _Card extends StatelessWidget {
                   watermark: false,
                   decodeWidth: decodeWidth,
                 ),
-                if (templateLocked(template, isPro: isPro))
-                  const Positioned(top: 10, right: 10, child: ProBadge()),
+                Positioned(
+                  top: 10,
+                  right: 10,
+                  child: ItemBadge(
+                    itemId: templateNewId(template.id),
+                    pro: templateLocked(template, isPro: isPro),
+                  ),
+                ),
               ],
             ),
           ),

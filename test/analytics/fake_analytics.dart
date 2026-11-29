@@ -29,6 +29,7 @@ class FakeAnalytics implements Analytics {
     'feature',
     'format',
     'from',
+    'item_id',
     'kind',
     'mode',
     'page',

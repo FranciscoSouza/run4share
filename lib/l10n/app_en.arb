@@ -554,5 +554,9 @@
   "settingsAnalyticsSubtitle": "Usage and crash reports, not linked to you",
   "@settingsAnalyticsSubtitle": {
     "description": "Subtitle of the analytics switch."
+  },
+  "newBadge": "NEW",
+  "@newBadge": {
+    "description": "Small tag on themes, stickers, templates and photo styles added in this version, until used."
   }
 }

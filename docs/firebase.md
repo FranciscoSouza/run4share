@@ -54,8 +54,8 @@ These files identify the project but aren't secrets: Firebase's API keys are pub
 
 ## 4. Check it works
 
-Collection stays off until someone answers **Allow**, on the Home card or in Settings.
-- **Debug builds:** turn on DebugView, then Allow in the app and open some screens. They appear in Firebase › Analytics › **DebugView** within seconds.
+Collection stays off until someone answers **Allow** on the sheet shown once after their first image saved to Photos, or turns on **Settings › Help improve run4share**.
+- **Debug builds:** turn on DebugView, then turn the Settings switch on and open some screens. They appear in Firebase › Analytics › **DebugView** within seconds.
   - Android: `adb shell setprop debug.firebase.analytics.app com.run4share.app`
   - iPhone: run with the `-FIRDebugEnabled` launch argument.
 - **Release builds:** events show in the normal reports after a few hours. Crashlytics only reports from release builds.

@@ -14,7 +14,6 @@
   "actionConnect": "Connect",
   "actionDisconnect": "Disconnect",
   "actionUnlock": "Unlock",
-  "homeConnectStrava": "Connect Strava",
   "homeBringWorkouts": "Bring in your workouts",
   "homeAddManually": "Add activity manually",
   "sourceStravaSubtitle": "Runs, rides and more",
@@ -531,22 +530,6 @@
       }
     }
   },
-  "analyticsAskTitle": "Help improve run4share?",
-  "@analyticsAskTitle": {
-    "description": "Home card asking once for analytics consent (v2)."
-  },
-  "analyticsAskBody": "Send usage and crash reports, not linked to you: which screens and tools you use. Never your workouts, photos or name. You can change this in Settings.",
-  "@analyticsAskBody": {
-    "description": "Body of the analytics consent card."
-  },
-  "analyticsAllow": "Allow",
-  "@analyticsAllow": {
-    "description": "Button: allow analytics."
-  },
-  "analyticsDecline": "No thanks",
-  "@analyticsDecline": {
-    "description": "Button: decline analytics."
-  },
   "settingsAnalytics": "Help improve run4share",
   "@settingsAnalytics": {
     "description": "Settings switch for analytics."
@@ -574,8 +557,12 @@
   "@foodBanana": {
     "description": "Calories as food sticker. count: 0 means half, 1 exactly one, 2 more; amount is written like 1½ or 14.",
     "placeholders": {
-      "count": {"type": "int"},
-      "amount": {"type": "String"}
+      "count": {
+        "type": "int"
+      },
+      "amount": {
+        "type": "String"
+      }
     }
   },
   "foodNameBanana": "Banana",
@@ -583,8 +570,12 @@
   "@foodBurger": {
     "description": "Calories as food sticker. count: 0 means half, 1 exactly one, 2 more; amount is written like 1½ or 14.",
     "placeholders": {
-      "count": {"type": "int"},
-      "amount": {"type": "String"}
+      "count": {
+        "type": "int"
+      },
+      "amount": {
+        "type": "String"
+      }
     }
   },
   "foodNameBurger": "Burger",
@@ -592,8 +583,12 @@
   "@foodMilkshake": {
     "description": "Calories as food sticker. count: 0 means half, 1 exactly one, 2 more; amount is written like 1½ or 14.",
     "placeholders": {
-      "count": {"type": "int"},
-      "amount": {"type": "String"}
+      "count": {
+        "type": "int"
+      },
+      "amount": {
+        "type": "String"
+      }
     }
   },
   "foodNameMilkshake": "Milkshake",
@@ -601,8 +596,12 @@
   "@foodSoda": {
     "description": "Calories as food sticker. count: 0 means half, 1 exactly one, 2 more; amount is written like 1½ or 14.",
     "placeholders": {
-      "count": {"type": "int"},
-      "amount": {"type": "String"}
+      "count": {
+        "type": "int"
+      },
+      "amount": {
+        "type": "String"
+      }
     }
   },
   "foodNameSoda": "Can of soda",
@@ -610,8 +609,12 @@
   "@foodLatte": {
     "description": "Calories as food sticker. count: 0 means half, 1 exactly one, 2 more; amount is written like 1½ or 14.",
     "placeholders": {
-      "count": {"type": "int"},
-      "amount": {"type": "String"}
+      "count": {
+        "type": "int"
+      },
+      "amount": {
+        "type": "String"
+      }
     }
   },
   "foodNameLatte": "Latte",
@@ -619,8 +622,12 @@
   "@foodCupcake": {
     "description": "Calories as food sticker. count: 0 means half, 1 exactly one, 2 more; amount is written like 1½ or 14.",
     "placeholders": {
-      "count": {"type": "int"},
-      "amount": {"type": "String"}
+      "count": {
+        "type": "int"
+      },
+      "amount": {
+        "type": "String"
+      }
     }
   },
   "foodNameCupcake": "Cupcake",
@@ -628,8 +635,12 @@
   "@foodPizza": {
     "description": "Calories as food sticker. count: 0 means half, 1 exactly one, 2 more; amount is written like 1½ or 14.",
     "placeholders": {
-      "count": {"type": "int"},
-      "amount": {"type": "String"}
+      "count": {
+        "type": "int"
+      },
+      "amount": {
+        "type": "String"
+      }
     }
   },
   "foodNamePizza": "Slice of pizza",
@@ -637,15 +648,21 @@
   "@foodDoughnut": {
     "description": "Calories as food sticker. count: 0 means half, 1 exactly one, 2 more; amount is written like 1½ or 14.",
     "placeholders": {
-      "count": {"type": "int"},
-      "amount": {"type": "String"}
+      "count": {
+        "type": "int"
+      },
+      "amount": {
+        "type": "String"
+      }
     }
   },
   "foodNameDoughnut": "Doughnut",
   "foodKcalBurned": "{kcal} kcal burned",
   "@foodKcalBurned": {
     "placeholders": {
-      "kcal": {"type": "String"}
+      "kcal": {
+        "type": "String"
+      }
     }
   },
   "foodSection": "Calories as food",
@@ -656,7 +673,25 @@
   "@shareHashtagCopied": {
     "description": "Shown as Instagram Stories opens; tag is #run4share, already on the clipboard.",
     "placeholders": {
-      "tag": {"type": "String"}
+      "tag": {
+        "type": "String"
+      }
     }
+  },
+  "analyticsAskTitle": "Help improve run4share?",
+  "@analyticsAskTitle": {
+    "description": "Sheet after the first image saved to Photos, asking once for analytics consent (v2)."
+  },
+  "analyticsAskBody": "Send usage and crash reports, not linked to you: which screens and tools you use. Never your workouts, photos or name. You can change this in Settings.",
+  "@analyticsAskBody": {
+    "description": "Body of the analytics consent sheet."
+  },
+  "analyticsAllow": "Allow",
+  "@analyticsAllow": {
+    "description": "Button: allow analytics."
+  },
+  "analyticsDecline": "No thanks",
+  "@analyticsDecline": {
+    "description": "Button: decline analytics."
   }
 }

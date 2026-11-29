@@ -16,7 +16,6 @@ import 'package:run4share/data/database.dart';
 import 'package:run4share/features/activities/activity_format.dart';
 import 'package:run4share/features/activities/strava_sync.dart';
 import 'package:run4share/features/analytics/analytics.dart';
-import 'package:run4share/features/analytics/analytics_ask_card.dart';
 import 'package:run4share/features/create/creation_draft.dart';
 import 'package:run4share/features/health/connect_health.dart';
 import 'package:run4share/features/health/health_connect_sync.dart';
@@ -96,24 +95,15 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     void connect() => context.push(AppRoutes.connectStrava);
 
     // Pinned: the header stays while the page scrolls under it
-    // (Francisco, 18 Nov 2026).
-    final header = AppHeader(
-      trailing: checking || stravaConnected
-          ? null
-          : AppPill(
-              label: l10n.homeConnectStrava,
-              icon: AppIcons.link,
-              variant: AppPillVariant.dark,
-              onPressed: connect,
-            ),
-    );
+    // (Francisco, 18 Nov 2026). No Connect Strava button in it: the
+    // sources list and Settings offer it (Francisco, 29 Nov 2026).
+    const header = AppHeader();
     final list = ListView(
       controller: ref.watch(tabScrollProvider).of(activitiesTab),
       physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.only(bottom: AppSpacing.xl),
       children: [
         if (sync.syncing) _PullingBanner(text: l10n.homePulling),
-        const AnalyticsAskCard(),
         Padding(
           padding: const EdgeInsets.only(right: AppSpacing.sm),
           child: Row(

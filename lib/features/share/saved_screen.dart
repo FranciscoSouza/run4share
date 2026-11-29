@@ -6,6 +6,7 @@ import 'package:run4share/app/router.dart';
 import 'package:run4share/app/theme/app_colors.dart';
 import 'package:run4share/app/theme/app_spacing.dart';
 import 'package:run4share/data/creation_repository.dart';
+import 'package:run4share/features/analytics/analytics_ask_sheet.dart';
 import 'package:run4share/features/create/creation_draft.dart';
 import 'package:run4share/features/creations/creation_image.dart';
 import 'package:run4share/features/rate/rate_prompt.dart';
@@ -13,8 +14,8 @@ import 'package:run4share/features/rate/rate_sheet.dart';
 import 'package:run4share/l10n/l10n.dart';
 import 'package:run4share/shared/widgets/buttons.dart';
 
-/// After Save to Photos: the image, where to go next, and now and then
-/// the "Enjoying run4share?" sheet.
+/// After Save to Photos: the image, where to go next, once the "Help
+/// improve run4share?" sheet, and now and then "Enjoying run4share?".
 class SavedScreen extends ConsumerStatefulWidget {
   const SavedScreen({required this.creationId, super.key});
 
@@ -30,8 +31,16 @@ class _SavedScreenState extends ConsumerState<SavedScreen> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (!mounted) return;
-      if (await ref.read(ratePromptProvider).shouldAsk() && mounted) {
+      // One sheet per visit: the analytics question first (once, after
+      // the first save), the rating sheet on later saves.
+      if (await shouldAskAnalytics(ref) && mounted) {
         // Let the screen settle first.
+        await Future<void>.delayed(const Duration(milliseconds: 600));
+        if (mounted) await showAnalyticsAskSheet(context, ref);
+        return;
+      }
+      if (!mounted) return;
+      if (await ref.read(ratePromptProvider).shouldAsk() && mounted) {
         await Future<void>.delayed(const Duration(milliseconds: 600));
         if (mounted) await showRateSheet(context, ref);
       }

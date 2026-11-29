@@ -40,9 +40,10 @@ run4share does not send any of this to its developers or anyone else.
 
 ## Usage and crash reports (only if you allow them)
 
-From version 2.0 the app asks once: "Help improve run4share?". Nothing
-is sent unless you choose **Allow**, and you can change your answer at
-any time in Settings › Help improve run4share.
+From version 2.0 the app asks once, after you first save an image:
+"Help improve run4share?". Nothing is sent unless you choose **Allow**
+(or turn on Settings › Help improve run4share), and you can change your
+answer at any time in Settings.
 
 If you allow it, run4share uses **Google Firebase Analytics** and
 **Firebase Crashlytics** to send:

@@ -766,6 +766,20 @@ Francisco: no Meta integration, no App ID, nothing drawn on the image.
   it into your story", then opens the system share sheet as before.
   More is unchanged.
 
+**Analytics consent asked after the first save (Francisco, 29 Nov
+2026):** the Home card is gone. The Saved screen shows a "Help improve
+run4share?" sheet once (`analytics_ask_sheet.dart`, preference
+`analytics.asked`) when consent was never answered; swiping it away
+leaves collection off. The rating sheet waits for a later visit. The
+Settings switch still works any time. Privacy policy and
+`docs/firebase.md` say so. Committed on `phase-27-story-tags`.
+
+**Home header without Connect Strava (Francisco, 29 Nov 2026):** the
+header's "Connect Strava" pill and its string are gone; Strava is
+connected from Home's "Bring in your workouts" list or Settings. Tests
+use `tester.connectStravaFromHome()` / `stravaConnectOnHome`.
+Committed on `phase-27-story-tags`.
+
 ## Decisions already taken (do not reopen without asking)
 
 - Clean start: nothing from `~/development/src/run_sharing` (older

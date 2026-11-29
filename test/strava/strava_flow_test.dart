@@ -43,7 +43,7 @@ void main() {
       ],
     );
 
-    await tester.tap(find.text('Connect Strava'));
+    await tester.connectStravaFromHome();
     await tester.pumpAndSettle();
     expect(find.byType(ConnectStravaScreen), findsOneWidget);
     expect(find.text('Never posts for you'), findsOneWidget);
@@ -53,7 +53,7 @@ void main() {
 
     expect(find.byType(ConnectStravaScreen), findsNothing);
     expect(find.text('Connected as Francisco Souza'), findsOneWidget);
-    expect(find.text('Connect Strava'), findsNothing);
+    expect(stravaConnectOnHome, findsNothing);
     await tester.showOnHome(find.text('Your activities'));
     await tester.showOnHome(find.text('Lunch Run'));
     expect(find.text('Lunch Run'), findsOneWidget);
@@ -80,7 +80,7 @@ void main() {
       ),
     );
 
-    await tester.tap(find.text('Connect Strava'));
+    await tester.connectStravaFromHome();
     await tester.pumpAndSettle();
     await tester.tap(find.bySemanticsLabel('Connect with Strava'));
     await tester.pumpAndSettle();

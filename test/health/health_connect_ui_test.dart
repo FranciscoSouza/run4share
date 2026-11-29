@@ -35,8 +35,8 @@ void main() {
     );
     expect(find.textContaining('Health Connect · '), findsOneWidget);
     // Strava can still be connected.
-    await tester.homeToTop();
-    expect(find.text('Connect Strava'), findsOneWidget);
+    await tester.showOnHome(stravaConnectOnHome);
+    expect(stravaConnectOnHome, findsOneWidget);
   });
 
   testWidgets('not installed: offers to install', (tester) async {

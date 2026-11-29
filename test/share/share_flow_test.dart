@@ -9,6 +9,7 @@ import 'package:run4share/app/router.dart';
 import 'package:run4share/data/activity_repository.dart';
 import 'package:run4share/data/creation_repository.dart';
 import 'package:run4share/data/database.dart';
+import 'package:run4share/features/analytics/analytics.dart';
 import 'package:run4share/features/create/creation_draft.dart';
 import 'package:run4share/features/creations/creation_detail_screen.dart';
 import 'package:run4share/features/creations/creations_screen.dart';
@@ -22,6 +23,7 @@ import 'package:run4share/features/share/share_actions.dart';
 import 'package:run4share/features/share/share_screen.dart';
 import 'package:run4share/shared/widgets/logo.dart';
 
+import '../analytics/fake_analytics.dart';
 import '../helpers/pump_app.dart';
 import '../photos/fake_photo_library.dart';
 import '../photos/photo_flow_test.dart' show settle;
@@ -40,8 +42,12 @@ void main() {
         () => container.read(creationRepositoryProvider).watchAll().first,
       ))!;
 
-  Future<void> pump(WidgetTester tester) async {
+  late FakeAnalytics analytics;
+
+  /// [consent] null: analytics never answered, so the first save asks.
+  Future<void> pump(WidgetTester tester, {bool? consent = false}) async {
     db = testDatabase();
+    analytics = FakeAnalytics();
     share = FakeShareActions();
     photos = FakePhotoLibrary();
     await tester.runAsync(() async {
@@ -59,6 +65,8 @@ void main() {
           db: db,
           share: share,
           folder: Directory.systemTemp.createTempSync('creations'),
+          analytics: analytics,
+          analyticsConsent: consent,
         ),
         clockProvider.overrideWithValue(() => testNow),
         photoLibraryProvider.overrideWithValue(photos),
@@ -270,6 +278,56 @@ void main() {
     await settle(tester);
     expect(await creations(tester), isEmpty);
     expect(find.text('Nothing here yet'), findsOneWidget);
+  });
+
+  testWidgets('the first saved image asks about analytics, once', (
+    tester,
+  ) async {
+    await pump(tester, consent: null);
+    await openShare(tester);
+    await tester.tap(find.bySemanticsLabel('Save to Photos'));
+    await settle(tester, rounds: 30);
+
+    expect(find.text('Help improve run4share?'), findsOneWidget);
+    expect(analytics.enabled, isNull, reason: 'nothing before an answer');
+    await tester.tap(find.text('Allow'));
+    await settle(tester);
+    expect(find.text('Help improve run4share?'), findsNothing);
+    expect(analytics.enabled, isTrue);
+    expect(
+      await tester.runAsync(
+        () => db.readPreference(analyticsConsentPreference),
+      ),
+      'true',
+    );
+  });
+
+  testWidgets('swiped away: stays off and is not asked again', (
+    tester,
+  ) async {
+    await pump(tester, consent: null);
+    await openShare(tester);
+    await tester.tap(find.bySemanticsLabel('Save to Photos'));
+    await settle(tester, rounds: 30);
+    expect(find.text('Help improve run4share?'), findsOneWidget);
+    // Tap outside the sheet.
+    await tester.tapAt(const Offset(20, 20));
+    await settle(tester);
+    expect(find.text('Help improve run4share?'), findsNothing);
+    expect(analytics.enabled, isNull);
+    expect(
+      await tester.runAsync(() => db.readPreference('analytics.asked')),
+      'true',
+    );
+
+    await tester.tap(find.text('Create another'));
+    await tester.pump(const Duration(seconds: 1));
+    await settle(tester);
+    await openShare(tester);
+    await tester.tap(find.bySemanticsLabel('Save to Photos'));
+    await settle(tester, rounds: 30);
+    expect(find.byType(SavedScreen), findsOneWidget);
+    expect(find.text('Help improve run4share?'), findsNothing);
   });
 
   testWidgets('the third saved image asks for a rating', (tester) async {

@@ -8,7 +8,6 @@
   "actionConnect": "Verbinden",
   "actionDisconnect": "Trennen",
   "actionUnlock": "Freischalten",
-  "homeConnectStrava": "Strava verbinden",
   "homeBringWorkouts": "Hol dir deine Workouts",
   "homeAddManually": "Aktivität manuell hinzufügen",
   "sourceStravaSubtitle": "Läufe, Radtouren und mehr",
@@ -299,10 +298,6 @@
   "stravaPhotoLoading": "Foto wird von Strava geladen…",
   "stravaPhotoFailed": "Dieses Foto konnte nicht von Strava geladen werden.",
   "stravaPhotoLabel": "Strava-Foto {index}",
-  "analyticsAskTitle": "Hilf, run4share zu verbessern?",
-  "analyticsAskBody": "Sende Nutzungs- und Absturzdaten, nicht mit dir verknüpft: welche Bildschirme und Werkzeuge du nutzt. Nie deine Trainings, Fotos oder deinen Namen. Du kannst das in den Einstellungen ändern.",
-  "analyticsAllow": "Erlauben",
-  "analyticsDecline": "Nein danke",
   "settingsAnalytics": "Hilf, run4share zu verbessern",
   "settingsAnalyticsSubtitle": "Nutzungs- und Absturzdaten, nicht mit dir verknüpft",
   "newBadge": "NEU",
@@ -332,5 +327,9 @@
   "foodSurprise": "Überrasch mich",
   "effectFilm": "Film",
   "effectDuotone": "Duoton",
-  "shareHashtagCopied": "{tag} kopiert: füg es in deine Story ein"
+  "shareHashtagCopied": "{tag} kopiert: füg es in deine Story ein",
+  "analyticsAskTitle": "Hilf, run4share zu verbessern?",
+  "analyticsAskBody": "Sende Nutzungs- und Absturzdaten, nicht mit dir verknüpft: welche Bildschirme und Werkzeuge du nutzt. Nie deine Trainings, Fotos oder deinen Namen. Du kannst das in den Einstellungen ändern.",
+  "analyticsAllow": "Erlauben",
+  "analyticsDecline": "Nein danke"
 }

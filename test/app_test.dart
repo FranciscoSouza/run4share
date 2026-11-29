@@ -19,10 +19,12 @@ void main() {
 
       expect(find.byType(HomeScreen), findsOneWidget);
       expect(find.byType(AppLogo), findsOneWidget);
-      expect(find.text('Connect Strava'), findsOneWidget);
+      // No Connect Strava in the header: the sources list has it.
+      expect(find.text('Connect Strava'), findsNothing);
       expect(find.text('Make posts like these'), findsOneWidget);
       await tester.showOnHome(find.text('Add activity manually'));
       expect(find.text('Bring in your workouts'), findsOneWidget);
+      expect(stravaConnectOnHome, findsOneWidget);
       expect(find.text('Strava'), findsOneWidget);
       // Tests run as Android: Health Connect only.
       expect(find.text('Apple Health'), findsNothing);
@@ -72,7 +74,7 @@ void main() {
       await tester.pumpApp();
       await tester.showOnHome(find.text('Add activity manually'));
       expect(find.byTooltip('Settings'), findsOneWidget);
-      expect(find.text('Connect Strava'), findsOneWidget);
+      expect(stravaConnectOnHome, findsOneWidget);
     });
 
     testWidgets('gear opens Settings and back returns to the tab', (

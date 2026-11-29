@@ -8,7 +8,6 @@
   "actionConnect": "Conectar",
   "actionDisconnect": "Desconectar",
   "actionUnlock": "Desbloquear",
-  "homeConnectStrava": "Conectar Strava",
   "homeBringWorkouts": "Trae tus entrenamientos",
   "homeAddManually": "Añadir actividad manualmente",
   "sourceStravaSubtitle": "Carreras, salidas en bici y más",
@@ -299,10 +298,6 @@
   "stravaPhotoLoading": "Trayendo la foto de Strava…",
   "stravaPhotoFailed": "No se pudo traer esta foto de Strava.",
   "stravaPhotoLabel": "Foto de Strava {index}",
-  "analyticsAskTitle": "¿Ayudar a mejorar run4share?",
-  "analyticsAskBody": "Envía datos de uso y de fallos, no vinculados a ti: qué pantallas y herramientas usas. Nunca tus entrenamientos, fotos ni tu nombre. Puedes cambiarlo en Ajustes.",
-  "analyticsAllow": "Permitir",
-  "analyticsDecline": "No, gracias",
   "settingsAnalytics": "Ayudar a mejorar run4share",
   "settingsAnalyticsSubtitle": "Datos de uso y de fallos, no vinculados a ti",
   "newBadge": "NUEVO",
@@ -332,5 +327,9 @@
   "foodSurprise": "Sorpréndeme",
   "effectFilm": "Película",
   "effectDuotone": "Duotono",
-  "shareHashtagCopied": "{tag} copiado: pégalo en tu historia"
+  "shareHashtagCopied": "{tag} copiado: pégalo en tu historia",
+  "analyticsAskTitle": "¿Ayudar a mejorar run4share?",
+  "analyticsAskBody": "Envía datos de uso y de fallos, no vinculados a ti: qué pantallas y herramientas usas. Nunca tus entrenamientos, fotos ni tu nombre. Puedes cambiarlo en Ajustes.",
+  "analyticsAllow": "Permitir",
+  "analyticsDecline": "No, gracias"
 }

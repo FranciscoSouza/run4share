@@ -37,7 +37,7 @@ void main() {
 
     await tester.tap(find.byTooltip('Back'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Connect Strava'));
+    await tester.connectStravaFromHome();
     await tester.pumpAndSettle();
     await tester.tap(find.bySemanticsLabel('Connect with Strava'));
     await tester.pumpAndSettle();
@@ -63,7 +63,7 @@ void main() {
       ],
     );
 
-    await tester.tap(find.text('Connect Strava'));
+    await tester.connectStravaFromHome();
     await tester.pumpAndSettle();
     await tester.tap(find.bySemanticsLabel('Connect with Strava'));
     await tester.pumpAndSettle();

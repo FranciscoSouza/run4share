@@ -23,6 +23,7 @@ import 'package:run4share/features/share/share_actions.dart';
 import 'package:run4share/features/strava/strava_config.dart';
 import 'package:run4share/features/strava/strava_session_store.dart';
 import 'package:run4share/l10n/app_localizations.dart';
+import 'package:run4share/shared/widgets/grouped_list.dart';
 
 import '../analytics/fake_analytics.dart';
 import '../health/fake_health_hub.dart';
@@ -112,6 +113,13 @@ extension PumpApp on WidgetTester {
     await pump();
   }
 
+  /// Opens Connect Strava from Home's "Bring in your workouts" list
+  /// (the header has no button since 29 Nov 2026).
+  Future<void> connectStravaFromHome() async {
+    await showOnHome(stravaConnectOnHome);
+    await tap(stravaConnectOnHome);
+  }
+
   void _usePhone() {
     view
       ..physicalSize = phoneSize * 3
@@ -154,3 +162,9 @@ extension PumpApp on WidgetTester {
     await pumpAndSettle();
   }
 }
+
+/// Strava's Connect pill in Home's sources list.
+final Finder stravaConnectOnHome = find.descendant(
+  of: find.widgetWithText(GroupedListTile, 'Strava'),
+  matching: find.text('Connect'),
+);

@@ -2,7 +2,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:run4share/app/material.dart';
 import 'package:run4share/data/database.dart';
 import 'package:run4share/features/analytics/analytics.dart';
-import 'package:run4share/features/analytics/analytics_ask_card.dart';
 import 'package:run4share/features/settings/settings_screen.dart';
 
 import '../helpers/pump_app.dart';
@@ -27,7 +26,7 @@ void main() {
     expect(screenName('/'), 'root');
   });
 
-  group('asking once', () {
+  group('consent', () {
     late FakeAnalytics analytics;
     late AppDatabase db;
 
@@ -43,44 +42,42 @@ void main() {
       );
     }
 
-    testWidgets('not asked yet: the card is on Home; Allow turns it on', (
+    testWidgets('never asked on Home: off until turned on in Settings', (
       tester,
     ) async {
       await launch(tester);
-      expect(find.byType(AnalyticsAskCard), findsOneWidget);
-      expect(find.text('Help improve run4share?'), findsOneWidget);
-      expect(analytics.enabled, isNull, reason: 'nothing before an answer');
+      // Francisco, 29 Nov 2026: Settings only, no card on Home.
+      expect(find.text('Help improve run4share?'), findsNothing);
+      expect(analytics.enabled, isNull, reason: 'nothing until allowed');
+      expect(analytics.properties, isEmpty);
 
-      await tester.tap(find.text('Allow'));
+      await tester.tap(find.byTooltip('Settings'));
+      await settle(tester);
+      final row = find.text('Help improve run4share');
+      await tester.scrollUntilVisible(
+        row,
+        200,
+        scrollable: find
+            .descendant(
+              of: find.byType(SettingsScreen),
+              matching: find.byType(Scrollable),
+            )
+            .first,
+      );
+      await settle(tester);
+      await tester.tap(row);
       await settle(tester);
       expect(analytics.enabled, isTrue);
-      expect(find.text('Help improve run4share?'), findsNothing);
       expect(
         await tester.runAsync(
           () => db.readPreference(analyticsConsentPreference),
         ),
         'true',
       );
+      expect(analytics.names, contains(AnalyticsEvent.analyticsAsked));
       // Properties follow once allowed; never workout data.
       expect(analytics.properties['is_pro'], 'false');
       expect(analytics.properties['sources'], 'none');
-    });
-
-    testWidgets('No thanks: off, the card goes, nothing counted', (
-      tester,
-    ) async {
-      await launch(tester);
-      await tester.tap(find.text('No thanks'));
-      await settle(tester);
-      expect(analytics.enabled, isFalse);
-      expect(find.byType(AnalyticsAskCard), findsNothing);
-      expect(analytics.names, isNot(contains(AnalyticsEvent.analyticsAsked)));
-      expect(analytics.properties, isEmpty);
-    });
-
-    testWidgets('answered before: no card', (tester) async {
-      await launch(tester, consent: true);
-      expect(find.byType(AnalyticsAskCard), findsNothing);
     });
 
     testWidgets('Settings switch changes the answer', (tester) async {

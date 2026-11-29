@@ -126,15 +126,15 @@ The first in-app purchase is reviewed together with the app: on the version page
    ```bash
    python3 tool/store/make_play_screenshots.py --apple
    ```
-   It writes `store/app-store/screenshots/<language>/1–8.png` at 1320 × 2868, the 6.9" size; App Store Connect uses them for every iPhone size.
+   It writes `store/app-store/screenshots/6.3/<language>/1–8.png` (1206 × 2622) and `store/app-store/screenshots/6.9/<language>/1–8.png` (1320 × 2868). App Store Connect's main slot, *iPhone with Dynamic Island (medium display)*, takes the **6.3** set; the 6.9 set is for *View All Sizes in Media Manager* if it asks for the large display.
 
 ## 7. The version page (1.0) and submitting
 
-On **iOS App › 1.0 Prepare for Submission**, for each language (switch it top right):
+On **iOS App › 1.0 Prepare for Submission**, for each language (switch it top right; the primary language is English (U.K.), which uses the `en-US` files):
 
 | Field | File in `store/app-store/metadata/<language>/` | Limit |
 |---|---|---|
-| Screenshots (iPhone 6.9") | `store/app-store/screenshots/<language>/1–8.png` | 1–10 |
+| Screenshots (iPhone with Dynamic Island, medium) | `store/app-store/screenshots/6.3/<language>/1–8.png` | 1–10 |
 | Promotional text | `promotional_text.txt` | 170 |
 | Description | `description.txt` | 4,000 |
 | Keywords | `keywords.txt` | 100 |

@@ -13,8 +13,8 @@ at 1080 x 1920 (9:16).
 
 App Store: reads store/app-store/captures/<locale>/1.png ... 8.png (iPhone
 screenshots, any size, same order) and writes
-store/app-store/screenshots/<locale>/N.png at 1320 x 2868 (6.9" iPhone,
-which App Store Connect scales down for smaller iPhones). Its captions are
+store/app-store/screenshots/<size>/<locale>/N.png at 1206 x 2622 (6.3",
+"iPhone with Dynamic Island, medium display") and 1320 x 2868 (6.9"). Its captions are
 APPLE_SHOTS; finished images (not phone screens) are drawn as cards.
 
 A locale without its own capture falls back to en-US.
@@ -36,8 +36,10 @@ STORES = {
                  out="store/google-play/metadata/android/{loc}/images/phoneScreenshots",
                  h=1920, size=None, phone_w=740),
     "apple": dict(captures="store/app-store/captures", ext="png",
-                  out="store/app-store/screenshots/{loc}",
-                  h=2347, size=(1320, 2868), phone_w=840),
+                  out="store/app-store/screenshots/{size}/{loc}",
+                  # 6.3" (iPhone with Dynamic Island, medium) and 6.9" (large).
+                  h=2347, size={"6.3": (1206, 2622), "6.9": (1320, 2868)},
+                  phone_w=840),
 }
 TOP = (0, 119, 189)        # brand blue #0077BD
 BOTTOM = (0, 46, 74)       # deep blue
@@ -271,9 +273,13 @@ def screenshot(store, loc, n, capture, out):
     shadow = shadow.filter(ImageFilter.GaussianBlur(40))
     img.paste(Image.new("RGB", (W, H), (0, 20, 35)), (0, 0), shadow)
     img.paste(body, ((W - body.width) // 2, top), body)
-    if cfg["size"]:
-        img = img.resize(cfg["size"], Image.LANCZOS)
-    img.save(out, optimize=True)
+    if not cfg["size"]:
+        img.save(out, optimize=True)
+        return
+    # App Store: one file per display size App Store Connect asks for.
+    for label, size in cfg["size"].items():
+        os.makedirs(os.path.dirname(out.format(size=label)), exist_ok=True)
+        img.resize(size, Image.LANCZOS).save(out.format(size=label), optimize=True)
 
 
 def main():
@@ -283,10 +289,12 @@ def main():
     cfg = STORES[store]
     captures = os.path.join(ROOT, cfg["captures"])
     for loc in LOCALES:
-        dest = os.path.join(ROOT, cfg["out"].format(loc=loc))
-        os.makedirs(dest, exist_ok=True)
-        for old in glob.glob(os.path.join(dest, "*.png")):
-            os.remove(old)
+        dest = os.path.join(ROOT, cfg["out"].format(loc=loc, size="{size}"))
+        for label in cfg["size"] or [""]:
+            folder = dest.format(size=label)
+            os.makedirs(folder, exist_ok=True)
+            for old in glob.glob(os.path.join(folder, "*.png")):
+                os.remove(old)
         made = 0
         for n in range(1, len(SHOTS[loc]) + 1):  # 8 in both stores
             src = os.path.join(captures, loc, f"{n}.{cfg['ext']}")

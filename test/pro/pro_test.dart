@@ -40,8 +40,15 @@ void main() {
     );
     expect(
       stickerThemes.skip(7).map((t) => (t.id, t.pro)),
-      [('race-bib', true), ('receipt', true), ('scoreboard', true)],
-      reason: 'phase 12 themes are Pro',
+      [
+        ('race-bib', true),
+        ('receipt', true),
+        ('scoreboard', true),
+        ('pills', false),
+        ('logbook', true),
+        ('day-ticket', true),
+      ],
+      reason: 'phase 12 themes are Pro; of phase 24, Pills is free',
     );
   });
 

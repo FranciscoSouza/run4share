@@ -709,6 +709,26 @@ DebugView from the Galaxy (29 Nov 2026).
   NEW when they hold a new item. Events `new_badge_seen` (once per item
   per launch) and `new_item_used`, parameter `item_id`.
 
+**Phase 24 status (new stickers):** code done on `phase-24-stickers`,
+Francisco approved it on the Galaxy (29 Nov 2026).
+- Themes: Pills (free; layout `pills`: date, sport icon, then each
+  figure in an outlined capsule, wrapping), Logbook (Pro; name, sport ·
+  day, rows with dotted leaders) and Day Ticket (Pro; outlined tag with
+  a punched hole and torn edge: sport icon, weekday, day; needs no
+  metric, so any activity). `StickerTheme.optional`: metrics shown when
+  present, never required.
+- New metrics: `elevation` (m/ft) and `effort` (Strava's Relative
+  Effort, `suffer_score`; schema 7 `activities.suffer_score`, from the
+  list and the detail, kept when a later list lacks it). Health and
+  manual activities have no effort.
+- Split bars (Pro): Your data, `ExtraKind.splits` with value `bars`
+  (`splitBars`); one horizontal bar per km/mi, time at the right, a
+  short last split labelled with its distance ("0.05"). NEW IDs:
+  `sticker:splits.bars`; the three themes are `theme:<id>`.
+- `sportIcon(SportKind)` is now top-level in `activity_format.dart`.
+- `tool/preview/theme_preview_test.dart` renders Pills too and loads
+  the Lucide font.
+
 ## Decisions already taken (do not reopen without asking)
 
 - Clean start: nothing from `~/development/src/run_sharing` (older

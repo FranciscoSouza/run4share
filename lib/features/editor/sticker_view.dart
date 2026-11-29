@@ -3,6 +3,8 @@ import 'dart:math' as math;
 import 'package:run4share/app/material.dart';
 import 'package:run4share/app/theme/app_colors.dart';
 import 'package:run4share/app/theme/app_text.dart';
+import 'package:run4share/features/activities/activity_format.dart'
+    show sportIcon;
 import 'package:run4share/features/create/creation_draft.dart';
 import 'package:run4share/features/editor/sticker_data.dart';
 import 'package:run4share/features/editor/sticker_theme.dart';
@@ -60,7 +62,7 @@ class StickerView extends StatelessWidget {
   final StickerStyle style;
 
   List<StickerStat> get _stats => [
-        for (final metric in theme.metrics)
+        for (final metric in [...theme.metrics, ...theme.optional])
           if (data.stats[metric] case final stat?) stat,
       ];
 
@@ -96,6 +98,9 @@ class StickerView extends StatelessWidget {
           data: data,
           lit: colour.color,
         ),
+      StickerLayout.pills => _Pills(stats: _stats, data: data, ink: ink),
+      StickerLayout.logbook => _Logbook(stats: _stats, data: data, ink: ink),
+      StickerLayout.ticket => _Ticket(data: data, ink: ink),
     };
 
     if (background != 0) {
@@ -727,4 +732,263 @@ class _Scoreboard extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The stroke the outlined layouts (pills, ticket) draw with.
+const _outline = 5.0;
+
+/// A soft shadow under outlines, when the text has one too.
+List<BoxShadow>? _outlineShadow(_Ink ink) => ink.shadow
+    ? const [BoxShadow(color: Color(0x40000000), blurRadius: 12)]
+    : null;
+
+class _Pills extends StatelessWidget {
+  const _Pills({required this.stats, required this.data, required this.ink});
+
+  final List<StickerStat> stats;
+  final StickerData data;
+  final _Ink ink;
+
+  @override
+  Widget build(BuildContext context) {
+    Widget pill(Widget child) => Container(
+          padding: const EdgeInsets.symmetric(horizontal: 34, vertical: 18),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(999),
+            border: Border.all(color: ink.colour, width: _outline),
+            boxShadow: _outlineShadow(ink),
+          ),
+          child: child,
+        );
+    return ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 940),
+      child: Wrap(
+        alignment: WrapAlignment.center,
+        spacing: 18,
+        runSpacing: 18,
+        children: [
+          pill(Text(data.day, style: ink.label(30))),
+          pill(
+            Icon(
+              sportIcon(data.sportKind),
+              size: 40,
+              color: ink.colour,
+              shadows: ink.shadows,
+            ),
+          ),
+          for (final stat in stats)
+            pill(
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 6),
+                    child: Text(
+                      stat.label.toUpperCase(),
+                      style: ink.label(24),
+                    ),
+                  ),
+                  const SizedBox(width: 16),
+                  _ValueText(stat, size: 54, ink: ink),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Logbook extends StatelessWidget {
+  const _Logbook({required this.stats, required this.data, required this.ink});
+
+  final List<StickerStat> stats;
+  final StickerData data;
+  final _Ink ink;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: 760,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            data.name.toUpperCase(),
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: ink.value(64).copyWith(fontWeight: FontWeight.w800),
+          ),
+          const SizedBox(height: 10),
+          Text('${data.sport} · ${data.day}', style: ink.label(26)),
+          const SizedBox(height: 22),
+          Container(
+            height: _outline,
+            decoration: BoxDecoration(
+              color: ink.colour,
+              boxShadow: _outlineShadow(ink),
+            ),
+          ),
+          const SizedBox(height: 14),
+          for (final stat in stats)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 10),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 6),
+                    child: Text(stat.label, style: ink.label(30)),
+                  ),
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+                      child: CustomPaint(
+                        size: const Size(double.infinity, 6),
+                        painter: _DotsPainter(ink.colour, shadow: ink.shadow),
+                      ),
+                    ),
+                  ),
+                  _ValueText(stat, size: 60, ink: ink),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// A row of dots: the logbook's leaders.
+class _DotsPainter extends CustomPainter {
+  const _DotsPainter(this.colour, {required this.shadow});
+
+  final Color colour;
+  final bool shadow;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final radius = size.height / 2;
+    const step = 18.0;
+    final y = size.height / 2;
+    final dot = Paint()..color = colour;
+    final under = Paint()
+      ..color = const Color(0x40000000)
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4);
+    for (var x = radius; x <= size.width - radius; x += step) {
+      if (shadow) canvas.drawCircle(Offset(x, y + 2), radius + 1, under);
+      canvas.drawCircle(Offset(x, y), radius, dot);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_DotsPainter oldDelegate) =>
+      oldDelegate.colour != colour || oldDelegate.shadow != shadow;
+}
+
+class _Ticket extends StatelessWidget {
+  const _Ticket({required this.data, required this.ink});
+
+  final StickerData data;
+  final _Ink ink;
+
+  @override
+  Widget build(BuildContext context) {
+    return CustomPaint(
+      painter: _TicketPainter(ink.colour, shadow: ink.shadow),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(80, 96, 80, 84),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              sportIcon(data.sportKind),
+              size: 72,
+              color: ink.colour,
+              shadows: ink.shadows,
+            ),
+            const SizedBox(height: 18),
+            Text(
+              data.weekday,
+              maxLines: 1,
+              style: ink.value(150).copyWith(
+                    fontWeight: FontWeight.w800,
+                    fontStyle: FontStyle.italic,
+                  ),
+            ),
+            const SizedBox(height: 14),
+            Text(
+              data.day,
+              style: ink.label(32).copyWith(letterSpacing: 8),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The ticket's outline: rounded top, a punched hole, torn bottom edge.
+class _TicketPainter extends CustomPainter {
+  const _TicketPainter(this.colour, {required this.shadow});
+
+  final Color colour;
+  final bool shadow;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    const inset = _outline / 2;
+    const radius = 36.0;
+    const tooth = 36.0;
+    const depth = 22.0;
+    final right = size.width - inset;
+    final bottom = size.height - inset;
+    final path = Path()
+      ..moveTo(inset, bottom - depth)
+      ..lineTo(inset, inset + radius)
+      ..arcToPoint(
+        const Offset(inset + radius, inset),
+        radius: const Radius.circular(radius),
+      )
+      ..lineTo(right - radius, inset)
+      ..arcToPoint(
+        Offset(right, inset + radius),
+        radius: const Radius.circular(radius),
+      )
+      ..lineTo(right, bottom - depth);
+    // Zigzag back along the bottom, teeth evenly spread.
+    final teeth = math.max(2, ((right - inset) / tooth).round());
+    final step = (right - inset) / teeth;
+    for (var i = 1; i <= teeth; i++) {
+      final x = right - step * i;
+      path
+        ..lineTo(x + step / 2, bottom)
+        ..lineTo(x, bottom - depth);
+    }
+    final stroke = Paint()
+      ..color = colour
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = _outline
+      ..strokeJoin = StrokeJoin.round;
+    final hole = Offset(size.width / 2, 44);
+    if (shadow) {
+      final under = Paint()
+        ..color = const Color(0x40000000)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = _outline + 4
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 8);
+      canvas
+        ..drawPath(path, under)
+        ..drawCircle(hole, 14, under);
+    }
+    canvas
+      ..drawPath(path, stroke)
+      ..drawCircle(hole, 14, stroke);
+  }
+
+  @override
+  bool shouldRepaint(_TicketPainter oldDelegate) =>
+      oldDelegate.colour != colour || oldDelegate.shadow != shadow;
 }

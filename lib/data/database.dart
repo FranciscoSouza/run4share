@@ -72,6 +72,10 @@ class Activities extends Table {
   /// Fetched after a sync; refetched when the count changes.
   TextColumn get photosJson => text().nullable()();
 
+  /// Strava's Relative Effort (`suffer_score`); null for other sources
+  /// and when Strava has none (no heart rate).
+  RealColumn get sufferScore => real().nullable()();
+
   @override
   List<Set<Column>> get uniqueKeys => [
         {source, sourceId},
@@ -139,7 +143,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.e);
 
   @override
-  int get schemaVersion => 6;
+  int get schemaVersion => 7;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -166,6 +170,8 @@ class AppDatabase extends _$AppDatabase {
             await m.addColumn(activities, activities.photoCount);
             await m.addColumn(activities, activities.photosJson);
           }
+          // 7: Strava's Relative Effort, for the Pills and Logbook themes.
+          if (from < 7) await m.addColumn(activities, activities.sufferScore);
         },
       );
 

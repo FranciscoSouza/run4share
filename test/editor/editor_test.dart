@@ -106,7 +106,7 @@ void main() {
     for (final tool in ['Theme', 'Stickers', 'Your data', 'Photo']) {
       expect(find.text(tool), findsOneWidget);
     }
-    expect(find.text('10 themes · more added over time'), findsNothing);
+    expect(find.text('13 themes · more added over time'), findsNothing);
     expect(draft().themeId, 'inline-top', reason: 'the sticker is placed');
   });
 
@@ -115,7 +115,7 @@ void main() {
     await openThemes(tester);
 
     expect(find.text('Lunch Run'), findsOneWidget);
-    expect(find.text('10 themes · more added over time'), findsOneWidget);
+    expect(find.text('13 themes · more added over time'), findsOneWidget);
 
     await tapTheme(tester, 'Heart Ring');
     expect(find.text('No heart rate in this activity'), findsOneWidget);
@@ -141,7 +141,7 @@ void main() {
     expect(find.bySemanticsLabel('Remove sticker'), findsOneWidget);
     expect(find.bySemanticsLabel('Rotate sticker'), findsOneWidget);
     // Selecting closes the theme carousel; the toolbar shows instead.
-    expect(find.text('10 themes · more added over time'), findsNothing);
+    expect(find.text('13 themes · more added over time'), findsNothing);
 
     final before = draft().sticker!.center;
     await tester.drag(sticker, const Offset(0, -60));

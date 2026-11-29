@@ -558,6 +558,9 @@ mixin _$StravaActivity {
   /// Only in Strava's single-activity detail, not in the list.
   double? get calories;
 
+  /// Relative Effort; in the list and the detail, only with heart rate.
+  double? get sufferScore;
+
   /// Personal records Strava found in it.
   int? get prCount;
 
@@ -617,6 +620,8 @@ mixin _$StravaActivity {
                 other.totalElevationGain == _this.totalElevationGain) &&
             (identical(other.calories, _this.calories) ||
                 other.calories == _this.calories) &&
+            (identical(other.sufferScore, _this.sufferScore) ||
+                other.sufferScore == _this.sufferScore) &&
             (identical(other.prCount, _this.prCount) ||
                 other.prCount == _this.prCount) &&
             (identical(other.workoutType, _this.workoutType) ||
@@ -651,6 +656,7 @@ mixin _$StravaActivity {
       _this.averageHeartrate,
       _this.totalElevationGain,
       _this.calories,
+      _this.sufferScore,
       _this.prCount,
       _this.workoutType,
       _this.polyline,
@@ -664,7 +670,7 @@ mixin _$StravaActivity {
   @override
   String toString() {
     final _this = this as StravaActivity;
-    return 'StravaActivity(id: ${_this.id}, name: ${_this.name}, sportType: ${_this.sportType}, startDate: ${_this.startDate}, startDateLocal: ${_this.startDateLocal}, distance: ${_this.distance}, movingTime: ${_this.movingTime}, elapsedTime: ${_this.elapsedTime}, averageSpeed: ${_this.averageSpeed}, averageHeartrate: ${_this.averageHeartrate}, totalElevationGain: ${_this.totalElevationGain}, calories: ${_this.calories}, prCount: ${_this.prCount}, workoutType: ${_this.workoutType}, polyline: ${_this.polyline}, gearId: ${_this.gearId}, totalPhotoCount: ${_this.totalPhotoCount}, splitsMetric: ${_this.splitsMetric}, splitsStandard: ${_this.splitsStandard})';
+    return 'StravaActivity(id: ${_this.id}, name: ${_this.name}, sportType: ${_this.sportType}, startDate: ${_this.startDate}, startDateLocal: ${_this.startDateLocal}, distance: ${_this.distance}, movingTime: ${_this.movingTime}, elapsedTime: ${_this.elapsedTime}, averageSpeed: ${_this.averageSpeed}, averageHeartrate: ${_this.averageHeartrate}, totalElevationGain: ${_this.totalElevationGain}, calories: ${_this.calories}, sufferScore: ${_this.sufferScore}, prCount: ${_this.prCount}, workoutType: ${_this.workoutType}, polyline: ${_this.polyline}, gearId: ${_this.gearId}, totalPhotoCount: ${_this.totalPhotoCount}, splitsMetric: ${_this.splitsMetric}, splitsStandard: ${_this.splitsStandard})';
   }
 }
 
@@ -687,6 +693,7 @@ abstract mixin class $StravaActivityCopyWith<$Res> {
       double? averageHeartrate,
       double? totalElevationGain,
       double? calories,
+      double? sufferScore,
       int? prCount,
       int? workoutType,
       @JsonKey(readValue: _summaryPolyline) String? polyline,
@@ -721,6 +728,7 @@ class _$StravaActivityCopyWithImpl<$Res>
     Object? averageHeartrate = freezed,
     Object? totalElevationGain = freezed,
     Object? calories = freezed,
+    Object? sufferScore = freezed,
     Object? prCount = freezed,
     Object? workoutType = freezed,
     Object? polyline = freezed,
@@ -777,6 +785,10 @@ class _$StravaActivityCopyWithImpl<$Res>
       calories: freezed == calories
           ? _self.calories
           : calories // ignore: cast_nullable_to_non_nullable
+              as double?,
+      sufferScore: freezed == sufferScore
+          ? _self.sufferScore
+          : sufferScore // ignore: cast_nullable_to_non_nullable
               as double?,
       prCount: freezed == prCount
           ? _self.prCount
@@ -916,6 +928,7 @@ extension StravaActivityPatterns on StravaActivity {
             double? averageHeartrate,
             double? totalElevationGain,
             double? calories,
+            double? sufferScore,
             int? prCount,
             int? workoutType,
             @JsonKey(readValue: _summaryPolyline) String? polyline,
@@ -942,6 +955,7 @@ extension StravaActivityPatterns on StravaActivity {
             _that.averageHeartrate,
             _that.totalElevationGain,
             _that.calories,
+            _that.sufferScore,
             _that.prCount,
             _that.workoutType,
             _that.polyline,
@@ -982,6 +996,7 @@ extension StravaActivityPatterns on StravaActivity {
             double? averageHeartrate,
             double? totalElevationGain,
             double? calories,
+            double? sufferScore,
             int? prCount,
             int? workoutType,
             @JsonKey(readValue: _summaryPolyline) String? polyline,
@@ -1007,6 +1022,7 @@ extension StravaActivityPatterns on StravaActivity {
             _that.averageHeartrate,
             _that.totalElevationGain,
             _that.calories,
+            _that.sufferScore,
             _that.prCount,
             _that.workoutType,
             _that.polyline,
@@ -1046,6 +1062,7 @@ extension StravaActivityPatterns on StravaActivity {
             double? averageHeartrate,
             double? totalElevationGain,
             double? calories,
+            double? sufferScore,
             int? prCount,
             int? workoutType,
             @JsonKey(readValue: _summaryPolyline) String? polyline,
@@ -1071,6 +1088,7 @@ extension StravaActivityPatterns on StravaActivity {
             _that.averageHeartrate,
             _that.totalElevationGain,
             _that.calories,
+            _that.sufferScore,
             _that.prCount,
             _that.workoutType,
             _that.polyline,
@@ -1100,6 +1118,7 @@ class _StravaActivity extends StravaActivity {
       this.averageHeartrate,
       this.totalElevationGain,
       this.calories,
+      this.sufferScore,
       this.prCount,
       this.workoutType,
       @JsonKey(readValue: _summaryPolyline) this.polyline,
@@ -1154,6 +1173,10 @@ class _StravaActivity extends StravaActivity {
   /// Only in Strava's single-activity detail, not in the list.
   @override
   final double? calories;
+
+  /// Relative Effort; in the list and the detail, only with heart rate.
+  @override
+  final double? sufferScore;
 
   /// Personal records Strava found in it.
   @override
@@ -1240,6 +1263,8 @@ class _StravaActivity extends StravaActivity {
                 other.totalElevationGain == totalElevationGain) &&
             (identical(other.calories, calories) ||
                 other.calories == calories) &&
+            (identical(other.sufferScore, sufferScore) ||
+                other.sufferScore == sufferScore) &&
             (identical(other.prCount, prCount) || other.prCount == prCount) &&
             (identical(other.workoutType, workoutType) ||
                 other.workoutType == workoutType) &&
@@ -1271,6 +1296,7 @@ class _StravaActivity extends StravaActivity {
       averageHeartrate,
       totalElevationGain,
       calories,
+      sufferScore,
       prCount,
       workoutType,
       polyline,
@@ -1283,7 +1309,7 @@ class _StravaActivity extends StravaActivity {
 
   @override
   String toString() {
-    return 'StravaActivity(id: $id, name: $name, sportType: $sportType, startDate: $startDate, startDateLocal: $startDateLocal, distance: $distance, movingTime: $movingTime, elapsedTime: $elapsedTime, averageSpeed: $averageSpeed, averageHeartrate: $averageHeartrate, totalElevationGain: $totalElevationGain, calories: $calories, prCount: $prCount, workoutType: $workoutType, polyline: $polyline, gearId: $gearId, totalPhotoCount: $totalPhotoCount, splitsMetric: $splitsMetric, splitsStandard: $splitsStandard)';
+    return 'StravaActivity(id: $id, name: $name, sportType: $sportType, startDate: $startDate, startDateLocal: $startDateLocal, distance: $distance, movingTime: $movingTime, elapsedTime: $elapsedTime, averageSpeed: $averageSpeed, averageHeartrate: $averageHeartrate, totalElevationGain: $totalElevationGain, calories: $calories, sufferScore: $sufferScore, prCount: $prCount, workoutType: $workoutType, polyline: $polyline, gearId: $gearId, totalPhotoCount: $totalPhotoCount, splitsMetric: $splitsMetric, splitsStandard: $splitsStandard)';
   }
 }
 
@@ -1308,6 +1334,7 @@ abstract mixin class _$StravaActivityCopyWith<$Res>
       double? averageHeartrate,
       double? totalElevationGain,
       double? calories,
+      double? sufferScore,
       int? prCount,
       int? workoutType,
       @JsonKey(readValue: _summaryPolyline) String? polyline,
@@ -1342,6 +1369,7 @@ class __$StravaActivityCopyWithImpl<$Res>
     Object? averageHeartrate = freezed,
     Object? totalElevationGain = freezed,
     Object? calories = freezed,
+    Object? sufferScore = freezed,
     Object? prCount = freezed,
     Object? workoutType = freezed,
     Object? polyline = freezed,
@@ -1398,6 +1426,10 @@ class __$StravaActivityCopyWithImpl<$Res>
       calories: freezed == calories
           ? _self.calories
           : calories // ignore: cast_nullable_to_non_nullable
+              as double?,
+      sufferScore: freezed == sufferScore
+          ? _self.sufferScore
+          : sufferScore // ignore: cast_nullable_to_non_nullable
               as double?,
       prCount: freezed == prCount
           ? _self.prCount

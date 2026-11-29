@@ -21,8 +21,10 @@ class StickerData {
     required this.stats,
     required this.sport,
     required this.weekday,
+    this.sportKind = SportKind.other,
     this.name = '',
     this.date = '',
+    this.day = '',
   });
 
   /// Only the metrics this activity has.
@@ -34,11 +36,17 @@ class StickerData {
   /// "THURSDAY" in the user's language.
   final String weekday;
 
+  /// For the sport icon.
+  final SportKind sportKind;
+
   /// The activity's own name, "Lunch Run".
   final String name;
 
   /// When it started, "12 NOV 2026 · 12:31" in the user's language.
   final String date;
+
+  /// The day alone, "12 NOV 2026".
+  final String day;
 
   bool has(Metric metric) => stats.containsKey(metric);
 
@@ -101,6 +109,19 @@ StickerData stickerDataFor(Activity activity, ActivityFormat format) {
       unit: 'kcal',
     );
   }
+  if (activity.elevationGain case final metres? when metres >= 1) {
+    stats[Metric.elevation] = StickerStat(
+      label: l10n.statElevation,
+      value: format.elevation(metres),
+      unit: format.elevationUnit,
+    );
+  }
+  if (activity.sufferScore case final effort? when effort > 0) {
+    stats[Metric.effort] = StickerStat(
+      label: l10n.statEffort,
+      value: whole.format(effort),
+    );
+  }
   final sport = switch (kind) {
     SportKind.run => l10n.typeRun,
     SportKind.ride => l10n.typeRide,
@@ -115,7 +136,11 @@ StickerData stickerDataFor(Activity activity, ActivityFormat format) {
       'EEEE',
       l10n.localeName,
     ).format(activity.startLocal).toUpperCase(),
+    sportKind: kind,
     name: activity.name,
+    day: DateFormat.yMMMd(l10n.localeName)
+        .format(activity.startLocal)
+        .toUpperCase(),
     date: '${DateFormat.yMMMd(l10n.localeName).format(activity.startLocal)}'
             ' · ${DateFormat.Hm(l10n.localeName).format(activity.startLocal)}'
         .toUpperCase(),

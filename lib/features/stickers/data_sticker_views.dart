@@ -609,3 +609,112 @@ class _SplitsPainter extends CustomPainter {
       oldDelegate.best != best ||
       oldDelegate.colour != colour;
 }
+
+/// One horizontal bar per km (or mile), longer is faster, the split's
+/// time at the right; a short last split is labelled with its distance,
+/// "0.4" or "0.05" (phase 24, "KM Splits").
+class SplitBarsSticker extends StatelessWidget {
+  const SplitBarsSticker({
+    required this.json,
+    required this.units,
+    required this.colour,
+    super.key,
+  });
+
+  /// {"km": [[metres, seconds, climb], ...], "mi": [...]} as stored.
+  final String json;
+  final Units units;
+  final Color colour;
+
+  static const _width = 760.0;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final all = jsonDecode(json) as Map<String, dynamic>;
+    final unit = _metresPerUnit(units);
+    final rows = [
+      for (final r in (all[units == Units.km ? 'km' : 'mi'] as List? ?? []))
+        (((r as List)[0] as num).toDouble(), (r[1] as num).toInt()),
+    ].where((r) => r.$1 >= unit * 0.05 && r.$2 > 0).toList();
+    if (rows.isEmpty) return const SizedBox.shrink();
+    final paces = [for (final r in rows) r.$2 / (r.$1 / unit)];
+    final fastest = paces.reduce(math.min);
+    final slowest = paces.reduce(math.max);
+    // Long activities get thinner rows; the figures go when too thin.
+    final rowHeight = math.min(52, 1100 / rows.length).toDouble();
+    final figures = rowHeight >= 30;
+    final part = NumberFormat('0.0#', l10n.localeName);
+    String two(int n) => n.toString().padLeft(2, '0');
+    String clock(int seconds) => seconds >= 3600
+        ? '${seconds ~/ 3600}:${two(seconds % 3600 ~/ 60)}:${two(seconds % 60)}'
+        : '${seconds ~/ 60}:${two(seconds % 60)}';
+    final text = _label(rowHeight * 0.52, colour);
+    return SizedBox(
+      width: _width,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            '${l10n.chartSplits} · ${units == Units.km ? 'km' : 'mi'}'
+                .toUpperCase(),
+            style: _label(30, colour),
+          ),
+          const SizedBox(height: 16),
+          for (var i = 0; i < rows.length; i++)
+            SizedBox(
+              height: rowHeight,
+              child: Row(
+                children: [
+                  SizedBox(
+                    width: figures ? 76 : 0,
+                    child: figures
+                        ? Text(
+                            rows[i].$1 < unit * 0.95
+                                ? part.format(rows[i].$1 / unit)
+                                : '${i + 1}',
+                            style: text,
+                          )
+                        : null,
+                  ),
+                  Expanded(
+                    child: FractionallySizedBox(
+                      alignment: Alignment.centerLeft,
+                      // Fastest full length, slowest never under a third.
+                      widthFactor: slowest == fastest
+                          ? 1
+                          : 0.35 +
+                              0.65 * (slowest - paces[i]) / (slowest - fastest),
+                      heightFactor: 0.7,
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: paces[i] == fastest
+                              ? colour
+                              : colour.withValues(alpha: 0.55),
+                          borderRadius: BorderRadius.circular(rowHeight),
+                          boxShadow: const [
+                            BoxShadow(color: Color(0x33000000), blurRadius: 8),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                  SizedBox(
+                    width: figures ? 140 : 0,
+                    child: figures
+                        ? Text(
+                            clock(rows[i].$2),
+                            textAlign: TextAlign.right,
+                            style: text,
+                          )
+                        : null,
+                  ),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}

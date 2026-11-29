@@ -94,4 +94,20 @@ void main() {
     await repo.upsertStrava(runs(3));
     expect(await repo.count(ActivitySource.strava), 3);
   });
+
+  test('Relative Effort: from the list or the detail, kept when absent',
+      () async {
+    final [first, second] = runs(2);
+    await repo.upsertStrava([first.copyWith(sufferScore: 41), second]);
+    var all = await repo.watchAll().first;
+    expect(all.map((a) => a.sufferScore), [41, null]);
+
+    // A later list without it doesn't wipe it.
+    await repo.upsertStrava([first, second]);
+    all = await repo.watchAll().first;
+    expect(all.first.sufferScore, 41);
+
+    await repo.setSufferScore(all.last.id, 12);
+    expect((await repo.watchAll().first).last.sufferScore, 12);
+  });
 }

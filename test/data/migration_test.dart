@@ -51,6 +51,8 @@ void main() {
     // Schema 6: Strava photos, fetched after a sync.
     expect(activities.single.photoCount, isNull);
     expect(activities.single.photosJson, isNull);
+    // Schema 7: Relative Effort.
+    expect(activities.single.sufferScore, isNull);
     expect(await db.readPreference('units'), 'mi');
     expect(await db.select(db.creations).get(), isEmpty);
   });

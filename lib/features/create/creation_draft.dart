@@ -156,6 +156,10 @@ class CreationDraft {
 /// Looks for the background photo (phase 17).
 enum PhotoEffect { none, blackWhite, highContrast }
 
+/// `ExtraSticker.value` of the splits sticker drawn as horizontal bars
+/// (phase 24); '' is the original columns.
+const splitBars = 'bars';
+
 enum ExtraKind {
   /// Record, Long run, Race day, Sub-X.
   label,

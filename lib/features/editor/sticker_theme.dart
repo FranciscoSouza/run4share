@@ -3,8 +3,9 @@ import 'package:run4share/features/activities/activity_format.dart'
     show SportKind;
 import 'package:run4share/features/create/creation_draft.dart';
 
-/// What a sticker can show. [rate] is pace on foot and speed on wheels.
-enum Metric { distance, time, rate, heartRate, calories }
+/// What a sticker can show. [rate] is pace on foot and speed on wheels;
+/// [effort] is Strava's Relative Effort.
+enum Metric { distance, time, rate, heartRate, calories, elevation, effort }
 
 /// How a sticker arranges its metrics. Each layout is drawn by
 /// `StickerView`; new themes reuse layouts with other metrics or styles.
@@ -37,6 +38,16 @@ enum StickerLayout {
 
   /// A stadium board: each metric lit in its own dark box.
   scoreboard,
+
+  /// Outlined capsules that wrap: date, sport icon, then each metric.
+  pills,
+
+  /// A title over rows "Distance ······ 10.02 km" with dotted leaders.
+  logbook,
+
+  /// An outlined tag with a torn bottom edge: sport icon, the weekday
+  /// large, the date small.
+  ticket,
 }
 
 /// One theme = one whole sticker: layout plus the metrics it shows. The
@@ -50,6 +61,7 @@ class StickerTheme {
     required this.layout,
     required this.metrics,
     required this.position,
+    this.optional = const [],
     this.colour = StickerColour.white,
     this.pro = false,
   });
@@ -60,6 +72,9 @@ class StickerTheme {
   final String name;
   final StickerLayout layout;
   final List<Metric> metrics;
+
+  /// Shown after [metrics] when the activity has them; never required.
+  final List<Metric> optional;
 
   /// Where the sticker's centre starts, as fractions of the canvas.
   final Offset position;
@@ -148,6 +163,37 @@ const stickerThemes = <StickerTheme>[
     metrics: [Metric.distance, Metric.time, Metric.rate],
     position: Offset(0.5, 0.76),
     colour: StickerColour.amber,
+    pro: true,
+  ),
+  // Phase 24 (v2): Pills is free, Logbook and Day Ticket are Pro.
+  StickerTheme(
+    id: 'pills',
+    name: 'Pills',
+    layout: StickerLayout.pills,
+    metrics: [Metric.distance, Metric.time],
+    optional: [Metric.rate, Metric.calories, Metric.heartRate, Metric.effort],
+    position: Offset(0.5, 0.78),
+  ),
+  StickerTheme(
+    id: 'logbook',
+    name: 'Logbook',
+    layout: StickerLayout.logbook,
+    metrics: [Metric.distance, Metric.rate, Metric.time],
+    optional: [
+      Metric.calories,
+      Metric.heartRate,
+      Metric.elevation,
+      Metric.effort,
+    ],
+    position: Offset(0.5, 0.66),
+    pro: true,
+  ),
+  StickerTheme(
+    id: 'day-ticket',
+    name: 'Day Ticket',
+    layout: StickerLayout.ticket,
+    metrics: [],
+    position: Offset(0.5, 0.3),
     pro: true,
   ),
 ];

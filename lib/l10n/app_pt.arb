@@ -305,5 +305,10 @@
   "analyticsDecline": "Não, obrigado",
   "settingsAnalytics": "Ajudar a melhorar o run4share",
   "settingsAnalyticsSubtitle": "Dados de uso e de falhas, sem ligação com você",
-  "newBadge": "NOVO"
+  "newBadge": "NOVO",
+  "statElevation": "Elevação",
+  "statEffort": "Esforço",
+  "metricElevation": "elevação",
+  "metricEffort": "esforço",
+  "chartSplitBars": "Parciais em barras"
 }

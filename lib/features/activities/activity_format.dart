@@ -73,6 +73,12 @@ class ActivityFormat {
     return duration((metresPerUnit / metresPerSecond).round());
   }
 
+  /// Climb in whole metres or feet.
+  String elevation(double metres) =>
+      _whole.format(units == Units.km ? metres : metres / 0.3048);
+
+  String get elevationUnit => units == Units.km ? 'm' : 'ft';
+
   /// km/h or mph with one decimal.
   String speed(double metresPerSecond) =>
       _oneDecimal.format(metresPerSecond * 3600 / metresPerUnit);
@@ -95,14 +101,7 @@ class ActivityFormat {
         ActivitySource.appleHealth => Brand.appleHealth,
       };
 
-  IconData icon(SportKind kind) => switch (kind) {
-        SportKind.run => AppIcons.run,
-        SportKind.walk => AppIcons.walk,
-        SportKind.ride => AppIcons.bike,
-        SportKind.hike => AppIcons.hike,
-        SportKind.workout => AppIcons.gym,
-        SportKind.other => AppIcons.pulse,
-      };
+  IconData icon(SportKind kind) => sportIcon(kind);
 
   /// With distance: distance, time, then pace (on foot) or speed (rides).
   /// Without: time, then calories or average heart rate if known.
@@ -167,3 +166,13 @@ class ActivityFormat {
         footer: footer,
       );
 }
+
+/// The Lucide icon for a sport.
+IconData sportIcon(SportKind kind) => switch (kind) {
+      SportKind.run => AppIcons.run,
+      SportKind.walk => AppIcons.walk,
+      SportKind.ride => AppIcons.bike,
+      SportKind.hike => AppIcons.hike,
+      SportKind.workout => AppIcons.gym,
+      SportKind.other => AppIcons.pulse,
+    };

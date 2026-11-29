@@ -19,6 +19,8 @@ Activity activity({
   double? distance = 5020,
   double? heartRate,
   double? calories,
+  double? elevationGain,
+  double? sufferScore,
 }) =>
     Activity(
       id: 1,
@@ -30,6 +32,8 @@ Activity activity({
       movingTime: 1994,
       averageHeartrate: heartRate,
       calories: calories,
+      elevationGain: elevationGain,
+      sufferScore: sufferScore,
       race: false,
     );
 
@@ -48,8 +52,11 @@ void main() {
       'Race Bib',
       'Receipt',
       'Scoreboard',
+      'Pills',
+      'Logbook',
+      'Day Ticket',
     ]);
-    expect(stickerThemes.map((t) => t.id).toSet(), hasLength(10));
+    expect(stickerThemes.map((t) => t.id).toSet(), hasLength(13));
     for (final template in storyTemplates) {
       expect(themeById(template.themeId), isNotNull, reason: template.id);
     }
@@ -91,7 +98,8 @@ void main() {
       format('en'),
     );
     final usable = stickerThemes.where(data.supports).map((t) => t.id);
-    expect(usable, ['time-calories']);
+    // Day Ticket needs only the date.
+    expect(usable, ['time-calories', 'day-ticket']);
   });
 
   test('heart rate unlocks the ring', () {
@@ -105,5 +113,45 @@ void main() {
     expect(data.stats[Metric.distance]?.value, '5,02');
     expect(data.weekday, 'QUINTA-FEIRA');
     expect(data.sport, 'CORRIDA');
+  });
+
+  test('climb and Relative Effort when known; the day alone', () {
+    final none = stickerDataFor(activity(), format('en'));
+    expect(none.has(Metric.elevation), isFalse);
+    expect(none.has(Metric.effort), isFalse);
+    expect(none.day, 'NOV 12, 2026');
+    expect(none.sportKind, SportKind.run);
+
+    final data = stickerDataFor(
+      activity(elevationGain: 84.4, sufferScore: 41),
+      format('en'),
+    );
+    expect(data.stats[Metric.elevation]?.value, '84');
+    expect(data.stats[Metric.elevation]?.unit, 'm');
+    expect(data.stats[Metric.effort]?.value, '41');
+    expect(data.stats[Metric.effort]?.label, 'Effort');
+
+    final feet = stickerDataFor(
+      activity(elevationGain: 100),
+      ActivityFormat(
+        l10n: lookupAppLocalizations(const Locale('en')),
+        locale: 'en',
+        units: Units.mi,
+      ),
+    );
+    expect(feet.stats[Metric.elevation]?.value, '328');
+    expect(feet.stats[Metric.elevation]?.unit, 'ft');
+  });
+
+  test('optional metrics never stop a theme', () {
+    final data = stickerDataFor(activity(), format('en'));
+    // Pills needs distance and time; the rest only when there.
+    expect(data.supports(themeById('pills')!), isTrue);
+    expect(data.supports(themeById('logbook')!), isTrue);
+    expect(
+      stickerDataFor(activity(distance: null), format('en'))
+          .supports(themeById('day-ticket')!),
+      isTrue,
+    );
   });
 }

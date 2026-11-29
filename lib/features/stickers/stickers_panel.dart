@@ -215,8 +215,10 @@ extension on _StickersPanelState {
         tile(ExtraKind.pace, '', l10n.chartPace),
       if (widget.facts.charts.elevation != null)
         tile(ExtraKind.elevation, '', l10n.chartElevation),
-      if (activity.splitsJson != null)
+      if (activity.splitsJson != null) ...[
         tile(ExtraKind.splits, '', l10n.chartSplits),
+        tile(ExtraKind.splits, splitBars, l10n.chartSplitBars),
+      ],
     ];
   }
 }

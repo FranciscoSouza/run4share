@@ -68,6 +68,9 @@ abstract class StravaActivity with _$StravaActivity {
     /// Only in Strava's single-activity detail, not in the list.
     double? calories,
 
+    /// Relative Effort; in the list and the detail, only with heart rate.
+    double? sufferScore,
+
     /// Personal records Strava found in it.
     int? prCount,
 

@@ -85,6 +85,7 @@ final everySticker = <(ExtraKind, String)>[
   for (final style in RouteStyle.values) (ExtraKind.route, style.name),
   (ExtraKind.elevation, ''),
   (ExtraKind.splits, ''),
+  (ExtraKind.splits, splitBars),
   (ExtraKind.heartRate, ''),
   (ExtraKind.pace, ''),
 ];
@@ -268,5 +269,38 @@ void main() {
       ),
     );
     expect(find.text('05:42'), findsOneWidget);
+  });
+
+  testWidgets('split bars: one row per km, times, the short last one', (
+    tester,
+  ) async {
+    tester.view
+      ..physicalSize = const Size(1200, 1600)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      Localizations(
+        locale: const Locale('en'),
+        delegates: AppLocalizations.localizationsDelegates,
+        child: Center(
+          child: UnconstrainedBox(
+            child: ExtraStickerView(
+              kind: ExtraKind.splits,
+              value: splitBars,
+              facts: _facts,
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    expect(find.text('SPLITS · KM'), findsOneWidget);
+    for (var km = 1; km <= 10; km++) {
+      expect(find.text('$km'), findsOneWidget);
+    }
+    expect(find.text('4:30'), findsOneWidget, reason: 'the first km');
+    // The last 50 m: its own distance, not "11".
+    expect(find.text('0.05'), findsOneWidget);
+    expect(find.text('0:14'), findsOneWidget);
   });
 }

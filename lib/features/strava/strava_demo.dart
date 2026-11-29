@@ -196,6 +196,8 @@ List<StravaActivity> demoActivities(DateTime now) {
         elapsedTime: seconds + 90,
         averageSpeed: metres > 0 ? metres / seconds : null,
         averageHeartrate: heartRate,
+        // Relative Effort only comes with heart rate, roughly by minutes.
+        sufferScore: heartRate == null ? null : (seconds / 40).roundToDouble(),
         prCount: prCount,
         workoutType: workoutType,
       );

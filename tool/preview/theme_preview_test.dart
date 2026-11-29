@@ -1,8 +1,11 @@
-// Renders the phase-12 Pro themes to PNGs for a visual check. Not part of
-// the suite (lives under tool/): flutter test tool/preview/
+// Renders the Pro themes and Pills (phases 12 and 24) to PNGs for a
+// visual check. Not part of the suite (lives under tool/):
+// flutter test tool/preview/theme_preview_test.dart
+import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' as ui;
 
+import 'package:drift/drift.dart' show Value;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -34,6 +37,21 @@ Future<void> _fonts() async {
     }
     await loader.load();
   }
+  // The sport icons (Lucide), from wherever pub keeps the package.
+  final config = jsonDecode(
+    File('.dart_tool/package_config.json').readAsStringSync(),
+  ) as Map<String, dynamic>;
+  final lucide = (config['packages'] as List)
+      .cast<Map<String, dynamic>>()
+      .firstWhere((p) => p['name'] == 'lucide_icons_flutter');
+  final root = Uri.parse('${lucide['rootUri']}/');
+  final ttf = File.fromUri(
+    (root.isAbsolute ? root : Directory('.dart_tool').uri.resolveUri(root))
+        .resolve('assets/lucide.ttf'),
+  );
+  await (FontLoader('packages/lucide_icons_flutter/Lucide')
+        ..addFont(Future.value(ByteData.sublistView(ttf.readAsBytesSync()))))
+      .load();
 }
 
 void main() {
@@ -43,8 +61,12 @@ void main() {
     final out =
         Directory(Platform.environment['PREVIEW_DIR'] ?? 'build/preview')
           ..createSync(recursive: true);
+    // With climb and Relative Effort too, so Pills and Logbook show all.
     final data = stickerDataFor(
-      sampleActivity,
+      sampleActivity.copyWith(
+        elevationGain: const Value(84),
+        sufferScore: const Value(41),
+      ),
       ActivityFormat(
         l10n: lookupAppLocalizations(const Locale('en')),
         locale: 'en',
@@ -54,7 +76,7 @@ void main() {
     tester.view
       ..physicalSize = const Size(540, 960)
       ..devicePixelRatio = 1;
-    for (final theme in stickerThemes.where((t) => t.pro)) {
+    for (final theme in stickerThemes.where((t) => t.pro || t.id == 'pills')) {
       final key = GlobalKey();
       await tester.pumpWidget(
         MaterialApp(

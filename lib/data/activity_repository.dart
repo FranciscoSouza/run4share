@@ -130,6 +130,11 @@ class ActivityRepository {
       )..where((g) => g.id.equals(id)))
           .watchSingleOrNull();
 
+  Future<void> setSufferScore(int id, double score) =>
+      (_db.update(_table)..where((a) => a.id.equals(id))).write(
+        ActivitiesCompanion(sufferScore: Value(score)),
+      );
+
   Future<void> setCalories(int id, double calories) =>
       (_db.update(_table)..where((a) => a.id.equals(id))).write(
         ActivitiesCompanion(calories: Value(calories)),
@@ -244,6 +249,7 @@ class ActivityRepository {
               averageHeartrate: Value(a.averageHeartrate),
               elevationGain: Value(a.totalElevationGain),
               calories: Value(a.calories),
+              sufferScore: Value(a.sufferScore),
               prCount: Value(a.prCount),
               race: Value(a.isRace),
               polyline: Value(a.polyline),
@@ -267,6 +273,9 @@ class ActivityRepository {
                 polyline: Value(a.polyline),
                 gearId: Value(a.gearId),
                 photoCount: Value(a.totalPhotoCount),
+                sufferScore: a.sufferScore == null
+                    ? const Value.absent()
+                    : Value(a.sufferScore),
                 // The list has no calories; keep any fetched from detail.
                 calories: a.calories == null
                     ? const Value.absent()

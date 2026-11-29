@@ -116,6 +116,11 @@ class ExtraStickerView extends StatelessWidget {
             null => const SizedBox.shrink(),
           },
         ExtraKind.splits => switch (activity.splitsJson) {
+            final json? when value == splitBars => SplitBarsSticker(
+                json: json,
+                units: facts.units,
+                colour: c.color,
+              ),
             final json? => SplitsSticker(
                 json: json,
                 units: facts.units,

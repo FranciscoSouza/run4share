@@ -150,6 +150,12 @@ class $ActivitiesTable extends Activities
   late final GeneratedColumn<String> photosJson = GeneratedColumn<String>(
       'photos_json', aliasedName, true,
       type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _sufferScoreMeta =
+      const VerificationMeta('sufferScore');
+  @override
+  late final GeneratedColumn<double> sufferScore = GeneratedColumn<double>(
+      'suffer_score', aliasedName, true,
+      type: DriftSqlType.double, requiredDuringInsert: false);
   @override
   List<GeneratedColumn> get $columns => [
         id,
@@ -174,7 +180,8 @@ class $ActivitiesTable extends Activities
         elevationJson,
         streamsJson,
         photoCount,
-        photosJson
+        photosJson,
+        sufferScore
       ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -303,6 +310,12 @@ class $ActivitiesTable extends Activities
           photosJson.isAcceptableOrUnknown(
               data['photos_json']!, _photosJsonMeta));
     }
+    if (data.containsKey('suffer_score')) {
+      context.handle(
+          _sufferScoreMeta,
+          sufferScore.isAcceptableOrUnknown(
+              data['suffer_score']!, _sufferScoreMeta));
+    }
     return context;
   }
 
@@ -363,6 +376,8 @@ class $ActivitiesTable extends Activities
           .read(DriftSqlType.int, data['${effectivePrefix}photo_count']),
       photosJson: attachedDatabase.typeMapping
           .read(DriftSqlType.string, data['${effectivePrefix}photos_json']),
+      sufferScore: attachedDatabase.typeMapping
+          .read(DriftSqlType.double, data['${effectivePrefix}suffer_score']),
     );
   }
 
@@ -437,6 +452,10 @@ class Activity extends DataClass implements Insertable<Activity> {
   /// Thumbnails as JSON: {"count": n, "photos": [{"id": ..., "url": ...}]}.
   /// Fetched after a sync; refetched when the count changes.
   final String? photosJson;
+
+  /// Strava's Relative Effort (`suffer_score`); null for other sources
+  /// and when Strava has none (no heart rate).
+  final double? sufferScore;
   const Activity(
       {required this.id,
       required this.source,
@@ -460,7 +479,8 @@ class Activity extends DataClass implements Insertable<Activity> {
       this.elevationJson,
       this.streamsJson,
       this.photoCount,
-      this.photosJson});
+      this.photosJson,
+      this.sufferScore});
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
@@ -522,6 +542,9 @@ class Activity extends DataClass implements Insertable<Activity> {
     if (!nullToAbsent || photosJson != null) {
       map['photos_json'] = Variable<String>(photosJson);
     }
+    if (!nullToAbsent || sufferScore != null) {
+      map['suffer_score'] = Variable<double>(sufferScore);
+    }
     return map;
   }
 
@@ -581,6 +604,9 @@ class Activity extends DataClass implements Insertable<Activity> {
       photosJson: photosJson == null && nullToAbsent
           ? const Value.absent()
           : Value(photosJson),
+      sufferScore: sufferScore == null && nullToAbsent
+          ? const Value.absent()
+          : Value(sufferScore),
     );
   }
 
@@ -612,6 +638,7 @@ class Activity extends DataClass implements Insertable<Activity> {
       streamsJson: serializer.fromJson<String?>(json['streamsJson']),
       photoCount: serializer.fromJson<int?>(json['photoCount']),
       photosJson: serializer.fromJson<String?>(json['photosJson']),
+      sufferScore: serializer.fromJson<double?>(json['sufferScore']),
     );
   }
   @override
@@ -642,6 +669,7 @@ class Activity extends DataClass implements Insertable<Activity> {
       'streamsJson': serializer.toJson<String?>(streamsJson),
       'photoCount': serializer.toJson<int?>(photoCount),
       'photosJson': serializer.toJson<String?>(photosJson),
+      'sufferScore': serializer.toJson<double?>(sufferScore),
     };
   }
 
@@ -668,7 +696,8 @@ class Activity extends DataClass implements Insertable<Activity> {
           Value<String?> elevationJson = const Value.absent(),
           Value<String?> streamsJson = const Value.absent(),
           Value<int?> photoCount = const Value.absent(),
-          Value<String?> photosJson = const Value.absent()}) =>
+          Value<String?> photosJson = const Value.absent(),
+          Value<double?> sufferScore = const Value.absent()}) =>
       Activity(
         id: id ?? this.id,
         source: source ?? this.source,
@@ -698,6 +727,7 @@ class Activity extends DataClass implements Insertable<Activity> {
         streamsJson: streamsJson.present ? streamsJson.value : this.streamsJson,
         photoCount: photoCount.present ? photoCount.value : this.photoCount,
         photosJson: photosJson.present ? photosJson.value : this.photosJson,
+        sufferScore: sufferScore.present ? sufferScore.value : this.sufferScore,
       );
   Activity copyWithCompanion(ActivitiesCompanion data) {
     return Activity(
@@ -739,6 +769,8 @@ class Activity extends DataClass implements Insertable<Activity> {
           data.photoCount.present ? data.photoCount.value : this.photoCount,
       photosJson:
           data.photosJson.present ? data.photosJson.value : this.photosJson,
+      sufferScore:
+          data.sufferScore.present ? data.sufferScore.value : this.sufferScore,
     );
   }
 
@@ -767,7 +799,8 @@ class Activity extends DataClass implements Insertable<Activity> {
           ..write('elevationJson: $elevationJson, ')
           ..write('streamsJson: $streamsJson, ')
           ..write('photoCount: $photoCount, ')
-          ..write('photosJson: $photosJson')
+          ..write('photosJson: $photosJson, ')
+          ..write('sufferScore: $sufferScore')
           ..write(')'))
         .toString();
   }
@@ -796,7 +829,8 @@ class Activity extends DataClass implements Insertable<Activity> {
         elevationJson,
         streamsJson,
         photoCount,
-        photosJson
+        photosJson,
+        sufferScore
       ]);
   @override
   bool operator ==(Object other) =>
@@ -824,7 +858,8 @@ class Activity extends DataClass implements Insertable<Activity> {
           other.elevationJson == this.elevationJson &&
           other.streamsJson == this.streamsJson &&
           other.photoCount == this.photoCount &&
-          other.photosJson == this.photosJson);
+          other.photosJson == this.photosJson &&
+          other.sufferScore == this.sufferScore);
 }
 
 class ActivitiesCompanion extends UpdateCompanion<Activity> {
@@ -851,6 +886,7 @@ class ActivitiesCompanion extends UpdateCompanion<Activity> {
   final Value<String?> streamsJson;
   final Value<int?> photoCount;
   final Value<String?> photosJson;
+  final Value<double?> sufferScore;
   const ActivitiesCompanion({
     this.id = const Value.absent(),
     this.source = const Value.absent(),
@@ -875,6 +911,7 @@ class ActivitiesCompanion extends UpdateCompanion<Activity> {
     this.streamsJson = const Value.absent(),
     this.photoCount = const Value.absent(),
     this.photosJson = const Value.absent(),
+    this.sufferScore = const Value.absent(),
   });
   ActivitiesCompanion.insert({
     this.id = const Value.absent(),
@@ -900,6 +937,7 @@ class ActivitiesCompanion extends UpdateCompanion<Activity> {
     this.streamsJson = const Value.absent(),
     this.photoCount = const Value.absent(),
     this.photosJson = const Value.absent(),
+    this.sufferScore = const Value.absent(),
   })  : source = Value(source),
         name = Value(name),
         sportType = Value(sportType),
@@ -929,6 +967,7 @@ class ActivitiesCompanion extends UpdateCompanion<Activity> {
     Expression<String>? streamsJson,
     Expression<int>? photoCount,
     Expression<String>? photosJson,
+    Expression<double>? sufferScore,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -954,6 +993,7 @@ class ActivitiesCompanion extends UpdateCompanion<Activity> {
       if (streamsJson != null) 'streams_json': streamsJson,
       if (photoCount != null) 'photo_count': photoCount,
       if (photosJson != null) 'photos_json': photosJson,
+      if (sufferScore != null) 'suffer_score': sufferScore,
     });
   }
 
@@ -980,7 +1020,8 @@ class ActivitiesCompanion extends UpdateCompanion<Activity> {
       Value<String?>? elevationJson,
       Value<String?>? streamsJson,
       Value<int?>? photoCount,
-      Value<String?>? photosJson}) {
+      Value<String?>? photosJson,
+      Value<double?>? sufferScore}) {
     return ActivitiesCompanion(
       id: id ?? this.id,
       source: source ?? this.source,
@@ -1005,6 +1046,7 @@ class ActivitiesCompanion extends UpdateCompanion<Activity> {
       streamsJson: streamsJson ?? this.streamsJson,
       photoCount: photoCount ?? this.photoCount,
       photosJson: photosJson ?? this.photosJson,
+      sufferScore: sufferScore ?? this.sufferScore,
     );
   }
 
@@ -1081,6 +1123,9 @@ class ActivitiesCompanion extends UpdateCompanion<Activity> {
     if (photosJson.present) {
       map['photos_json'] = Variable<String>(photosJson.value);
     }
+    if (sufferScore.present) {
+      map['suffer_score'] = Variable<double>(sufferScore.value);
+    }
     return map;
   }
 
@@ -1109,7 +1154,8 @@ class ActivitiesCompanion extends UpdateCompanion<Activity> {
           ..write('elevationJson: $elevationJson, ')
           ..write('streamsJson: $streamsJson, ')
           ..write('photoCount: $photoCount, ')
-          ..write('photosJson: $photosJson')
+          ..write('photosJson: $photosJson, ')
+          ..write('sufferScore: $sufferScore')
           ..write(')'))
         .toString();
   }
@@ -2090,6 +2136,7 @@ typedef $$ActivitiesTableCreateCompanionBuilder = ActivitiesCompanion Function({
   Value<String?> streamsJson,
   Value<int?> photoCount,
   Value<String?> photosJson,
+  Value<double?> sufferScore,
 });
 typedef $$ActivitiesTableUpdateCompanionBuilder = ActivitiesCompanion Function({
   Value<int> id,
@@ -2115,6 +2162,7 @@ typedef $$ActivitiesTableUpdateCompanionBuilder = ActivitiesCompanion Function({
   Value<String?> streamsJson,
   Value<int?> photoCount,
   Value<String?> photosJson,
+  Value<double?> sufferScore,
 });
 
 class $$ActivitiesTableFilterComposer
@@ -2197,6 +2245,9 @@ class $$ActivitiesTableFilterComposer
 
   ColumnFilters<String> get photosJson => $composableBuilder(
       column: $table.photosJson, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<double> get sufferScore => $composableBuilder(
+      column: $table.sufferScore, builder: (column) => ColumnFilters(column));
 }
 
 class $$ActivitiesTableOrderingComposer
@@ -2280,6 +2331,9 @@ class $$ActivitiesTableOrderingComposer
 
   ColumnOrderings<String> get photosJson => $composableBuilder(
       column: $table.photosJson, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<double> get sufferScore => $composableBuilder(
+      column: $table.sufferScore, builder: (column) => ColumnOrderings(column));
 }
 
 class $$ActivitiesTableAnnotationComposer
@@ -2359,6 +2413,9 @@ class $$ActivitiesTableAnnotationComposer
 
   GeneratedColumn<String> get photosJson => $composableBuilder(
       column: $table.photosJson, builder: (column) => column);
+
+  GeneratedColumn<double> get sufferScore => $composableBuilder(
+      column: $table.sufferScore, builder: (column) => column);
 }
 
 class $$ActivitiesTableTableManager extends RootTableManager<
@@ -2407,6 +2464,7 @@ class $$ActivitiesTableTableManager extends RootTableManager<
             Value<String?> streamsJson = const Value.absent(),
             Value<int?> photoCount = const Value.absent(),
             Value<String?> photosJson = const Value.absent(),
+            Value<double?> sufferScore = const Value.absent(),
           }) =>
               ActivitiesCompanion(
             id: id,
@@ -2432,6 +2490,7 @@ class $$ActivitiesTableTableManager extends RootTableManager<
             streamsJson: streamsJson,
             photoCount: photoCount,
             photosJson: photosJson,
+            sufferScore: sufferScore,
           ),
           createCompanionCallback: ({
             Value<int> id = const Value.absent(),
@@ -2457,6 +2516,7 @@ class $$ActivitiesTableTableManager extends RootTableManager<
             Value<String?> streamsJson = const Value.absent(),
             Value<int?> photoCount = const Value.absent(),
             Value<String?> photosJson = const Value.absent(),
+            Value<double?> sufferScore = const Value.absent(),
           }) =>
               ActivitiesCompanion.insert(
             id: id,
@@ -2482,6 +2542,7 @@ class $$ActivitiesTableTableManager extends RootTableManager<
             streamsJson: streamsJson,
             photoCount: photoCount,
             photosJson: photosJson,
+            sufferScore: sufferScore,
           ),
           withReferenceMapper: (p0) => p0
               .map((e) => (

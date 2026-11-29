@@ -558,5 +558,16 @@
   "newBadge": "NEW",
   "@newBadge": {
     "description": "Small tag on themes, stickers, templates and photo styles added in this version, until used."
+  },
+  "statElevation": "Elevation",
+  "statEffort": "Effort",
+  "@statEffort": {
+    "description": "Strava's Relative Effort score, on the Pills and Logbook stickers."
+  },
+  "metricElevation": "elevation",
+  "metricEffort": "effort",
+  "chartSplitBars": "Split bars",
+  "@chartSplitBars": {
+    "description": "Your data sticker: one horizontal bar per km or mile, time at the right."
   }
 }

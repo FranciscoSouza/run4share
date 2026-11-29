@@ -171,6 +171,9 @@ class StravaSync extends Notifier<SyncState> {
         if (detail.calories case final kcal? when kcal > 0) {
           await _repo.setCalories(activity.id, kcal);
         }
+        if (detail.sufferScore case final effort? when effort > 0) {
+          await _repo.setSufferScore(activity.id, effort);
+        }
         if (detail.splitsMetric.isNotEmpty) {
           await _repo.setSplits(
             activity.id,

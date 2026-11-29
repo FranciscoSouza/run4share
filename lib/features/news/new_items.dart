@@ -14,7 +14,11 @@ import 'package:run4share/features/create/creation_draft.dart';
 /// IDs: `theme:<id>`, `template:<id>`, `effect:<name>`, and for extra
 /// stickers [extraNewId].
 const newItemVersions = <String, String>{
-  // Phase 24 onwards adds the 2.0.0 items here.
+  // Phase 24.
+  'theme:pills': '2.0.0',
+  'theme:logbook': '2.0.0',
+  'theme:day-ticket': '2.0.0',
+  'sticker:splits.bars': '2.0.0',
 };
 
 /// How long an unused item stays NEW.
@@ -26,10 +30,13 @@ String templateNewId(String templateId) => 'template:$templateId';
 
 String effectNewId(PhotoEffect effect) => 'effect:${effect.name}';
 
-/// Route styles and stamps are told apart; one ID covers all labels, all
-/// phrases, and so on.
+/// Route styles, stamps and splits styles are told apart; one ID covers
+/// all labels, all phrases, and so on.
 String extraNewId(ExtraKind kind, String value) => switch (kind) {
-      ExtraKind.route || ExtraKind.stamp => 'sticker:${kind.name}.$value',
+      ExtraKind.route ||
+      ExtraKind.stamp ||
+      ExtraKind.splits when value.isNotEmpty =>
+        'sticker:${kind.name}.$value',
       _ => 'sticker:${kind.name}',
     };
 

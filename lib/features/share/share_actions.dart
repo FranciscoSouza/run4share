@@ -28,7 +28,8 @@ class SaveException implements Exception {
 
 /// Where a finished image can go, behind an interface for tests.
 abstract interface class ShareActions {
-  /// Adds [png] to the phone's photos, in a "run4share" album.
+  /// Adds [png] to the phone's photos: in a "run4share" album on Android,
+  /// in Recents on iPhone.
   Future<void> saveToPhotos(Uint8List png, {required String name});
 
   /// Opens the system share sheet with the file at [path].
@@ -45,14 +46,21 @@ abstract interface class ShareActions {
 class DeviceShareActions implements ShareActions {
   static const album = 'run4share';
 
+  /// Only Android gets the album. On iPhone an album needs full access to
+  /// the photo library (and its usage text, which the app doesn't have:
+  /// asking without it crashes the app), so images are saved with the
+  /// add-only permission instead and the app never sees the library.
+  static bool get useAlbum => defaultTargetPlatform == TargetPlatform.android;
+
   @override
   Future<void> saveToPhotos(Uint8List png, {required String name}) async {
+    final toAlbum = useAlbum;
     try {
-      if (!await Gal.hasPermission(toAlbum: true) &&
-          !await Gal.requestPermission(toAlbum: true)) {
+      if (!await Gal.hasPermission(toAlbum: toAlbum) &&
+          !await Gal.requestPermission(toAlbum: toAlbum)) {
         throw const SaveException(SaveFailure.noAccess);
       }
-      await Gal.putImageBytes(png, album: album, name: name);
+      await Gal.putImageBytes(png, album: toAlbum ? album : null, name: name);
     } on GalException catch (e) {
       throw SaveException(
         e.type == GalExceptionType.permissionDenied

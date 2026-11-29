@@ -103,7 +103,7 @@ The first in-app purchase is reviewed together with the app: on the version page
 4. Test on the iPhone, especially what the simulator can't do:
    - **Apple Health:** connect, see your real workouts, a chart sticker from one.
    - **Strava:** connect and see activities (only your own account works until Strava reviews the API app).
-   - **Photos:** pick a photo, save an image to Photos, the "run4share" album.
+   - **Photos:** pick a photo, save an image to Photos (it asks to add photos once; the image appears in Recents, there is no album on iPhone).
    - **Share** to Instagram Stories; **Copy** the sticker and paste it into Instagram.
    - **Pro:** buy with the sandbox account, check the watermark goes, delete and reinstall, **Restore**.
    - Settings: privacy policy, language; the onboarding status bar is readable.

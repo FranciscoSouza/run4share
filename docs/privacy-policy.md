@@ -44,8 +44,9 @@ rest of your library, so it never asks for photo permission. It keeps a
 copy of that photo inside the app only so you can edit the image again
 later; the copy is deleted when you delete the images made with it, and
 is never uploaded. When you save an image, run4share adds it to your
-Photos, in a "run4share" album (on iPhone it asks once for permission to
-add photos).
+Photos: on Android in a "run4share" album; on iPhone it asks once for
+permission to add photos, which lets it add images but not see your
+library.
 
 ## Strava
 

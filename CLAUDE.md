@@ -609,8 +609,8 @@ an iPhone for TestFlight.
   `ios/Runner/PrivacyInfo.xcprivacy` (no tracking, nothing collected,
   file timestamps C617.1, UserDefaults CA92.1), added with the xcodeproj
   gem.
-- Signing: no `DEVELOPMENT_TEAM` yet; Francisco sets the team in Xcode
-  (guide step 2) or gives the Team ID.
+- Signing: paid team `6QKWH2VWD6` (individual, Francisco), automatic
+  signing; `flutter build ipa` signs for the App Store (29 Nov 2026).
 - Store links by platform: `AppLinks.storePage` (Play on Android, App
   Store on iPhone); `AppLinks.appStoreId` is null until App Store Connect
   gives the numeric ID, and while null Rate and Invite are hidden on
@@ -623,8 +623,13 @@ an iPhone for TestFlight.
   `make_play_screenshots.py --apple` frames iPhone captures
   (`store/app-store/captures/en-US/N.png`) at 1320 x 2868; captures not
   taken yet (Francisco, from the TestFlight build).
-- Unsigned release archive builds; not yet signed, uploaded or run on a
-  real iPhone.
+- Runs on Francisco's iPhone 16 Pro Max (with HealthKit); not uploaded yet.
+- Save crashed on iPhone (found 29 Nov 2026 on the phone): gal's album
+  needs full library access (`NSPhotoLibraryUsageDescription`, removed in
+  phase 20). Francisco chose no album on iPhone: add-only permission,
+  images land in Recents; Android keeps the "run4share" album
+  (`DeviceShareActions.useAlbum`). Crash logs: `xcrun devicectl device
+  info files --domain-type systemCrashLogs`.
 
 ## Decisions already taken (do not reopen without asking)
 

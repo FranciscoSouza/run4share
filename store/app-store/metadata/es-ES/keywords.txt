@@ -1,1 +1,1 @@
-running,correr,strava,historias,instagram,entreno,ritmo,maratón,ciclismo,sticker,ruta,carrera
+running,correr,historias,entreno,ritmo,maratón,ciclismo,sticker,ruta,carrera,10k,5k,caminar

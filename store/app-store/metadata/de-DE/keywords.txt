@@ -1,1 +1,1 @@
-laufen,running,strava,story,instagram,pace,marathon,radfahren,training,sticker,wandern,strecke
+laufen,running,story,pace,marathon,radfahren,training,sticker,wandern,strecke,10k,5k,joggen,puls

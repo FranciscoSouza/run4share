@@ -1,1 +1,1 @@
-running,run,strava,stats,story,instagram,cycling,ride,pace,marathon,workout,sticker,hike,route,10k
+running,run,stats,story,cycling,ride,pace,marathon,workout,sticker,hike,route,10k,5k,splits,walk

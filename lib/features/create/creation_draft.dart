@@ -153,8 +153,8 @@ class CreationDraft {
       );
 }
 
-/// Looks for the background photo (phase 17).
-enum PhotoEffect { none, blackWhite, highContrast }
+/// Looks for the background photo (phase 17; Film and Duotone, phase 26).
+enum PhotoEffect { none, blackWhite, highContrast, film, duotone }
 
 /// `ExtraSticker.value` of the splits sticker drawn as horizontal bars
 /// (phase 24); '' is the original columns.

@@ -649,5 +649,7 @@
     }
   },
   "foodSection": "Calories as food",
-  "foodSurprise": "Surprise me"
+  "foodSurprise": "Surprise me",
+  "effectFilm": "Film",
+  "effectDuotone": "Duotone"
 }

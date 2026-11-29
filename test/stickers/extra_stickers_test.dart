@@ -101,6 +101,13 @@ void main() {
     final back = CreationDraft.fromJson(withEffect.toJson())!;
     expect(back.effect, PhotoEffect.highContrast);
     // Creations saved before effects existed open with none.
+    for (final effect in [PhotoEffect.film, PhotoEffect.duotone]) {
+      expect(
+        CreationDraft.fromJson(_draft.copyWith(effect: effect).toJson())!
+            .effect,
+        effect,
+      );
+    }
     final old = _draft.toJson()..remove('effect');
     expect(CreationDraft.fromJson(old)!.effect, PhotoEffect.none);
   });

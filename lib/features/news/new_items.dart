@@ -21,6 +21,9 @@ const newItemVersions = <String, String>{
   'sticker:splits.bars': '2.0.0',
   // Phase 25: one tag for all the foods.
   'sticker:food': '2.0.0',
+  // Phase 26.
+  'effect:film': '2.0.0',
+  'effect:duotone': '2.0.0',
 };
 
 /// How long an unused item stays NEW.

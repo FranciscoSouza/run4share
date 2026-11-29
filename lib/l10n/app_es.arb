@@ -329,5 +329,7 @@
   "foodNameDoughnut": "Dona",
   "foodKcalBurned": "{kcal} kcal quemadas",
   "foodSection": "Calorías en comida",
-  "foodSurprise": "Sorpréndeme"
+  "foodSurprise": "Sorpréndeme",
+  "effectFilm": "Película",
+  "effectDuotone": "Duotono"
 }

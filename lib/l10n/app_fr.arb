@@ -329,5 +329,7 @@
   "foodNameDoughnut": "Beignet",
   "foodKcalBurned": "{kcal} kcal brûlées",
   "foodSection": "Calories en nourriture",
-  "foodSurprise": "Surprends-moi"
+  "foodSurprise": "Surprends-moi",
+  "effectFilm": "Pellicule",
+  "effectDuotone": "Duotone"
 }

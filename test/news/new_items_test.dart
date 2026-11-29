@@ -25,6 +25,8 @@ void main() {
       expect(extraIsFree(ExtraKind.pace, ''), isFalse);
       expect(effectIsFree(PhotoEffect.blackWhite), isTrue);
       expect(effectIsFree(PhotoEffect.highContrast), isFalse);
+      expect(effectIsFree(PhotoEffect.film), isFalse);
+      expect(effectIsFree(PhotoEffect.duotone), isFalse);
     });
 
     test('draftNeedsPro ignores free items', () {
@@ -60,6 +62,10 @@ void main() {
       );
       expect(
         draftNeedsPro(base.copyWith(effect: PhotoEffect.highContrast)),
+        isTrue,
+      );
+      expect(
+        draftNeedsPro(base.copyWith(effect: PhotoEffect.duotone)),
         isTrue,
       );
     });

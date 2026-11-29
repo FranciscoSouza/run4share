@@ -329,5 +329,7 @@
   "foodNameDoughnut": "Rosquinha",
   "foodKcalBurned": "{kcal} kcal queimadas",
   "foodSection": "Calorias em comida",
-  "foodSurprise": "Me surpreenda"
+  "foodSurprise": "Me surpreenda",
+  "effectFilm": "Filme",
+  "effectDuotone": "Duotone"
 }

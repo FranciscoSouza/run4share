@@ -746,6 +746,17 @@ Francisco approved it on the Galaxy (29 Nov 2026).
 - `tool/preview/food_preview_test.dart` (PREVIEW_LANG) renders all
   foods; `loadPreviewFonts` is shared from the theme preview.
 
+**Phase 26 status (photo styles):** code done on
+`phase-26-photo-styles`; Francisco approved it on his phone (29 Nov
+2026).
+- `PhotoEffect.film` (saturation 0.8, blacks lifted, highlights eased,
+  warm cast) and `PhotoEffect.duotone` (brightness mapped from navy
+  #0A1B38 to light brand blue #C4E4F7), both colour matrices in
+  `photo_effect.dart`, so editor, thumbnails and export match. Pro;
+  NEW tags `effect:film`, `effect:duotone`. Strings in five languages.
+- `tool/preview/effects_preview_test.dart` renders a picture in every
+  effect (PREVIEW_PHOTO for your own JPG).
+
 ## Decisions already taken (do not reopen without asking)
 
 - Clean start: nothing from `~/development/src/run_sharing` (older

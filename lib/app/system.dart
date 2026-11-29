@@ -68,9 +68,7 @@ class DeviceSystemActions implements SystemActions {
 
   @override
   Future<void> openStoreListing() => InAppReview.instance.openStoreListing(
-        // Needed on iPhone; ignored on Android. Rate is hidden on iPhone
-        // while it's null.
-        // ignore: avoid_redundant_argument_values
+        // Needed on iPhone; ignored on Android.
         appStoreId: AppLinks.appStoreId,
       );
 }

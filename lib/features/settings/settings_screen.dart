@@ -150,24 +150,20 @@ class SettingsScreen extends ConsumerWidget {
             SectionLabel(l10n.settingsSectionAbout),
             GroupedListCard(
               children: [
-                // Rate and Invite need the store page, which on iPhone
-                // exists only once AppLinks.appStoreId is set.
-                if (AppLinks.storePage(ref.read(platformProvider)) != null) ...[
-                  GroupedListTile(
-                    icon: AppIcons.sparkle,
-                    title: l10n.settingsRate,
-                    subtitle: ref.read(platformProvider) == TargetPlatform.iOS
-                        ? l10n.settingsRateSubtitleApple
-                        : l10n.settingsRateSubtitlePlay,
-                    onTap: ref.read(systemActionsProvider).openStoreListing,
-                  ),
-                  GroupedListTile(
-                    icon: AppIcons.invite,
-                    title: l10n.settingsInvite,
-                    subtitle: l10n.settingsInviteSubtitle,
-                    onTap: () => context.push(AppRoutes.invite),
-                  ),
-                ],
+                GroupedListTile(
+                  icon: AppIcons.sparkle,
+                  title: l10n.settingsRate,
+                  subtitle: ref.read(platformProvider) == TargetPlatform.iOS
+                      ? l10n.settingsRateSubtitleApple
+                      : l10n.settingsRateSubtitlePlay,
+                  onTap: ref.read(systemActionsProvider).openStoreListing,
+                ),
+                GroupedListTile(
+                  icon: AppIcons.invite,
+                  title: l10n.settingsInvite,
+                  subtitle: l10n.settingsInviteSubtitle,
+                  onTap: () => context.push(AppRoutes.invite),
+                ),
                 GroupedListTile(
                   icon: AppIcons.intro,
                   title: l10n.settingsShowIntro,

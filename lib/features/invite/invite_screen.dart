@@ -25,7 +25,7 @@ class InviteScreen extends ConsumerWidget {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     // Settings shows Invite only when the store page is known.
-    final link = AppLinks.storePage(ref.read(platformProvider))!.toString();
+    final link = AppLinks.storePage(ref.read(platformProvider)).toString();
     final message = '${l10n.inviteMessage} $link';
 
     return Scaffold(

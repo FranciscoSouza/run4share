@@ -11,7 +11,7 @@ Everything you set up, upload and answer, in order. Unlike Google Play there is 
 - HealthKit entitlement (read only) and translated permission texts in all five languages.
 - `ITSAppUsesNonExemptEncryption = false` in Info.plist: the app only uses HTTPS, so App Store Connect won't ask about export compliance for each build.
 - Privacy manifest `ios/Runner/PrivacyInfo.xcprivacy`: no tracking, nothing collected.
-- Rate and Invite use the App Store on iPhone, never Google Play. They stay hidden on iPhone until the App Store ID is set (step 3).
+- Rate and Invite use the App Store on iPhone, never Google Play. App Store ID `6840551673` is set (`AppLinks.appStoreId`).
 - Listing texts for five languages in `store/app-store/metadata/<language>/`.
 - A release archive builds (checked without signing on 28 Nov 2026).
 

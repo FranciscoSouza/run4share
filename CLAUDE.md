@@ -612,9 +612,8 @@ an iPhone for TestFlight.
 - Signing: paid team `6QKWH2VWD6` (individual, Francisco), automatic
   signing; `flutter build ipa` signs for the App Store (29 Nov 2026).
 - Store links by platform: `AppLinks.storePage` (Play on Android, App
-  Store on iPhone); `AppLinks.appStoreId` is null until App Store Connect
-  gives the numeric ID, and while null Rate and Invite are hidden on
-  iPhone. Rate subtitle split into `settingsRateSubtitleApple` /
+  Store on iPhone); `AppLinks.appStoreId` is 6840551673 (App Store
+  Connect app created 29 Nov 2026, SKU run4share-ios). Rate subtitle split into `settingsRateSubtitleApple` /
   `Play` (no "Google Play" on iPhone).
 - Onboarding sets light status-bar icons (were dark on dark on iPhone).
 - `store/app-store/metadata/<locale>/` (fastlane deliver layout):

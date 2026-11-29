@@ -8,18 +8,17 @@ abstract final class AppLinks {
   );
 
   /// The App Store's numeric app ID (App Store Connect › App Information ›
-  /// Apple ID). Null until the app exists there; while null, Rate and
-  /// Invite are hidden on iPhone (docs/app-store.md).
-  static const String? appStoreId = null;
+  /// Apple ID).
+  static const String appStoreId = '6840551673';
 
   /// App Store page; shows "not found" until the app is published.
-  static Uri? get appStore => appStoreId == null
-      ? null
-      : Uri.parse('https://apps.apple.com/app/id$appStoreId');
+  static final Uri appStore = Uri.parse(
+    'https://apps.apple.com/app/id$appStoreId',
+  );
 
   /// The store page for the phone's platform: Apple never sees a Play link
-  /// and Android never sees an App Store one. Null when not known yet.
-  static Uri? storePage(TargetPlatform platform) =>
+  /// and Android never sees an App Store one.
+  static Uri storePage(TargetPlatform platform) =>
       platform == TargetPlatform.iOS ? appStore : playStore;
 
   /// The privacy policy on GitHub Pages: docs/privacy/index.html, built

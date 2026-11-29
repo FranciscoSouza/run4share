@@ -119,9 +119,7 @@ void main() {
     expect(share.texts.single, startsWith('I use run4share'));
   });
 
-  testWidgets(
-      'iPhone: no Google Play anywhere, and no Rate or Invite '
-      'until the App Store ID is known', (tester) async {
+  testWidgets('iPhone: the App Store, never Google Play', (tester) async {
     await openSettings(tester, platform: TargetPlatform.iOS);
     await tester.scrollUntilVisible(
       find.text('Privacy policy'),
@@ -134,11 +132,14 @@ void main() {
           .first,
     );
     expect(find.textContaining('Google Play'), findsNothing);
-    if (AppLinks.appStoreId == null) {
-      expect(find.text('Rate run4share'), findsNothing);
-      expect(find.text('Invite a friend'), findsNothing);
-    } else {
-      expect(find.text('On the App Store'), findsOneWidget);
-    }
+    expect(find.text('On the App Store'), findsOneWidget);
+
+    await tapRow(tester, 'Rate run4share');
+    expect(system.storeListings, 1);
+    await tapRow(tester, 'Invite a friend');
+    expect(
+      find.text('https://apps.apple.com/app/id6840551673'),
+      findsOneWidget,
+    );
   });
 }

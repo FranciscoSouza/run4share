@@ -190,6 +190,9 @@ enum ExtraKind {
 
   /// Pace over time, from the activity's streams.
   pace,
+
+  /// The calories as food, "≈ 1½ burgers"; value is the food (phase 25).
+  food,
 }
 
 /// One extra sticker on the image.

@@ -58,6 +58,7 @@ void main() {
     WidgetTester tester, {
     bool pro = false,
     ActivityStreams? streams,
+    double? calories,
   }) async {
     db = testDatabase();
     late int id;
@@ -69,6 +70,7 @@ void main() {
         startLocal: DateTime.utc(2026, 11, 12, 12, 31),
         movingTime: 1994,
         distance: 5020,
+        calories: calories,
       );
       if (streams != null) await repo.setStreams(id, streams);
     });
@@ -491,5 +493,64 @@ void main() {
     await settle(tester);
     expect(find.text('Pro on this image'), findsNothing);
     expect(find.byType(ShareScreen), findsOneWidget);
+  });
+
+  testWidgets('calories as food: banana free, pizza Pro, surprise free', (
+    tester,
+  ) async {
+    await openEditor(tester, calories: 420);
+    await tester.tap(find.text('Your data'));
+    await settle(tester);
+    expect(find.text('CALORIES AS FOOD'), findsOneWidget);
+
+    await tester.ensureVisible(find.text('Banana'));
+    await settle(tester);
+    await tester.tap(find.text('Banana'));
+    await settle(tester);
+    expect(draft().extras.single.kind, ExtraKind.food);
+    expect(draft().extras.single.value, 'banana');
+    expect(find.text('≈ 4 BANANAS'), findsOneWidget);
+
+    await tester.tap(find.text('Your data'));
+    await settle(tester);
+    // The foods scroll sideways; pizza is further along.
+    await tester.ensureVisible(find.text('Banana'));
+    await settle(tester);
+    // Held as a widget: the finder from Banana dies once it scrolls away.
+    final row = tester.widget(
+      find
+          .ancestor(
+            of: find.text('Banana'),
+            matching: find.byWidgetPredicate(
+              (w) => w is Scrollable && w.axisDirection == AxisDirection.right,
+            ),
+          )
+          .first,
+    );
+    await tester.scrollUntilVisible(
+      find.text('Slice of pizza'),
+      120,
+      scrollable: find.byWidget(row),
+    );
+    await settle(tester);
+    await tester.tap(find.text('Slice of pizza'));
+    await settle(tester);
+    expect(find.byType(ProScreen), findsOneWidget);
+    expect(draft().extras, hasLength(1));
+    // The Pro screen's Close (the panel's is underneath).
+    await tester.tap(find.byTooltip('Close').last);
+    await settle(tester);
+
+    // Still in Your data: back along the row to Surprise me.
+    await tester.scrollUntilVisible(
+      find.text('Surprise me'),
+      -120,
+      scrollable: find.byWidget(row),
+    );
+    await settle(tester);
+    await tester.tap(find.text('Surprise me'));
+    await settle(tester);
+    expect(draft().extras, hasLength(2));
+    expect(draft().extras.last.value, isIn(['banana', 'burger']));
   });
 }

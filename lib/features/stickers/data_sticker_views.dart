@@ -9,6 +9,7 @@ import 'package:run4share/app/theme/app_text.dart';
 import 'package:run4share/data/database.dart';
 import 'package:run4share/features/settings/units.dart';
 import 'package:run4share/features/stickers/chart_data.dart';
+import 'package:run4share/features/stickers/food.dart';
 import 'package:run4share/features/stickers/polyline.dart';
 import 'package:run4share/l10n/l10n.dart';
 
@@ -713,6 +714,59 @@ class SplitBarsSticker extends StatelessWidget {
                 ],
               ),
             ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The calories as food: the food's icon, "≈ 1½ burgers", and the
+/// calories under it (phase 25).
+class FoodSticker extends StatelessWidget {
+  const FoodSticker({
+    required this.kcal,
+    required this.food,
+    required this.colour,
+    super.key,
+  });
+
+  final double kcal;
+  final Food food;
+  final Color colour;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final amount = FoodAmount.of(kcal, food);
+    return ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 940),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(food.icon, size: 150, color: colour, shadows: _shadow),
+          const SizedBox(width: 36),
+          Flexible(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  '≈ ${foodAmountText(l10n, food, amount)}'.toUpperCase(),
+                  maxLines: 2,
+                  style: _value(96, colour),
+                ),
+                const SizedBox(height: 14),
+                Text(
+                  l10n
+                      .foodKcalBurned(
+                        NumberFormat('#,##0', l10n.localeName).format(kcal),
+                      )
+                      .toUpperCase(),
+                  style: _label(32, colour),
+                ),
+              ],
+            ),
+          ),
         ],
       ),
     );

@@ -11,6 +11,7 @@ import 'package:run4share/features/editor/story_canvas.dart';
 import 'package:run4share/features/settings/units.dart';
 import 'package:run4share/features/stickers/chart_data.dart';
 import 'package:run4share/features/stickers/data_sticker_views.dart';
+import 'package:run4share/features/stickers/food.dart';
 import 'package:run4share/features/stickers/sticker_catalogue.dart';
 import 'package:run4share/l10n/l10n.dart';
 
@@ -127,6 +128,14 @@ class ExtraStickerView extends StatelessWidget {
                 colour: c.color,
               ),
             null => const SizedBox.shrink(),
+          },
+        ExtraKind.food => switch (activity.calories) {
+            final kcal? when kcal > 0 => FoodSticker(
+                kcal: kcal,
+                food: Food.values.asNameMap()[value] ?? Food.banana,
+                colour: c.color,
+              ),
+            _ => const SizedBox.shrink(),
           },
         ExtraKind.phrase => _Phrase(
             text: phraseText(l10n, value) ?? value,

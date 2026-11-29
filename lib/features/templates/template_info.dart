@@ -32,6 +32,7 @@ String extraName(AppLocalizations l10n, TemplateExtra extra) =>
       ExtraKind.heartRate => l10n.chartHeartRate,
       ExtraKind.elevation => l10n.chartElevation,
       ExtraKind.splits => l10n.chartSplits,
+      ExtraKind.food => l10n.foodSection,
       ExtraKind.route => l10n.stickerRoute,
       ExtraKind.label => switch (labelFromValue(extra.value)) {
           final label? => labelText(l10n, label),
@@ -101,6 +102,7 @@ void useTemplate(
       ExtraKind.route => facts.activity.polyline != null,
       ExtraKind.splits => facts.activity.splitsJson != null,
       ExtraKind.shoe => facts.gear != null,
+      ExtraKind.food => (facts.activity.calories ?? 0) > 0,
       ExtraKind.label => labelsFor(facts.activity, history)
           .any((l) => labelValue(l) == extra.value),
       ExtraKind.time || ExtraKind.phrase || ExtraKind.stamp => true,

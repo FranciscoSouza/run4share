@@ -59,4 +59,13 @@ abstract final class AppIcons {
   static const IconData calendar = LucideIcons.calendar;
   static const IconData edit = LucideIcons.pencil;
   static const IconData trash = LucideIcons.trash2;
+  static const IconData banana = LucideIcons.banana;
+  static const IconData burger = LucideIcons.hamburger;
+  static const IconData milkshake = LucideIcons.milk;
+  static const IconData soda = LucideIcons.cupSoda;
+  static const IconData coffee = LucideIcons.coffee;
+  static const IconData cupcake = LucideIcons.cakeSlice;
+  static const IconData pizza = LucideIcons.pizza;
+  static const IconData doughnut = LucideIcons.donut;
+  static const IconData surprise = LucideIcons.dices;
 }

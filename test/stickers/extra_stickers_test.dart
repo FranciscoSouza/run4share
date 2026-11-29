@@ -12,6 +12,7 @@ import 'package:run4share/features/settings/units.dart';
 import 'package:run4share/features/stickers/activity_streams.dart';
 import 'package:run4share/features/stickers/data_sticker_views.dart';
 import 'package:run4share/features/stickers/extra_sticker_view.dart';
+import 'package:run4share/features/stickers/food.dart';
 import 'package:run4share/features/stickers/polyline.dart';
 import 'package:run4share/features/stickers/sticker_catalogue.dart';
 import 'package:run4share/features/strava/strava_demo.dart';
@@ -37,6 +38,7 @@ final _activity = Activity(
   startLocal: DateTime.utc(2026, 11, 15, 5, 42),
   distance: 10050,
   movingTime: 2820,
+  calories: 640,
   race: false,
   polyline: demoRoute(1, 10050),
   gearId: 'g1',
@@ -88,6 +90,7 @@ final everySticker = <(ExtraKind, String)>[
   (ExtraKind.splits, splitBars),
   (ExtraKind.heartRate, ''),
   (ExtraKind.pace, ''),
+  for (final food in Food.values) (ExtraKind.food, food.name),
 ];
 
 void main() {

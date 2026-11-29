@@ -19,6 +19,8 @@ const newItemVersions = <String, String>{
   'theme:logbook': '2.0.0',
   'theme:day-ticket': '2.0.0',
   'sticker:splits.bars': '2.0.0',
+  // Phase 25: one tag for all the foods.
+  'sticker:food': '2.0.0',
 };
 
 /// How long an unused item stays NEW.

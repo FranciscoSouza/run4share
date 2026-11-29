@@ -19,7 +19,7 @@ import 'package:run4share/features/editor/story_canvas.dart';
 import 'package:run4share/features/settings/units.dart';
 import 'package:run4share/l10n/app_localizations.dart';
 
-Future<void> _fonts() async {
+Future<void> loadPreviewFonts() async {
   for (final (family, files) in [
     ('BarlowCondensed', ['SemiBold', 'Bold', 'ExtraBoldItalic']),
     ('Inter', ['Regular', 'Medium', 'SemiBold']),
@@ -56,7 +56,7 @@ Future<void> _fonts() async {
 
 void main() {
   testWidgets('render Pro themes', (tester) async {
-    await tester.runAsync(_fonts);
+    await tester.runAsync(loadPreviewFonts);
     await initializeDateFormatting();
     final out =
         Directory(Platform.environment['PREVIEW_DIR'] ?? 'build/preview')

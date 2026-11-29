@@ -9,9 +9,11 @@ import 'package:run4share/features/pro/free_items.dart';
 import 'package:run4share/features/stickers/activity_labels.dart';
 import 'package:run4share/features/stickers/data_sticker_views.dart';
 import 'package:run4share/features/stickers/extra_sticker_view.dart';
+import 'package:run4share/features/stickers/food.dart';
 import 'package:run4share/features/stickers/sticker_catalogue.dart';
 import 'package:run4share/l10n/l10n.dart';
 import 'package:run4share/shared/widgets/new_badge.dart';
+import 'package:run4share/shared/widgets/pro_badge.dart';
 
 /// The editor's sticker pickers. Labels and the neon route are free; the
 /// rest is Pro (each tile says which). Stickers: labels this activity
@@ -114,7 +116,8 @@ class _StickersPanelState extends State<StickersPanel> {
               if (_dataTiles(context, tile) case final tiles
                   when tiles.isNotEmpty)
                 _Row(children: tiles)
-              else
+              // Nothing at all to add (calories as food counts).
+              else if ((activity.calories ?? 0) <= 0)
                 Padding(
                   padding: const EdgeInsets.symmetric(
                     horizontal: AppSpacing.page,
@@ -124,6 +127,23 @@ class _StickersPanelState extends State<StickersPanel> {
                     style: theme.textTheme.bodySmall,
                   ),
                 ),
+              if (activity.calories case final kcal? when kcal > 0) ...[
+                _Section(
+                  title: l10n.foodSection,
+                  badge: ItemBadge(itemId: extraNewId(ExtraKind.food, '')),
+                ),
+                _FoodRow(
+                  isPro: widget.isPro,
+                  onSurprise: () => widget.onAdd(
+                    ExtraKind.food,
+                    surpriseFood(
+                      kcal,
+                      Food.values.where((f) => widget.isPro || f.free),
+                    ).name,
+                  ),
+                  onPick: (food) => widget.onAdd(ExtraKind.food, food.name),
+                ),
+              ],
             ] else ...[
               _Section(title: l10n.stickersForActivity),
               _Row(
@@ -395,6 +415,111 @@ class _PhraseRow extends StatelessWidget {
             const SizedBox(width: AppSpacing.md),
             Expanded(child: Text(text, style: theme.textTheme.bodyLarge)),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Calories as food: Surprise me, then each food as an icon to pick.
+class _FoodRow extends StatelessWidget {
+  const _FoodRow({
+    required this.isPro,
+    required this.onSurprise,
+    required this.onPick,
+  });
+
+  final bool isPro;
+  final VoidCallback onSurprise;
+  final ValueChanged<Food> onPick;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return SizedBox(
+      height: 96,
+      child: ListView(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
+        children: [
+          _IconTile(
+            icon: AppIcons.surprise,
+            label: l10n.foodSurprise,
+            onTap: onSurprise,
+          ),
+          for (final food in Food.values)
+            _IconTile(
+              icon: food.icon,
+              label: foodName(l10n, food),
+              badge: !isPro && !food.free ? const ProBadge() : null,
+              onTap: () => onPick(food),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _IconTile extends StatelessWidget {
+  const _IconTile({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+    this.badge,
+  });
+
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+  final Widget? badge;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.only(right: AppSpacing.sm),
+      child: Semantics(
+        button: true,
+        label: label,
+        excludeSemantics: true,
+        child: Material(
+          color: AppColors.neutral20,
+          borderRadius: BorderRadius.circular(AppRadius.thumb),
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: BorderRadius.circular(AppRadius.thumb),
+            child: SizedBox(
+              width: 96,
+              child: Stack(
+                children: [
+                  Positioned.fill(
+                    child: Padding(
+                      padding: const EdgeInsets.all(AppSpacing.sm),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(icon, size: 32),
+                          const SizedBox(height: AppSpacing.xs),
+                          Text(
+                            label,
+                            maxLines: 2,
+                            textAlign: TextAlign.center,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              fontSize: 12,
+                              color: theme.colorScheme.onSurface,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  if (badge != null)
+                    Positioned(top: 4, right: 4, child: badge!),
+                ],
+              ),
+            ),
+          ),
         ),
       ),
     );

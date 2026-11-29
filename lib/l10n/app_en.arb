@@ -569,5 +569,85 @@
   "chartSplitBars": "Split bars",
   "@chartSplitBars": {
     "description": "Your data sticker: one horizontal bar per km or mile, time at the right."
-  }
+  },
+  "foodBanana": "{count, plural, =0{half a banana} =1{1 banana} other{{amount} bananas}}",
+  "@foodBanana": {
+    "description": "Calories as food sticker. count: 0 means half, 1 exactly one, 2 more; amount is written like 1½ or 14.",
+    "placeholders": {
+      "count": {"type": "int"},
+      "amount": {"type": "String"}
+    }
+  },
+  "foodNameBanana": "Banana",
+  "foodBurger": "{count, plural, =0{half a burger} =1{1 burger} other{{amount} burgers}}",
+  "@foodBurger": {
+    "description": "Calories as food sticker. count: 0 means half, 1 exactly one, 2 more; amount is written like 1½ or 14.",
+    "placeholders": {
+      "count": {"type": "int"},
+      "amount": {"type": "String"}
+    }
+  },
+  "foodNameBurger": "Burger",
+  "foodMilkshake": "{count, plural, =0{half a milkshake} =1{1 milkshake} other{{amount} milkshakes}}",
+  "@foodMilkshake": {
+    "description": "Calories as food sticker. count: 0 means half, 1 exactly one, 2 more; amount is written like 1½ or 14.",
+    "placeholders": {
+      "count": {"type": "int"},
+      "amount": {"type": "String"}
+    }
+  },
+  "foodNameMilkshake": "Milkshake",
+  "foodSoda": "{count, plural, =0{half a can of soda} =1{1 can of soda} other{{amount} cans of soda}}",
+  "@foodSoda": {
+    "description": "Calories as food sticker. count: 0 means half, 1 exactly one, 2 more; amount is written like 1½ or 14.",
+    "placeholders": {
+      "count": {"type": "int"},
+      "amount": {"type": "String"}
+    }
+  },
+  "foodNameSoda": "Can of soda",
+  "foodLatte": "{count, plural, =0{half a latte} =1{1 latte} other{{amount} lattes}}",
+  "@foodLatte": {
+    "description": "Calories as food sticker. count: 0 means half, 1 exactly one, 2 more; amount is written like 1½ or 14.",
+    "placeholders": {
+      "count": {"type": "int"},
+      "amount": {"type": "String"}
+    }
+  },
+  "foodNameLatte": "Latte",
+  "foodCupcake": "{count, plural, =0{half a cupcake} =1{1 cupcake} other{{amount} cupcakes}}",
+  "@foodCupcake": {
+    "description": "Calories as food sticker. count: 0 means half, 1 exactly one, 2 more; amount is written like 1½ or 14.",
+    "placeholders": {
+      "count": {"type": "int"},
+      "amount": {"type": "String"}
+    }
+  },
+  "foodNameCupcake": "Cupcake",
+  "foodPizza": "{count, plural, =0{half a slice of pizza} =1{1 slice of pizza} other{{amount} slices of pizza}}",
+  "@foodPizza": {
+    "description": "Calories as food sticker. count: 0 means half, 1 exactly one, 2 more; amount is written like 1½ or 14.",
+    "placeholders": {
+      "count": {"type": "int"},
+      "amount": {"type": "String"}
+    }
+  },
+  "foodNamePizza": "Slice of pizza",
+  "foodDoughnut": "{count, plural, =0{half a doughnut} =1{1 doughnut} other{{amount} doughnuts}}",
+  "@foodDoughnut": {
+    "description": "Calories as food sticker. count: 0 means half, 1 exactly one, 2 more; amount is written like 1½ or 14.",
+    "placeholders": {
+      "count": {"type": "int"},
+      "amount": {"type": "String"}
+    }
+  },
+  "foodNameDoughnut": "Doughnut",
+  "foodKcalBurned": "{kcal} kcal burned",
+  "@foodKcalBurned": {
+    "placeholders": {
+      "kcal": {"type": "String"}
+    }
+  },
+  "foodSection": "Calories as food",
+  "foodSurprise": "Surprise me"
 }

@@ -729,6 +729,23 @@ Francisco approved it on the Galaxy (29 Nov 2026).
 - `tool/preview/theme_preview_test.dart` renders Pills too and loads
   the Lucide font.
 
+**Phase 25 status (calories as food):** code done on
+`phase-25-calories-food`; Francisco approved it on his phone (29 Nov
+2026).
+- `ExtraKind.food`, value = the food (`lib/features/stickers/food.dart`):
+  banana 105, burger 500 (both free), milkshake 350 (Lucide `milk`, the
+  closest icon), can of soda 140, latte 190, cupcake 300, slice of
+  pizza 285, doughnut 250 kcal. Needs calories.
+- "≈ 1½ burgers" over "743 kcal burned": halves, never under ½ ("half a
+  banana"), whole from 10. ARB plurals `food<Name>(count, amount)`:
+  count 0 = half, 1 = one, 2 = more; `amount` is the text ("1½").
+- Your data panel: a "Calories as food" row: Surprise me (roundest
+  amount of at least one, among the foods the user may use), then each
+  food as an icon tile; PRO on the six Pro foods. One NEW tag,
+  `sticker:food`.
+- `tool/preview/food_preview_test.dart` (PREVIEW_LANG) renders all
+  foods; `loadPreviewFonts` is shared from the theme preview.
+
 ## Decisions already taken (do not reopen without asking)
 
 - Clean start: nothing from `~/development/src/run_sharing` (older

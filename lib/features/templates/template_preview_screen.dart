@@ -133,6 +133,7 @@ class TemplatePreviewScreen extends ConsumerWidget {
                 label: l10n.templateUse,
                 onPressed: () => useTemplate(
                   context,
+                  ref,
                   template,
                   isPro: ref.read(isProProvider),
                 ),

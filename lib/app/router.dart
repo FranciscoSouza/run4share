@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:run4share/app/app_shell.dart';
 import 'package:run4share/app/material.dart';
 import 'package:run4share/features/activities/activity_form_screen.dart';
+import 'package:run4share/features/analytics/analytics.dart';
 import 'package:run4share/features/create/crop_screen.dart';
 import 'package:run4share/features/creations/creation_detail_screen.dart';
 import 'package:run4share/features/creations/creations_screen.dart';
@@ -52,6 +53,13 @@ abstract final class AppRoutes {
   /// The introduction; extra `true` replays it from Settings.
   static const onboarding = '/welcome';
 }
+
+/// The path of the screen on top: a pushed route's own path, not the one
+/// underneath it.
+String _topPath(RouteMatchList matches) => switch (matches.lastOrNull) {
+      final ImperativeRouteMatch pushed => _topPath(pushed.matches),
+      _ => matches.fullPath,
+    };
 
 final _rootKey = GlobalKey<NavigatorState>(debugLabel: 'root');
 
@@ -195,6 +203,22 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
     ],
   );
-  ref.onDispose(router.dispose);
+  // Screen views for analytics (sent only once allowed): the route's
+  // path without its IDs, e.g. `create/photo`.
+  String? lastScreen;
+  void reportScreen() {
+    final name = screenName(
+      _topPath(router.routerDelegate.currentConfiguration),
+    );
+    if (name == lastScreen) return;
+    lastScreen = name;
+    ref.read(analyticsProvider).screen(name);
+  }
+
+  router.routerDelegate.addListener(reportScreen);
+  ref.onDispose(() {
+    router.routerDelegate.removeListener(reportScreen);
+    router.dispose();
+  });
   return router;
 });

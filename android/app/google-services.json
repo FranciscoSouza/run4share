@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "360120222666",
+    "project_id": "run4share-e30dc",
+    "storage_bucket": "run4share-e30dc.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:360120222666:android:dd87297455935880540533",
+        "android_client_info": {
+          "package_name": "com.run4share.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyALsRAtsGIIBsJp81E6XadefqG8n3DDvCk"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

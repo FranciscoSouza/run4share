@@ -10,6 +10,7 @@ import 'package:run4share/app/router.dart';
 import 'package:run4share/app/theme/app_colors.dart';
 import 'package:run4share/app/theme/app_text.dart';
 import 'package:run4share/app/theme/app_theme.dart';
+import 'package:run4share/features/analytics/analytics.dart';
 import 'package:run4share/features/onboarding/onboarding.dart';
 import 'package:run4share/features/onboarding/onboarding_art.dart';
 import 'package:run4share/features/pro/pro_store.dart';
@@ -77,6 +78,10 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
 
   Future<void> _finish({bool seePro = false}) async {
     final router = GoRouter.of(context);
+    ref.track(
+      seePro ? AnalyticsEvent.onboardingSeePro : AnalyticsEvent.onboardingDone,
+      {'page': _page + 1, 'replay': widget.replay},
+    );
     await ref.read(onboardingDoneProvider.notifier).complete();
     if (widget.replay) {
       router.pop();
@@ -140,7 +145,12 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                   Expanded(
                     child: PageView(
                       controller: _pages,
-                      onPageChanged: (page) => setState(() => _page = page),
+                      onPageChanged: (page) {
+                        setState(() => _page = page);
+                        ref.track(AnalyticsEvent.onboardingPage, {
+                          'page': page + 1,
+                        });
+                      },
                       children: [
                         for (var i = 1; i <= _pageCount; i++) _Page(page: i),
                       ],

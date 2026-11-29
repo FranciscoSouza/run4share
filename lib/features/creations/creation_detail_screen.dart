@@ -10,6 +10,7 @@ import 'package:run4share/app/theme/app_spacing.dart';
 import 'package:run4share/data/activity_repository.dart';
 import 'package:run4share/data/creation_repository.dart';
 import 'package:run4share/data/database.dart';
+import 'package:run4share/features/analytics/analytics.dart';
 import 'package:run4share/features/create/creation_draft.dart';
 import 'package:run4share/features/creations/creation_image.dart';
 import 'package:run4share/features/photos/photo_library.dart';
@@ -24,6 +25,7 @@ class CreationDetailScreen extends ConsumerWidget {
   final int creationId;
 
   Future<void> _share(WidgetRef ref, Creation creation) async {
+    ref.track(AnalyticsEvent.creationShareAgain);
     final file = await ref.read(creationRepositoryProvider).file(creation);
     await ref.read(shareActionsProvider).shareFile(file.path);
   }
@@ -50,8 +52,10 @@ class CreationDetailScreen extends ConsumerWidget {
         await ref.read(photoLibraryProvider).thumbnail(draft.photoId, size: 64);
     if (photo == null) return say(l10n.creationPhotoGone);
 
-    ref.read(templateChoiceProvider.notifier).choose(null);
-    ref.read(creationDraftProvider.notifier).set(draft);
+    ref
+      ..track(AnalyticsEvent.creationEditAgain)
+      ..read(templateChoiceProvider.notifier).choose(null)
+      ..read(creationDraftProvider.notifier).set(draft);
     if (context.mounted) unawaited(context.push(AppRoutes.editor));
   }
 
@@ -83,6 +87,7 @@ class CreationDetailScreen extends ConsumerWidget {
     );
     if (confirmed != true) return;
     await ref.read(creationRepositoryProvider).delete(creation);
+    ref.track(AnalyticsEvent.creationDelete);
     if (context.mounted) context.pop();
   }
 

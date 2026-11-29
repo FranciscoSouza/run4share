@@ -7,12 +7,14 @@
 > it before release. Update it whenever the app starts doing something
 > new with data.
 
-_Last updated: 20 November 2026_
+_Last updated: 29 November 2026 (version 2.0: optional usage and crash
+reports)_
 
 run4share turns your workouts into images you can share. This page
 explains what the app does with your information. In short: **your data
-stays on your phone.** run4share has no account, no analytics, no ads
-and no tracking.
+stays on your phone.** run4share has no account, no ads and no tracking.
+If you allow it, the app sends usage and crash reports that never
+include your workouts, photos or name (see *Usage and crash reports*).
 
 ## What run4share stores, and where
 
@@ -35,6 +37,40 @@ Everything below is stored only on your phone, inside the app.
   the connection.
 
 run4share does not send any of this to its developers or anyone else.
+
+## Usage and crash reports (only if you allow them)
+
+From version 2.0 the app asks once: "Help improve run4share?". Nothing
+is sent unless you choose **Allow**, and you can change your answer at
+any time in Settings › Help improve run4share.
+
+If you allow it, run4share uses **Google Firebase Analytics** and
+**Firebase Crashlytics** to send:
+
+- **Which screens you open and which tools you use**, for example "a
+  theme was chosen", "an image was saved", the theme's or template's
+  name, the image format, the photo effect, the kind of sticker, and
+  whether a workout source (Strava, Health Connect, Apple Health) is
+  connected.
+- **Crash reports**: what went wrong in the app, with the phone model,
+  system version and app version.
+- **Settings that shape how the app is used**: whether you have Pro,
+  your units and the app's language.
+- A random **app instance ID** that Firebase creates for this install,
+  so visits can be counted. It is not linked to your name, email or any
+  account, and it resets if you reinstall the app. Google also derives
+  an approximate country or city from your connection.
+
+These reports **never include** your workouts or their figures
+(distance, time, pace, heart rate, calories, route or elevation), data
+from Health Connect or Apple Health, your photos or images, your name,
+or your Strava account. run4share does not use the advertising ID (IDFA
+or Android advertising ID), does not personalise ads (it has none) and
+does not combine these reports with other data to track you across apps.
+
+Google processes the reports for run4share as a data processor and keeps
+them for at most 14 months (Analytics) and 90 days (Crashlytics). Legal
+basis in the EU/UK: your consent, which you can withdraw in Settings.
 
 ## Photos
 
@@ -135,6 +171,10 @@ digital services in your country).
 - Delete everything Strava-related: Settings, Strava, Disconnect.
 - Delete everything from Health Connect or Apple Health: Settings, the
   health source, Disconnect.
+- Stop usage and crash reports: Settings, Help improve run4share, off.
+  Reports already sent are kept by Firebase for the periods above, under
+  a random ID that isn't linked to you; email us to ask for their
+  deletion.
 - Delete everything: uninstall run4share. This removes all its data from
   your phone. Images you saved to Photos stay in Photos.
 

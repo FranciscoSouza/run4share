@@ -665,6 +665,34 @@ Francisco approved it on his iPhone and Galaxy (29 Nov 2026).
   and a page change rebuilds only the dots and text (`_shown`
   ValueNotifier), not the cards mid-swipe.
 
+**Phase 22 status (analytics):** code done on `phase-22-analytics`, not
+committed (29 Nov 2026). Firebase project `run4share-e30dc` (account run4share.app@gmail.com)
+connected with flutterfire 1.5 on 29 Nov 2026 (`docs/firebase.md`);
+built and installed on both phones; Francisco saw the events in
+DebugView from the Galaxy (29 Nov 2026).
+- `lib/features/analytics/`: `Analytics` interface (`NoAnalytics`,
+  `FirebaseAnalyticsService`), `AnalyticsEvent` enum (snake_case ids),
+  `ref.track(...)` on Ref and WidgetRef, consent preference
+  `analytics.consent` (null = not asked), `AnalyticsAskCard` at the top
+  of Home until answered, Settings switch "Help improve run4share",
+  user properties (`is_pro`, `sources`, `units`, `app_language`).
+- Screen views: router delegate listener, `screenName(path)` without IDs;
+  pushed routes report their own path (`ImperativeRouteMatch`).
+- Crashlytics: `errorReporter` in `error_view.dart` (FlutterError and
+  PlatformDispatcher errors), only after consent, never in debug.
+- Off by default natively (Info.plist / manifest meta-data); no IDFV, no
+  ad personalisation; `AD_ID` and ad-services permissions removed;
+  checked: no AdSupport in the iOS binary, no AD_ID in the APK.
+- Tests: `FakeAnalytics` (in `baseOverrides`, consent false so no card)
+  throws on any event parameter outside its allow-list: the guard that
+  workout values never reach analytics.
+- Privacy policy updated (section "Usage and crash reports") and its
+  page rebuilt; it goes public when this reaches `main`, so merge to
+  `main` only with the v2 release. App Privacy / Data safety answers are
+  in `docs/firebase.md` (phase 28).
+- firebase-tools 14 installed under `~/.local/node` (the
+  `/usr/local/bin/firebase` binary is Intel and doesn't run).
+
 ## Decisions already taken (do not reopen without asking)
 
 - Clean start: nothing from `~/development/src/run_sharing` (older

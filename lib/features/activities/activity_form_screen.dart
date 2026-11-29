@@ -11,6 +11,7 @@ import 'package:run4share/app/theme/app_spacing.dart';
 import 'package:run4share/data/activity_repository.dart';
 import 'package:run4share/data/database.dart';
 import 'package:run4share/features/activities/activity_format.dart';
+import 'package:run4share/features/analytics/analytics.dart';
 import 'package:run4share/features/settings/units.dart';
 import 'package:run4share/features/strava/strava_models.dart';
 import 'package:run4share/l10n/l10n.dart';
@@ -232,6 +233,12 @@ class _ActivityFormState extends ConsumerState<ActivityFormScreen> {
           race: _race,
           gearId: gearId,
         );
+    ref.track(
+      widget.activityId == null
+          ? AnalyticsEvent.activityAddManual
+          : AnalyticsEvent.activityEdit,
+      {'sport': _sportType},
+    );
     messenger
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(content: Text(l10n.activitySaved)));

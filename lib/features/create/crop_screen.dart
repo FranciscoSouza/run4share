@@ -13,6 +13,7 @@ import 'package:run4share/app/theme/app_theme.dart';
 import 'package:run4share/data/activity_repository.dart';
 import 'package:run4share/data/database.dart';
 import 'package:run4share/features/activities/strava_sync.dart';
+import 'package:run4share/features/analytics/analytics.dart';
 import 'package:run4share/features/create/creation_draft.dart';
 import 'package:run4share/features/editor/sticker_theme.dart';
 import 'package:run4share/features/photos/photo_library.dart';
@@ -105,6 +106,10 @@ class _CropScreenState extends ConsumerState<CropScreen> {
     final l10n = context.l10n;
     final db = ref.read(appDatabaseProvider);
     final template = templateById(ref.read(templateChoiceProvider));
+    ref.track(AnalyticsEvent.formatChosen, {
+      'format': format.name,
+      'template_id': template?.id ?? 'none',
+    });
     final theme = template?.theme ??
         themeById(await db.readPreference(themePreference)) ??
         stickerThemes.first;

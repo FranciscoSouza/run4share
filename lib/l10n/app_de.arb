@@ -298,5 +298,11 @@
   "shareCopyFailed": "Sticker konnte nicht kopiert werden.",
   "stravaPhotoLoading": "Foto wird von Strava geladen…",
   "stravaPhotoFailed": "Dieses Foto konnte nicht von Strava geladen werden.",
-  "stravaPhotoLabel": "Strava-Foto {index}"
+  "stravaPhotoLabel": "Strava-Foto {index}",
+  "analyticsAskTitle": "Hilf, run4share zu verbessern?",
+  "analyticsAskBody": "Sende Nutzungs- und Absturzdaten, nicht mit dir verknüpft: welche Bildschirme und Werkzeuge du nutzt. Nie deine Trainings, Fotos oder deinen Namen. Du kannst das in den Einstellungen ändern.",
+  "analyticsAllow": "Erlauben",
+  "analyticsDecline": "Nein danke",
+  "settingsAnalytics": "Hilf, run4share zu verbessern",
+  "settingsAnalyticsSubtitle": "Nutzungs- und Absturzdaten, nicht mit dir verknüpft"
 }

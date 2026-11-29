@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:run4share/app/app_icons.dart';
 import 'package:run4share/app/material.dart';
 import 'package:run4share/app/tab_scroll.dart';
+import 'package:run4share/features/analytics/analytics.dart';
 import 'package:run4share/l10n/l10n.dart';
 
 /// Bottom navigation with the Activities and My Creations tabs.
@@ -36,11 +37,12 @@ class AppShell extends ConsumerWidget {
           child: NavigationBar(
             selectedIndex: shell.currentIndex,
             onDestinationSelected: (index) {
-              if (index == shell.currentIndex) {
-                scroll.toTop(
-                  index,
-                  animate: !MediaQuery.disableAnimationsOf(context),
-                );
+              if (index == shell.currentIndex &&
+                  scroll.toTop(
+                    index,
+                    animate: !MediaQuery.disableAnimationsOf(context),
+                  )) {
+                ref.track(AnalyticsEvent.scrollToTop, {'tab': index});
               }
               shell.goBranch(
                 index,

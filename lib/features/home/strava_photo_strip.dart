@@ -8,6 +8,7 @@ import 'package:run4share/app/theme/app_colors.dart';
 import 'package:run4share/app/theme/app_spacing.dart';
 import 'package:run4share/data/activity_repository.dart';
 import 'package:run4share/data/database.dart';
+import 'package:run4share/features/analytics/analytics.dart';
 import 'package:run4share/features/create/creation_draft.dart';
 import 'package:run4share/features/photos/strava_photos.dart';
 import 'package:run4share/features/strava/strava_models.dart';
@@ -59,6 +60,7 @@ class StravaPhotoStrip extends ConsumerWidget {
           await ref.read(stravaPhotoStoreProvider).download(activity, photo.id);
       navigator.pop();
       ref.read(templateChoiceProvider.notifier).choose(null);
+      ref.track(AnalyticsEvent.photoPicked, {'from': 'strava'});
       unawaited(router.push(AppRoutes.cropPicked(activity.id, photoId)));
     } on Object catch (error) {
       debugPrint('Strava photo failed: $error');

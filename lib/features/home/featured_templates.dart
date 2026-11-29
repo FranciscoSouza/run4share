@@ -9,6 +9,7 @@ import 'package:run4share/app/router.dart';
 import 'package:run4share/app/theme/app_colors.dart';
 import 'package:run4share/app/theme/app_spacing.dart';
 import 'package:run4share/app/theme/app_text.dart';
+import 'package:run4share/features/analytics/analytics.dart';
 import 'package:run4share/features/editor/sticker_theme.dart';
 import 'package:run4share/features/pro/pro.dart';
 import 'package:run4share/features/templates/template_canvas.dart';
@@ -242,6 +243,11 @@ class _FeaturedTemplatesState extends ConsumerState<FeaturedTemplates>
                         isPro: isPro,
                         onTap: () {
                           if (i == _index) {
+                            ref.track(AnalyticsEvent.templateOpen, {
+                              'template_id':
+                                  _templates[i % _templates.length].id,
+                              'from': 'home',
+                            });
                             unawaited(
                               context.push(
                                 AppRoutes.template(

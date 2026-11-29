@@ -15,6 +15,8 @@ import 'package:run4share/data/activity_repository.dart';
 import 'package:run4share/data/database.dart';
 import 'package:run4share/features/activities/activity_format.dart';
 import 'package:run4share/features/activities/strava_sync.dart';
+import 'package:run4share/features/analytics/analytics.dart';
+import 'package:run4share/features/analytics/analytics_ask_card.dart';
 import 'package:run4share/features/create/creation_draft.dart';
 import 'package:run4share/features/health/connect_health.dart';
 import 'package:run4share/features/health/health_connect_sync.dart';
@@ -111,6 +113,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       padding: const EdgeInsets.only(bottom: AppSpacing.xl),
       children: [
         if (sync.syncing) _PullingBanner(text: l10n.homePulling),
+        const AnalyticsAskCard(),
         Padding(
           padding: const EdgeInsets.only(right: AppSpacing.sm),
           child: Row(
@@ -420,6 +423,7 @@ class _ActivityTile extends ConsumerWidget {
     );
     if (confirmed != true) return;
     await ref.read(activityRepositoryProvider).deleteManual(activity.id);
+    ref.track(AnalyticsEvent.activityDelete);
     messenger
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(content: Text(l10n.activityDeleted)));
@@ -444,7 +448,12 @@ class _ActivityTile extends ConsumerWidget {
       child: format.card(
         activity,
         onTap: () {
-          ref.read(templateChoiceProvider.notifier).choose(null);
+          ref
+            ..read(templateChoiceProvider.notifier).choose(null)
+            ..track(AnalyticsEvent.activityOpen, {
+              'source': activity.source.name,
+              'sport': activity.sportType,
+            });
           unawaited(context.push(AppRoutes.choosePhoto(activity.id)));
         },
         // Strava photos on the activity, to use one as the background.

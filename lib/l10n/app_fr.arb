@@ -298,5 +298,11 @@
   "shareCopyFailed": "Impossible de copier le sticker.",
   "stravaPhotoLoading": "Récupération de la photo sur Strava…",
   "stravaPhotoFailed": "Impossible de récupérer cette photo sur Strava.",
-  "stravaPhotoLabel": "Photo Strava {index}"
+  "stravaPhotoLabel": "Photo Strava {index}",
+  "analyticsAskTitle": "Aider à améliorer run4share ?",
+  "analyticsAskBody": "Envoyez des données d'utilisation et de plantage, non liées à vous : les écrans et outils que vous utilisez. Jamais vos entraînements, photos ou votre nom. Modifiable dans les Réglages.",
+  "analyticsAllow": "Autoriser",
+  "analyticsDecline": "Non merci",
+  "settingsAnalytics": "Aider à améliorer run4share",
+  "settingsAnalyticsSubtitle": "Données d'utilisation et de plantage, non liées à vous"
 }

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:run4share/app/app_icons.dart';
@@ -9,6 +11,7 @@ import 'package:run4share/app/platform.dart';
 import 'package:run4share/app/router.dart';
 import 'package:run4share/app/system.dart';
 import 'package:run4share/app/theme/app_spacing.dart';
+import 'package:run4share/features/analytics/analytics.dart';
 import 'package:run4share/features/health/connect_health.dart';
 import 'package:run4share/features/health/health_connect_sync.dart';
 import 'package:run4share/features/lab/lab.dart';
@@ -112,7 +115,12 @@ class SettingsScreen extends ConsumerWidget {
                       ? Icon(AppIcons.check, color: theme.colorScheme.primary)
                       : AppPill(
                           label: l10n.actionUnlock,
-                          onPressed: () => context.push(AppRoutes.pro),
+                          onPressed: () {
+                            ref.track(AnalyticsEvent.proGate, {
+                              'feature': 'settings',
+                            });
+                            unawaited(context.push(AppRoutes.pro));
+                          },
                         ),
                 ),
                 GroupedListTile(
@@ -156,7 +164,12 @@ class SettingsScreen extends ConsumerWidget {
                   subtitle: ref.read(platformProvider) == TargetPlatform.iOS
                       ? l10n.settingsRateSubtitleApple
                       : l10n.settingsRateSubtitlePlay,
-                  onTap: ref.read(systemActionsProvider).openStoreListing,
+                  onTap: () {
+                    ref.track(AnalyticsEvent.rateTap);
+                    unawaited(
+                      ref.read(systemActionsProvider).openStoreListing(),
+                    );
+                  },
                 ),
                 GroupedListTile(
                   icon: AppIcons.invite,
@@ -167,14 +180,37 @@ class SettingsScreen extends ConsumerWidget {
                 GroupedListTile(
                   icon: AppIcons.intro,
                   title: l10n.settingsShowIntro,
-                  onTap: () => context.push(AppRoutes.onboarding, extra: true),
+                  onTap: () {
+                    ref.track(AnalyticsEvent.introReplay);
+                    unawaited(
+                      context.push(AppRoutes.onboarding, extra: true),
+                    );
+                  },
+                ),
+                GroupedListTile(
+                  icon: AppIcons.chart,
+                  title: l10n.settingsAnalytics,
+                  subtitle: l10n.settingsAnalyticsSubtitle,
+                  onTap: () => _setAnalytics(
+                    ref,
+                    allow: ref.read(analyticsConsentProvider) != true,
+                  ),
+                  trailing: Switch(
+                    value: ref.watch(analyticsConsentProvider) ?? false,
+                    onChanged: (allow) => _setAnalytics(ref, allow: allow),
+                  ),
                 ),
                 GroupedListTile(
                   icon: AppIcons.shield,
                   title: l10n.settingsPrivacy,
-                  onTap: () => ref
-                      .read(systemActionsProvider)
-                      .openPage(AppLinks.privacyPolicy),
+                  onTap: () {
+                    ref.track(AnalyticsEvent.privacyOpen);
+                    unawaited(
+                      ref
+                          .read(systemActionsProvider)
+                          .openPage(AppLinks.privacyPolicy),
+                    );
+                  },
                 ),
               ],
             ),
@@ -236,6 +272,7 @@ class SettingsScreen extends ConsumerWidget {
   /// The phone's per-app language screen; on phones without one (Android
   /// 12 and older) a list inside run4share.
   Future<void> _chooseLanguage(BuildContext context, WidgetRef ref) async {
+    ref.track(AnalyticsEvent.languageOpen);
     if (await ref.read(systemActionsProvider).openAppLanguage()) return;
     if (!context.mounted) return;
     final l10n = context.l10n;
@@ -282,11 +319,15 @@ class SettingsScreen extends ConsumerWidget {
   Future<void> _restore(BuildContext context, WidgetRef ref) async {
     final messenger = ScaffoldMessenger.of(context);
     final message = context.l10n.proRestoring;
+    ref.track(AnalyticsEvent.restore);
     messenger
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(content: Text(message)));
     await ref.read(proStoreProvider).restore();
   }
+
+  Future<void> _setAnalytics(WidgetRef ref, {required bool allow}) =>
+      ref.read(analyticsConsentProvider.notifier).answer(allow: allow);
 
   Future<void> _setStravaDemo(WidgetRef ref, {required bool enabled}) =>
       ref.read(stravaDemoProvider.notifier).setEnabled(enabled: enabled);

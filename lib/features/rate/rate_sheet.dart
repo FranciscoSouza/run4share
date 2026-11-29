@@ -6,6 +6,7 @@ import 'package:run4share/app/material.dart';
 import 'package:run4share/app/system.dart';
 import 'package:run4share/app/theme/app_colors.dart';
 import 'package:run4share/app/theme/app_spacing.dart';
+import 'package:run4share/features/analytics/analytics.dart';
 import 'package:run4share/features/rate/rate_prompt.dart';
 import 'package:run4share/l10n/l10n.dart';
 import 'package:run4share/shared/widgets/buttons.dart';
@@ -20,6 +21,9 @@ Future<void> showRateSheet(BuildContext context, WidgetRef ref) async {
     isScrollControlled: true,
     builder: (context) => const _RateSheet(),
   );
+  ref.track(AnalyticsEvent.ratePrompt, {
+    'answer': choice?.name ?? 'dismissed',
+  });
   switch (choice) {
     case _Choice.rate:
       await prompt.answered();

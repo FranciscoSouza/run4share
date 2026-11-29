@@ -7,6 +7,8 @@ import 'package:run4share/app/error_view.dart';
 import 'package:run4share/app/material.dart';
 import 'package:run4share/data/creation_repository.dart';
 import 'package:run4share/data/database.dart';
+import 'package:run4share/features/analytics/analytics.dart';
+import 'package:run4share/features/analytics/start_analytics.dart';
 import 'package:run4share/features/health/health_connect_sync.dart';
 import 'package:run4share/features/lab/lab.dart';
 import 'package:run4share/features/onboarding/onboarding.dart';
@@ -37,6 +39,11 @@ Future<void> main() async {
     CreationRepository(db, appCreationsFolder, appPhotosFolder)
         .forgetUnusedPhotos(),
   );
+  final consent = parseConsent(
+    await db.readPreference(analyticsConsentPreference),
+  );
+  final analytics = await startAnalytics(consent: consent);
+  errorReporter = analytics;
   final onboardingDone =
       await onboardingAlreadyDone(db, SecureStravaSessionStore());
   // Done only because data exists (an update): remember it, so next time
@@ -56,6 +63,8 @@ Future<void> main() async {
         healthConnectAtLaunchProvider.overrideWithValue(healthConnect),
         pretendProAtLaunchProvider.overrideWithValue(pretendPro),
         onboardingDoneAtLaunchProvider.overrideWithValue(onboardingDone),
+        analyticsProvider.overrideWithValue(analytics),
+        analyticsConsentAtLaunchProvider.overrideWithValue(consent),
       ],
       child: const App(),
     ),

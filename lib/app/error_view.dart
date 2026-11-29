@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:run4share/app/material.dart';
+import 'package:run4share/features/analytics/analytics.dart';
 
 /// Release builds: what replaces a widget that failed to build. Debug and
 /// profile builds keep Flutter's red error box, which helps fixing it.
@@ -29,13 +30,23 @@ class _BrokenPart extends StatelessWidget {
   }
 }
 
-/// Logs errors nothing else caught instead of letting them pass silently.
-/// No reporting service: run4share sends nothing anywhere (see the privacy
-/// policy); Google Play's crash reports cover hard crashes.
+/// Where uncaught errors also go: Crashlytics once Firebase is set up and
+/// the person has allowed reports (`main()` sets it); nothing otherwise.
+Analytics errorReporter = const NoAnalytics();
+
+/// Logs errors nothing else caught instead of letting them pass silently,
+/// and passes them to [errorReporter]. Native crashes are caught by
+/// Crashlytics itself (and Google Play's crash reports).
 void installErrorHandlers() {
   if (kReleaseMode) ErrorWidget.builder = releaseErrorView;
+  final present = FlutterError.onError;
+  FlutterError.onError = (details) {
+    present?.call(details);
+    errorReporter.recordError(details.exception, details.stack);
+  };
   PlatformDispatcher.instance.onError = (error, stack) {
     debugPrint('Uncaught error: $error\n$stack');
+    errorReporter.recordError(error, stack);
     return true;
   };
 }

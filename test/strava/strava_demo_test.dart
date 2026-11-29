@@ -31,7 +31,7 @@ void main() {
 
     await tester.ensureVisible(find.byType(Switch).first);
     await tester.pumpAndSettle();
-    await tester.tap(find.byType(Switch).first);
+    await tester.tap(find.text('Strava demo data'));
     await tester.pumpAndSettle();
     expect(labStore.stravaDemo, isTrue);
 
@@ -74,7 +74,7 @@ void main() {
     await tester.scrollUntilVisible(find.text('Strava demo data'), 200);
     await tester.ensureVisible(find.byType(Switch).first);
     await tester.pumpAndSettle();
-    await tester.tap(find.byType(Switch).first);
+    await tester.tap(find.text('Strava demo data'));
     await tester.pumpAndSettle();
 
     expect(store.session, isNull);

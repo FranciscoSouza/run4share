@@ -10,6 +10,7 @@ import 'package:run4share/app/material.dart';
 import 'package:run4share/app/platform.dart';
 import 'package:run4share/app/theme/app_colors.dart';
 import 'package:run4share/app/theme/app_spacing.dart';
+import 'package:run4share/features/analytics/analytics.dart';
 import 'package:run4share/features/editor/sticker_theme.dart';
 import 'package:run4share/features/share/share_actions.dart';
 import 'package:run4share/features/templates/template_canvas.dart';
@@ -86,7 +87,10 @@ class InviteScreen extends ConsumerWidget {
                           style: theme.textTheme.bodyLarge,
                         ),
                         const SizedBox(height: AppSpacing.md),
-                        _LinkBox(link: link),
+                        _LinkBox(
+                          link: link,
+                          onCopy: () => ref.track(AnalyticsEvent.inviteCopy),
+                        ),
                       ],
                     ),
                   ),
@@ -99,8 +103,10 @@ class InviteScreen extends ConsumerWidget {
               child: AppButton(
                 label: l10n.inviteShare,
                 icon: AppIcons.share,
-                onPressed: () =>
-                    ref.read(shareActionsProvider).shareText(message),
+                onPressed: () {
+                  ref.track(AnalyticsEvent.inviteShare);
+                  unawaited(ref.read(shareActionsProvider).shareText(message));
+                },
               ),
             ),
           ],
@@ -158,9 +164,10 @@ class _Cards extends StatelessWidget {
 /// The link with a copy button; confirms inline for two seconds rather
 /// than with a snack bar, which would cover "Share invite link".
 class _LinkBox extends StatefulWidget {
-  const _LinkBox({required this.link});
+  const _LinkBox({required this.link, required this.onCopy});
 
   final String link;
+  final VoidCallback onCopy;
 
   @override
   State<_LinkBox> createState() => _LinkBoxState();
@@ -177,6 +184,7 @@ class _LinkBoxState extends State<_LinkBox> {
   }
 
   Future<void> _copy() async {
+    widget.onCopy();
     await Clipboard.setData(ClipboardData(text: widget.link));
     if (!mounted) return;
     setState(() => _copied = true);

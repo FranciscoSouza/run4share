@@ -1,8 +1,12 @@
+import 'dart:async';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:run4share/app/material.dart';
 import 'package:run4share/app/router.dart';
 import 'package:run4share/data/database.dart';
 import 'package:run4share/features/activities/activity_format.dart';
+import 'package:run4share/features/analytics/analytics.dart';
 import 'package:run4share/features/create/creation_draft.dart';
 import 'package:run4share/features/editor/sticker_theme.dart';
 import 'package:run4share/features/stickers/activity_labels.dart';
@@ -56,14 +60,23 @@ bool templateLocked(StoryTemplate template, {required bool isPro}) =>
 /// an activity. One rule for Home and the preview.
 void useTemplate(
   BuildContext context,
+  WidgetRef ref,
   StoryTemplate template, {
   required bool isPro,
-}) =>
+}) {
+  final locked = templateLocked(template, isPro: isPro);
+  ref.track(
+    locked ? AnalyticsEvent.proGate : AnalyticsEvent.templateUse,
+    locked
+        ? {'feature': 'template:${template.id}'}
+        : {'template_id': template.id},
+  );
+  unawaited(
     context.push(
-      templateLocked(template, isPro: isPro)
-          ? AppRoutes.pro
-          : AppRoutes.templateActivity(template.id),
-    );
+      locked ? AppRoutes.pro : AppRoutes.templateActivity(template.id),
+    ),
+  );
+}
 
 /// The template's extras as draft stickers, keeping only those [facts]
 /// can draw; the names of the ones left out come back for the note.

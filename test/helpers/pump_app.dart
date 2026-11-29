@@ -11,6 +11,7 @@ import 'package:run4share/app/system.dart';
 import 'package:run4share/app/theme/app_theme.dart';
 import 'package:run4share/data/creation_repository.dart';
 import 'package:run4share/data/database.dart';
+import 'package:run4share/features/analytics/analytics.dart';
 import 'package:run4share/features/health/health_hub.dart';
 import 'package:run4share/features/home/home_screen.dart';
 import 'package:run4share/features/lab/lab.dart';
@@ -23,6 +24,7 @@ import 'package:run4share/features/strava/strava_config.dart';
 import 'package:run4share/features/strava/strava_session_store.dart';
 import 'package:run4share/l10n/app_localizations.dart';
 
+import '../analytics/fake_analytics.dart';
 import '../health/fake_health_hub.dart';
 import '../pro/fake_pro_store.dart';
 import '../share/fake_share_actions.dart';
@@ -48,8 +50,14 @@ List<Override> baseOverrides({
   ProStore? pro,
   HealthHub? hub,
   bool onboardingDone = true,
+  Analytics? analytics,
+  bool? analyticsConsent = false,
 }) =>
     [
+      // Answered (no) unless a test is about the question, so Home has no
+      // consent card in the way.
+      analyticsConsentAtLaunchProvider.overrideWithValue(analyticsConsent),
+      analyticsProvider.overrideWithValue(analytics ?? FakeAnalytics()),
       // Tests start on Home unless they're about the introduction.
       onboardingDoneAtLaunchProvider.overrideWithValue(onboardingDone),
       stravaSessionStoreProvider.overrideWithValue(

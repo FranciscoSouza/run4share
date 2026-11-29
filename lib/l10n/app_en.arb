@@ -530,5 +530,29 @@
         "type": "int"
       }
     }
+  },
+  "analyticsAskTitle": "Help improve run4share?",
+  "@analyticsAskTitle": {
+    "description": "Home card asking once for analytics consent (v2)."
+  },
+  "analyticsAskBody": "Send usage and crash reports, not linked to you: which screens and tools you use. Never your workouts, photos or name. You can change this in Settings.",
+  "@analyticsAskBody": {
+    "description": "Body of the analytics consent card."
+  },
+  "analyticsAllow": "Allow",
+  "@analyticsAllow": {
+    "description": "Button: allow analytics."
+  },
+  "analyticsDecline": "No thanks",
+  "@analyticsDecline": {
+    "description": "Button: decline analytics."
+  },
+  "settingsAnalytics": "Help improve run4share",
+  "@settingsAnalytics": {
+    "description": "Settings switch for analytics."
+  },
+  "settingsAnalyticsSubtitle": "Usage and crash reports, not linked to you",
+  "@settingsAnalyticsSubtitle": {
+    "description": "Subtitle of the analytics switch."
   }
 }

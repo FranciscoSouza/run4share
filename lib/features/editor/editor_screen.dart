@@ -13,6 +13,7 @@ import 'package:run4share/data/activity_repository.dart';
 import 'package:run4share/data/database.dart';
 import 'package:run4share/features/activities/activity_format.dart';
 import 'package:run4share/features/activities/strava_sync.dart';
+import 'package:run4share/features/analytics/analytics.dart';
 import 'package:run4share/features/create/creation_draft.dart';
 import 'package:run4share/features/create/crop_screen.dart';
 import 'package:run4share/features/create/cropped_photo.dart';
@@ -68,7 +69,17 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
       _photo = ref
           .read(photoLibraryProvider)
           .preview(draft.photoId, maxSide: cropPreviewMaxSide);
+      ref.track(AnalyticsEvent.editorOpen, {
+        'format': draft.format.name,
+        'theme_id': draft.themeId,
+      });
     }
+  }
+
+  /// A tap on something Pro without Pro: count it, open the Pro screen.
+  void _proGate(String feature) {
+    ref.track(AnalyticsEvent.proGate, {'feature': feature});
+    unawaited(context.push(AppRoutes.pro));
   }
 
   ActivityFormat _format() => ActivityFormat(
@@ -79,7 +90,7 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
 
   void _chooseTheme(StickerTheme theme, StickerData data) {
     if (themeLocked(theme, isPro: ref.read(isProProvider))) {
-      unawaited(context.push(AppRoutes.pro));
+      _proGate('theme:${theme.id}');
       return;
     }
     final missing = data.missingFor(theme);
@@ -92,6 +103,10 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
       return;
     }
     ref.read(creationDraftProvider.notifier).setTheme(theme.id, theme.position);
+    ref.track(AnalyticsEvent.themeChosen, {
+      'theme_id': theme.id,
+      'pro': theme.pro,
+    });
     unawaited(
       ref.read(appDatabaseProvider).writePreference(themePreference, theme.id),
     );
@@ -113,10 +128,11 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
   /// Adds an extra sticker (Pro) and selects it.
   void _addExtra(ExtraKind kind, String value) {
     if (!ref.read(isProProvider)) {
-      unawaited(context.push(AppRoutes.pro));
+      _proGate('sticker:${kind.name}');
       return;
     }
     final id = ref.read(creationDraftProvider.notifier).addExtra(kind, value);
+    ref.track(AnalyticsEvent.stickerAdded, {'kind': kind.name});
     setState(() {
       _panel = null;
       _selected = id;
@@ -127,9 +143,11 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
   /// chart or route) and there's no Pro: then say so first.
   Future<void> _share(CreationDraft draft) async {
     if (ref.read(isProProvider) || !draftNeedsPro(draft)) {
+      ref.track(AnalyticsEvent.shareOpen);
       await context.push(AppRoutes.share);
       return;
     }
+    ref.track(AnalyticsEvent.proGate, {'feature': 'share'});
     final l10n = context.l10n;
     final seePro = await showDialog<bool>(
       context: context,
@@ -307,6 +325,9 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
                                     } else {
                                       drafts.removeSticker();
                                     }
+                                    ref.track(AnalyticsEvent.stickerRemoved, {
+                                      'which': id is int ? 'extra' : 'theme',
+                                    });
                                   },
                                 ),
                               ),
@@ -350,9 +371,14 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
                                   crop: draft.crop,
                                   selected: draft.effect,
                                   isPro: ref.watch(isProProvider),
-                                  onChoose: ref
-                                      .read(creationDraftProvider.notifier)
-                                      .setEffect,
+                                  onChoose: (effect) {
+                                    ref
+                                        .read(creationDraftProvider.notifier)
+                                        .setEffect(effect);
+                                    ref.track(AnalyticsEvent.photoEffect, {
+                                      'effect': effect.name,
+                                    });
+                                  },
                                   onClose: () => setState(() => _panel = null),
                                 ),
                               _Panel.textColour => TextColourPanel(
@@ -366,6 +392,10 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
                                     } else {
                                       drafts.setColour(colour);
                                     }
+                                    ref.track(AnalyticsEvent.stickerStyle, {
+                                      'what': 'colour',
+                                      'value': colour.name,
+                                    });
                                   },
                                   onClose: () => setState(() => _panel = null),
                                 ),

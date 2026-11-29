@@ -16,6 +16,7 @@ import 'package:run4share/app/theme/app_theme.dart';
 import 'package:run4share/data/activity_repository.dart';
 import 'package:run4share/data/creation_repository.dart';
 import 'package:run4share/features/activities/activity_format.dart';
+import 'package:run4share/features/analytics/analytics.dart';
 import 'package:run4share/features/create/creation_draft.dart';
 import 'package:run4share/features/create/cropped_photo.dart';
 import 'package:run4share/features/editor/sticker_data.dart';
@@ -129,6 +130,14 @@ class _ShareScreenState extends ConsumerState<ShareScreen> {
     setState(() => _busy = action);
     try {
       final exported = await _export(draft, activityName);
+      ref.track(AnalyticsEvent.export, {
+        'action': action.name,
+        'mode': _stickerOnly ? 'sticker' : 'full',
+        'format': draft.format.name,
+        'theme_id': draft.themeId,
+        'extras_count': draft.extras.length,
+        'effect': draft.effect.name,
+      });
       switch (action) {
         case _Action.save:
           await actions.saveToPhotos(
@@ -148,6 +157,9 @@ class _ShareScreenState extends ConsumerState<ShareScreen> {
             ..showSnackBar(SnackBar(content: Text(l10n.shareKept)));
         case _Action.copy:
           final copied = await actions.copyImage(exported.png);
+          if (!copied) {
+            ref.track(AnalyticsEvent.exportFailed, {'reason': 'copy'});
+          }
           messenger
             ..hideCurrentSnackBar()
             ..showSnackBar(
@@ -159,6 +171,7 @@ class _ShareScreenState extends ConsumerState<ShareScreen> {
             );
       }
     } on SaveException catch (e) {
+      ref.track(AnalyticsEvent.exportFailed, {'reason': e.failure.name});
       messenger
         ..hideCurrentSnackBar()
         ..showSnackBar(
@@ -450,7 +463,7 @@ class _StickerOnlyPreview extends StatelessWidget {
   }
 }
 
-class _Options extends StatelessWidget {
+class _Options extends ConsumerWidget {
   const _Options({
     required this.isPro,
     required this.stickerOnly,
@@ -462,7 +475,7 @@ class _Options extends StatelessWidget {
   final ValueChanged<bool> onStickerOnly;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final muted = theme.textTheme.bodyMedium?.copyWith(
@@ -513,7 +526,10 @@ class _Options extends StatelessWidget {
                     Icon(AppIcons.right, color: theme.colorScheme.outline),
                   ],
                 ),
-                onTap: () => context.push(AppRoutes.pro),
+                onTap: () {
+                  ref.track(AnalyticsEvent.proGate, {'feature': 'watermark'});
+                  unawaited(context.push(AppRoutes.pro));
+                },
               ),
           ],
         ),

@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:run4share/app/app_icons.dart';
 import 'package:run4share/app/material.dart';
 import 'package:run4share/app/router.dart';
+import 'package:run4share/features/analytics/analytics.dart';
 import 'package:run4share/features/photos/photo_library.dart';
 
 /// Step 1 of making an image: the system photo picker opens straight
@@ -35,6 +36,10 @@ class _PhotoStepScreenState extends ConsumerState<PhotoStepScreen> {
       debugPrint('Photo picker failed: $error');
     }
     if (!mounted) return;
+    ref.track(AnalyticsEvent.photoPicked, {
+      'from': 'library',
+      'picked': photoId != null,
+    });
     if (photoId == null) {
       router.pop();
     } else {

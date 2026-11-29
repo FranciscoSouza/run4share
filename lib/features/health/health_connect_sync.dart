@@ -6,6 +6,7 @@ import 'package:run4share/app/clock.dart';
 import 'package:run4share/app/platform.dart';
 import 'package:run4share/data/activity_repository.dart';
 import 'package:run4share/data/database.dart';
+import 'package:run4share/features/analytics/analytics.dart';
 import 'package:run4share/features/health/health_hub.dart';
 
 enum HubFailure { notInstalled, updateRequired, denied }
@@ -104,6 +105,21 @@ class HealthConnectSync extends Notifier<HubState> {
   /// Asks for access; throws [HubException] when Health Connect is missing
   /// or the user refuses. Syncs on success.
   Future<void> connect() async {
+    ref.track(AnalyticsEvent.sourceConnect, {'source': source.name});
+    try {
+      await _connect();
+    } on HubException catch (e) {
+      ref.track(AnalyticsEvent.sourceFailed, {
+        'source': source.name,
+        'reason': e.failure.name,
+      });
+      rethrow;
+    }
+    ref.track(AnalyticsEvent.sourceConnected, {'source': source.name});
+    await sync();
+  }
+
+  Future<void> _connect() async {
     switch (await _hub.status()) {
       case HubStatus.unavailable:
         throw const HubException(HubFailure.notInstalled);
@@ -117,7 +133,6 @@ class HealthConnectSync extends Notifier<HubState> {
     }
     await _db.writePreference(_connectedKey, 'true');
     state = state.copyWith(connected: true, failed: false);
-    await sync();
   }
 
   Future<void> syncIfStale() async {
@@ -160,7 +175,10 @@ class HealthConnectSync extends Notifier<HubState> {
 
   /// Removes Health Connect's workouts from run4share and gives the
   /// permissions back. Manual and Strava activities stay.
-  Future<void> disconnect() => _forget(revoke: true);
+  Future<void> disconnect() {
+    ref.track(AnalyticsEvent.sourceDisconnect, {'source': source.name});
+    return _forget(revoke: true);
+  }
 
   Future<void> _forget({required bool revoke}) async {
     if (revoke) await _hub.revoke();

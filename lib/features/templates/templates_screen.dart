@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:run4share/app/app_icons.dart';
 import 'package:run4share/app/material.dart';
 import 'package:run4share/app/router.dart';
 import 'package:run4share/app/theme/app_spacing.dart';
+import 'package:run4share/features/analytics/analytics.dart';
 import 'package:run4share/features/editor/sticker_theme.dart';
 import 'package:run4share/features/pro/pro.dart';
 import 'package:run4share/features/templates/template_canvas.dart';
@@ -52,7 +55,13 @@ class TemplatesScreen extends ConsumerWidget {
                 '${templateWhat(l10n, template, isPro: isPro)}',
             excludeSemantics: true,
             child: InkWell(
-              onTap: () => context.push(AppRoutes.template(template.id)),
+              onTap: () {
+                ref.track(AnalyticsEvent.templateOpen, {
+                  'template_id': template.id,
+                  'from': 'see_all',
+                });
+                unawaited(context.push(AppRoutes.template(template.id)));
+              },
               borderRadius: BorderRadius.circular(AppRadius.thumb),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,

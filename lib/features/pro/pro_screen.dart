@@ -9,6 +9,7 @@ import 'package:run4share/app/theme/app_colors.dart';
 import 'package:run4share/app/theme/app_spacing.dart';
 import 'package:run4share/app/theme/app_text.dart';
 import 'package:run4share/app/theme/app_theme.dart';
+import 'package:run4share/features/analytics/analytics.dart';
 import 'package:run4share/features/create/creation_draft.dart';
 import 'package:run4share/features/editor/sticker_theme.dart';
 import 'package:run4share/features/pro/pro.dart';
@@ -73,6 +74,14 @@ class _ProScreenState extends ConsumerState<ProScreen> {
 
   void _onEvent(ProEvent event) {
     if (!mounted) return;
+    switch (event) {
+      case ProEvent.unlocked:
+        ref.track(AnalyticsEvent.purchaseDone);
+      case ProEvent.failed || ProEvent.cancelled:
+        ref.track(AnalyticsEvent.purchaseFailed, {'reason': event.name});
+      case ProEvent.pending:
+        break;
+    }
     final l10n = context.l10n;
     setState(() {
       _busy = event == ProEvent.pending;
@@ -91,6 +100,7 @@ class _ProScreenState extends ConsumerState<ProScreen> {
       _busy = true;
       _message = null;
     });
+    ref.track(AnalyticsEvent.purchaseStart);
     await ref.read(proStoreProvider).buy();
   }
 

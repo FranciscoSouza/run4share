@@ -1,43 +1,63 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:run4share/app/app_icons.dart';
 import 'package:run4share/app/material.dart';
+import 'package:run4share/app/tab_scroll.dart';
 import 'package:run4share/l10n/l10n.dart';
 
 /// Bottom navigation with the Activities and My Creations tabs.
-class AppShell extends StatelessWidget {
+///
+/// Tapping the tab you're on scrolls it back to the top. On iPhone the
+/// status bar does the same: the Scaffold scrolls its primary scroll
+/// controller, which here is the open tab's.
+class AppShell extends ConsumerWidget {
   const AppShell({required this.shell, super.key});
 
   final StatefulNavigationShell shell;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    return Scaffold(
-      body: shell,
-      bottomNavigationBar: DecoratedBox(
-        decoration: BoxDecoration(
-          border: Border(
-            top: BorderSide(
-              color: Theme.of(context).colorScheme.outlineVariant,
+    final scroll = ref.watch(tabScrollProvider);
+    return PrimaryScrollController(
+      controller: scroll.of(shell.currentIndex),
+      child: Scaffold(
+        // The tabs' lists use their own controllers; nothing inside should
+        // pick up the one above (both tabs stay built).
+        body: PrimaryScrollController.none(child: shell),
+        bottomNavigationBar: DecoratedBox(
+          decoration: BoxDecoration(
+            border: Border(
+              top: BorderSide(
+                color: Theme.of(context).colorScheme.outlineVariant,
+              ),
             ),
           ),
-        ),
-        child: NavigationBar(
-          selectedIndex: shell.currentIndex,
-          onDestinationSelected: (index) => shell.goBranch(
-            index,
-            initialLocation: index == shell.currentIndex,
+          child: NavigationBar(
+            selectedIndex: shell.currentIndex,
+            onDestinationSelected: (index) {
+              if (index == shell.currentIndex) {
+                scroll.toTop(
+                  index,
+                  animate: !MediaQuery.disableAnimationsOf(context),
+                );
+              }
+              shell.goBranch(
+                index,
+                initialLocation: index == shell.currentIndex,
+              );
+            },
+            destinations: [
+              NavigationDestination(
+                icon: const Icon(AppIcons.pulse),
+                label: l10n.navActivities,
+              ),
+              NavigationDestination(
+                icon: const Icon(AppIcons.grid),
+                label: l10n.navCreations,
+              ),
+            ],
           ),
-          destinations: [
-            NavigationDestination(
-              icon: const Icon(AppIcons.pulse),
-              label: l10n.navActivities,
-            ),
-            NavigationDestination(
-              icon: const Icon(AppIcons.grid),
-              label: l10n.navCreations,
-            ),
-          ],
         ),
       ),
     );

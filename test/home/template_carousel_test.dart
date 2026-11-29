@@ -84,31 +84,35 @@ void main() {
     expect(find.byType(TemplatePreviewScreen), findsOneWidget);
   });
 
-  testWidgets('Use this template: free → choose activity', (tester) async {
+  testWidgets('no button on Home: the centre card leads to the template', (
+    tester,
+  ) async {
     await launch(tester);
+    expect(
+      find.descendant(
+        of: find.byType(FeaturedTemplates),
+        matching: find.text('Use this template'),
+      ),
+      findsNothing,
+    );
+    await tester.tap(find.bySemanticsLabel(RegExp('^Sunrise Half, ')).first);
+    await tester.pumpAndSettle();
+    expect(find.byType(TemplatePreviewScreen), findsOneWidget);
     await tester.tap(find.text('Use this template'));
     await tester.pumpAndSettle();
     expect(find.byType(TemplateActivityScreen), findsOneWidget);
   });
 
-  testWidgets('Use this template: Pro without Pro → Pro screen', (
+  testWidgets('a Pro template without Pro: the preview leads to Pro', (
     tester,
   ) async {
     await launch(tester);
     await swipe(tester);
+    await tester.tap(find.bySemanticsLabel(RegExp('^Summit Day, ')).first);
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Use this template'));
     await tester.pumpAndSettle();
     expect(find.byType(ProScreen), findsOneWidget);
-  });
-
-  testWidgets('Use this template: Pro with Pro → choose activity', (
-    tester,
-  ) async {
-    await launch(tester, pro: true);
-    await swipe(tester);
-    await tester.tap(find.text('Use this template'));
-    await tester.pumpAndSettle();
-    expect(find.byType(TemplateActivityScreen), findsOneWidget);
   });
 
   testWidgets('advances by itself every 5 s', (tester) async {

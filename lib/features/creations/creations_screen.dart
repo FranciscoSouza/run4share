@@ -5,6 +5,7 @@ import 'package:run4share/app/app_icons.dart';
 import 'package:run4share/app/clock.dart';
 import 'package:run4share/app/material.dart';
 import 'package:run4share/app/router.dart';
+import 'package:run4share/app/tab_scroll.dart';
 import 'package:run4share/app/theme/app_colors.dart';
 import 'package:run4share/app/theme/app_spacing.dart';
 import 'package:run4share/data/creation_repository.dart';
@@ -116,6 +117,7 @@ class _CreationsGrid extends ConsumerWidget {
       heights[column] += creation.height / creation.width + 0.25;
     }
     return SingleChildScrollView(
+      controller: ref.watch(tabScrollProvider).of(creationsTab),
       padding: const EdgeInsets.fromLTRB(
         AppSpacing.page,
         AppSpacing.lg,

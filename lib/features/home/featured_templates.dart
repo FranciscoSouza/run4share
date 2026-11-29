@@ -17,8 +17,10 @@ import 'package:run4share/l10n/l10n.dart';
 import 'package:run4share/shared/widgets/pro_badge.dart';
 
 /// Home's featured templates: one card centred, its neighbours peeking,
-/// looping, advancing by itself every 5 s; under it the centred template's
-/// name, what it shows, page dots and "Use this template".
+/// looping, advancing by itself every 5 s; under it page dots and the
+/// centred template's name and what it shows. Tapping the centred card
+/// opens the template (there's no separate button, Francisco 29 Nov 2026);
+/// tapping a neighbour brings it to the centre.
 class FeaturedTemplates extends ConsumerStatefulWidget {
   const FeaturedTemplates({super.key});
 
@@ -35,6 +37,7 @@ class FeaturedTemplates extends ConsumerStatefulWidget {
 class _FeaturedTemplatesState extends ConsumerState<FeaturedTemplates>
     with WidgetsBindingObserver {
   static const _gap = 12.0;
+  static const _maxCard = 160.0;
 
   /// Far enough from 0 that it never runs out either way.
   static const _loops = 1000;
@@ -43,6 +46,11 @@ class _FeaturedTemplatesState extends ConsumerState<FeaturedTemplates>
   PageController? _pages;
   double _fraction = 0;
   late int _index = _templates.length * _loops;
+
+  /// The centred page, for the dots and text under the cards. Changing it
+  /// rebuilds only those, not the cards: a full rebuild halfway through a
+  /// swipe was a dropped frame.
+  late final ValueNotifier<int> _shown = ValueNotifier(_index);
   Timer? _timer;
 
   /// Running after a touch; auto-advance restarts when it fires.
@@ -51,8 +59,6 @@ class _FeaturedTemplatesState extends ConsumerState<FeaturedTemplates>
 
   /// Set while the timer turns the page, so it isn't announced.
   bool _auto = false;
-
-  StoryTemplate get _current => _templates[_index % _templates.length];
 
   @override
   void initState() {
@@ -66,13 +72,25 @@ class _FeaturedTemplatesState extends ConsumerState<FeaturedTemplates>
     _timer = Timer.periodic(FeaturedTemplates.advanceEvery, (_) => _tick());
   }
 
+  /// Card photos are decoded at the card's size (at most [_maxCard] wide),
+  /// not the full 1080 px: decoding and drawing three full-size photos on
+  /// every frame of a swipe is what made it stutter.
+  int get _decodeWidth =>
+      (_maxCard * MediaQuery.devicePixelRatioOf(context)).ceil();
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    // The first photos, so the carousel doesn't flash on first swipe.
+    // The first photos, so the carousel doesn't flash on first swipe. Same
+    // size as the cards ask for, so it's the same cache entry.
     for (final t in _templates.take(3)) {
       if (t.photo case final photo?) {
-        unawaited(precacheImage(AssetImage(photo), context));
+        unawaited(
+          precacheImage(
+            ResizeImage(AssetImage(photo), width: _decodeWidth),
+            context,
+          ),
+        );
       }
     }
   }
@@ -87,6 +105,7 @@ class _FeaturedTemplatesState extends ConsumerState<FeaturedTemplates>
     _timer?.cancel();
     _quiet?.cancel();
     _pages?.dispose();
+    _shown.dispose();
     super.dispose();
   }
 
@@ -125,7 +144,8 @@ class _FeaturedTemplatesState extends ConsumerState<FeaturedTemplates>
   }
 
   void _pageChanged(int index) {
-    setState(() => _index = index);
+    _index = index;
+    _shown.value = index;
     if (!_auto) {
       final l10n = context.l10n;
       unawaited(
@@ -160,13 +180,14 @@ class _FeaturedTemplatesState extends ConsumerState<FeaturedTemplates>
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final isPro = ref.watch(isProProvider);
-    final current = _current;
+    final decodeWidth = _decodeWidth;
+    final scrim = Theme.of(context).colorScheme.surface;
     return LayoutBuilder(
       builder: (context, constraints) {
         final width = constraints.maxWidth;
         // Compact (Francisco, 18 Nov 2026): about a third of the width, so
         // the activities show under it.
-        final card = (width * 0.34).clamp(120.0, 160.0);
+        final card = (width * 0.34).clamp(120.0, _maxCard);
         final pages = _controllerFor(math.min(1, (card + _gap) / width));
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -186,93 +207,108 @@ class _FeaturedTemplatesState extends ConsumerState<FeaturedTemplates>
                               ? pages.page ?? _index.toDouble()
                               : _index.toDouble();
                       final away = (i - page).abs().clamp(0.0, 1.0);
+                      // Neighbours shrink and fade under a light scrim: a
+                      // plain painted box, not an Opacity layer per card.
                       return Center(
                         child: Transform.scale(
                           scale: 1 - 0.18 * away,
-                          child: Opacity(
-                            opacity: 1 - 0.15 * away,
-                            child: child,
+                          child: Stack(
+                            children: [
+                              child!,
+                              if (away > 0)
+                                Positioned.fill(
+                                  child: IgnorePointer(
+                                    child: DecoratedBox(
+                                      decoration: BoxDecoration(
+                                        color: scrim.withValues(
+                                          alpha: 0.15 * away,
+                                        ),
+                                        borderRadius: BorderRadius.circular(18),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                            ],
                           ),
                         ),
                       );
                     },
-                    child: _Card(
-                      template: _templates[i % _templates.length],
-                      width: card,
-                      isPro: isPro,
-                      onTap: () {
-                        if (i == _index) {
-                          unawaited(
-                            context.push(
-                              AppRoutes.template(
-                                _templates[i % _templates.length].id,
+                    // Painted once, then only moved and scaled.
+                    child: RepaintBoundary(
+                      child: _Card(
+                        template: _templates[i % _templates.length],
+                        width: card,
+                        decodeWidth: decodeWidth,
+                        isPro: isPro,
+                        onTap: () {
+                          if (i == _index) {
+                            unawaited(
+                              context.push(
+                                AppRoutes.template(
+                                  _templates[i % _templates.length].id,
+                                ),
                               ),
-                            ),
-                          );
-                        } else {
-                          pages.animateToPage(
-                            i,
-                            duration: const Duration(milliseconds: 350),
-                            curve: Curves.easeOutCubic,
-                          );
-                        }
-                      },
+                            );
+                          } else {
+                            pages.animateToPage(
+                              i,
+                              duration: const Duration(milliseconds: 350),
+                              curve: Curves.easeOutCubic,
+                            );
+                          }
+                        },
+                      ),
                     ),
                   ),
                 ),
               ),
             ),
-            const SizedBox(height: AppSpacing.sm),
-            Center(
-              child: _Dots(
-                count: _templates.length,
-                active: _index % _templates.length,
-              ),
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          current.name,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: AppText.section.copyWith(
-                            fontWeight: FontWeight.w700,
-                            fontSize: 20,
-                          ),
-                        ),
-                        Text(
-                          templateWhat(l10n, current, isPro: isPro),
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: AppText.body.copyWith(
-                            fontSize: 13,
-                            color: AppColors.neutral40,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: AppSpacing.md),
-                  FilledButton(
-                    style: FilledButton.styleFrom(
-                      minimumSize: const Size(0, 40),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: AppSpacing.lg,
+            ValueListenableBuilder<int>(
+              valueListenable: _shown,
+              builder: (context, index, _) {
+                final current = _templates[index % _templates.length];
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const SizedBox(height: AppSpacing.sm),
+                    Center(
+                      child: _Dots(
+                        count: _templates.length,
+                        active: index % _templates.length,
                       ),
                     ),
-                    onPressed: () =>
-                        useTemplate(context, current, isPro: isPro),
-                    child: Text(l10n.templateUse),
-                  ),
-                ],
-              ),
+                    const SizedBox(height: AppSpacing.sm),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.page,
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            current.name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppText.section.copyWith(
+                              fontWeight: FontWeight.w700,
+                              fontSize: 20,
+                            ),
+                          ),
+                          Text(
+                            templateWhat(l10n, current, isPro: isPro),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppText.body.copyWith(
+                              fontSize: 13,
+                              color: AppColors.neutral40,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                );
+              },
             ),
           ],
         );
@@ -285,12 +321,14 @@ class _Card extends StatelessWidget {
   const _Card({
     required this.template,
     required this.width,
+    required this.decodeWidth,
     required this.isPro,
     required this.onTap,
   });
 
   final StoryTemplate template;
   final double width;
+  final int decodeWidth;
   final bool isPro;
   final VoidCallback onTap;
 
@@ -321,7 +359,11 @@ class _Card extends StatelessWidget {
             child: Stack(
               fit: StackFit.expand,
               children: [
-                TemplateCanvas(template: template, watermark: false),
+                TemplateCanvas(
+                  template: template,
+                  watermark: false,
+                  decodeWidth: decodeWidth,
+                ),
                 if (templateLocked(template, isPro: isPro))
                   const Positioned(top: 10, right: 10, child: ProBadge()),
               ],

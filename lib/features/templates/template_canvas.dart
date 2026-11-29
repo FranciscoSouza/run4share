@@ -17,11 +17,16 @@ class TemplateCanvas extends ConsumerWidget {
   const TemplateCanvas({
     required this.template,
     this.watermark = true,
+    this.decodeWidth,
     super.key,
   });
 
   final StoryTemplate template;
   final bool watermark;
+
+  /// Decodes the photo this many pixels wide (small cards); null is full
+  /// size.
+  final int? decodeWidth;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -44,7 +49,7 @@ class TemplateCanvas extends ConsumerWidget {
     return StoryCanvas(
       format: template.format,
       background: photo != null
-          ? Image.asset(photo, fit: BoxFit.cover)
+          ? Image.asset(photo, fit: BoxFit.cover, cacheWidth: decodeWidth)
           : DecoratedBox(
               decoration: BoxDecoration(
                 gradient: LinearGradient(

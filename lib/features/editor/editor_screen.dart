@@ -45,7 +45,10 @@ class EditorScreen extends ConsumerStatefulWidget {
 
 class _EditorScreenState extends ConsumerState<EditorScreen> {
   Future<Uint8List?>? _photo;
-  _Panel? _panel = _Panel.themes;
+
+  /// Opens on the toolbar (Theme, Stickers, Your data, Photo), so every
+  /// tool is in sight; the crop step has already placed a theme.
+  _Panel? _panel;
 
   /// The selected item: [themeItemId], an extra sticker's ID, or null.
   Object? _selected;

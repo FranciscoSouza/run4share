@@ -28,6 +28,11 @@ void main() {
 
   CreationDraft draft() => container.read(creationDraftProvider)!;
 
+  Future<void> openThemes(WidgetTester tester) async {
+    await tester.tap(find.text('Theme'));
+    await settle(tester);
+  }
+
   /// Scrolls the theme carousel to [name] and taps it.
   Future<void> tapTheme(WidgetTester tester, String name) async {
     // The carousel builds lazily: from the start, scroll until the
@@ -35,6 +40,8 @@ void main() {
     final carousel = find.byWidgetPredicate(
       (w) => w is Scrollable && w.axisDirection == AxisDirection.right,
     );
+    // The editor opens on the toolbar: open the Theme panel first.
+    if (carousel.evaluate().isEmpty) await openThemes(tester);
     tester.state<ScrollableState>(carousel).position.jumpTo(0);
     await tester.pump();
     await tester.scrollUntilVisible(
@@ -94,8 +101,18 @@ void main() {
     expect(find.byType(EditorScreen), findsOneWidget);
   }
 
+  testWidgets('opens on the toolbar: every tool in sight', (tester) async {
+    await openEditor(tester);
+    for (final tool in ['Theme', 'Stickers', 'Your data', 'Photo']) {
+      expect(find.text(tool), findsOneWidget);
+    }
+    expect(find.text('10 themes · more added over time'), findsNothing);
+    expect(draft().themeId, 'inline-top', reason: 'the sticker is placed');
+  });
+
   testWidgets('themes: choose, and unusable ones say why', (tester) async {
     await openEditor(tester);
+    await openThemes(tester);
 
     expect(find.text('Lunch Run'), findsOneWidget);
     expect(find.text('10 themes · more added over time'), findsOneWidget);
@@ -197,15 +214,11 @@ void main() {
   });
 
   Future<void> openStickers(WidgetTester tester) async {
-    await tester.tap(find.byTooltip('Hide themes'));
-    await settle(tester);
     await tester.tap(find.text('Stickers'));
     await settle(tester);
   }
 
   Future<void> openData(WidgetTester tester) async {
-    await tester.tap(find.byTooltip('Hide themes'));
-    await settle(tester);
     await tester.tap(find.text('Your data'));
     await settle(tester);
   }
@@ -355,6 +368,7 @@ void main() {
     tester,
   ) async {
     await openEditor(tester);
+    await openThemes(tester);
     // Free themes carry no badge; Pro ones do.
     expect(find.text('PRO'), findsNothing, reason: 'first themes are free');
     await tapTheme(tester, 'Race Bib');
@@ -416,8 +430,6 @@ void main() {
     tester,
   ) async {
     await openEditor(tester);
-    await tester.tap(find.byTooltip('Hide themes'));
-    await settle(tester);
     await tester.tap(find.text('Photo'));
     await settle(tester);
     expect(find.bySemanticsLabel('None'), findsOneWidget);

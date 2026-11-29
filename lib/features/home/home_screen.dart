@@ -9,6 +9,7 @@ import 'package:run4share/app/clock.dart';
 import 'package:run4share/app/material.dart';
 import 'package:run4share/app/platform.dart';
 import 'package:run4share/app/router.dart';
+import 'package:run4share/app/tab_scroll.dart';
 import 'package:run4share/app/theme/app_spacing.dart';
 import 'package:run4share/data/activity_repository.dart';
 import 'package:run4share/data/database.dart';
@@ -105,6 +106,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             ),
     );
     final list = ListView(
+      controller: ref.watch(tabScrollProvider).of(activitiesTab),
       physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.only(bottom: AppSpacing.xl),
       children: [

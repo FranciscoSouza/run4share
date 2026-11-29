@@ -645,6 +645,26 @@ brand names (guideline 2.3.7). External TestFlight testers being added.
 Next: Apple's verdict, then Francisco clicks Release; any later build
 needs the build number raised.
 
+**v2 plan (29 Nov 2026):** `docs/v2_plan.md`, phases 21–28 for 2.0.0;
+Francisco answered its 11 questions (all as recommended), recorded there.
+
+**Phase 21 status (quick wins):** committed on `phase-21-quick-wins`;
+Francisco approved it on his iPhone and Galaxy (29 Nov 2026).
+- Scroll to top: `lib/app/tab_scroll.dart` (one ScrollController per
+  tab, `tabScrollProvider`). Tapping the open tab scrolls it up (from far
+  down it jumps to two screens first). `AppShell` puts the open tab's
+  controller as the Scaffold's PrimaryScrollController, so the iPhone
+  status-bar tap does it too; the body sits under
+  `PrimaryScrollController.none`.
+- Editor opens on the toolbar (`_panel` starts null); the crop step
+  already places the theme.
+- Home carousel: no "Use this template" button (tap the centre card →
+  preview). Smoother: cards in a RepaintBoundary, neighbours faded by a
+  scrim instead of `Opacity`, photos decoded at card size
+  (`TemplateCanvas.decodeWidth`, precache uses the same `ResizeImage`),
+  and a page change rebuilds only the dots and text (`_shown`
+  ValueNotifier), not the cards mid-swipe.
+
 ## Decisions already taken (do not reopen without asking)
 
 - Clean start: nothing from `~/development/src/run_sharing` (older

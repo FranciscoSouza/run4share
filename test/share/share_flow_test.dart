@@ -134,6 +134,27 @@ void main() {
     expect(saved.single.height, lessThan(saved.single.width));
   });
 
+  testWidgets('Instagram Stories copies #run4share first; More does not', (
+    tester,
+  ) async {
+    await pump(tester);
+    await openShare(tester);
+
+    await tester.tap(find.bySemanticsLabel('Instagram Stories'));
+    await settle(tester, rounds: 20);
+    expect(share.copiedTexts, ['#run4share']);
+    expect(share.shared, hasLength(1));
+    expect(
+      find.text('#run4share copied: paste it into your story'),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.bySemanticsLabel('More'));
+    await settle(tester, rounds: 20);
+    expect(share.copiedTexts, hasLength(1), reason: 'More: no hashtag');
+    expect(share.shared, hasLength(2));
+  });
+
   testWidgets('sticker only can be copied, to paste into a story', (
     tester,
   ) async {

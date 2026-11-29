@@ -331,5 +331,6 @@
   "foodSection": "Kalorien als Essen",
   "foodSurprise": "Überrasch mich",
   "effectFilm": "Film",
-  "effectDuotone": "Duoton"
+  "effectDuotone": "Duoton",
+  "shareHashtagCopied": "{tag} kopiert: füg es in deine Story ein"
 }

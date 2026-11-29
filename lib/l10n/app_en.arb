@@ -651,5 +651,12 @@
   "foodSection": "Calories as food",
   "foodSurprise": "Surprise me",
   "effectFilm": "Film",
-  "effectDuotone": "Duotone"
+  "effectDuotone": "Duotone",
+  "shareHashtagCopied": "{tag} copied: paste it into your story",
+  "@shareHashtagCopied": {
+    "description": "Shown as Instagram Stories opens; tag is #run4share, already on the clipboard.",
+    "placeholders": {
+      "tag": {"type": "String"}
+    }
+  }
 }

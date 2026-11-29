@@ -41,6 +41,9 @@ abstract interface class ShareActions {
   /// Puts [png] on the clipboard as an image, to paste into a story.
   /// False when the phone wouldn't take it.
   Future<bool> copyImage(Uint8List png);
+
+  /// Puts [text] on the clipboard (the story hashtag).
+  Future<void> copyText(String text);
 }
 
 class DeviceShareActions implements ShareActions {
@@ -82,6 +85,10 @@ class DeviceShareActions implements ShareActions {
       ShareParams(files: [XFile(path, mimeType: 'image/png')]),
     );
   }
+
+  @override
+  Future<void> copyText(String text) =>
+      Clipboard.setData(ClipboardData(text: text));
 
   static const _system = MethodChannel('run4share/system');
 

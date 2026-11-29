@@ -757,6 +757,15 @@ Francisco approved it on the Galaxy (29 Nov 2026).
 - `tool/preview/effects_preview_test.dart` renders a picture in every
   effect (PREVIEW_PHOTO for your own JPG).
 
+**Phase 27 status (story hashtag):** code done on
+`phase-27-story-tags`; Francisco approved it on his phone (29 Nov
+2026). Simplified by
+Francisco: no Meta integration, no App ID, nothing drawn on the image.
+- Share › Instagram Stories copies `#run4share` (`storyHashtag`) to the
+  clipboard (`ShareActions.copyText`), shows "#run4share copied: paste
+  it into your story", then opens the system share sheet as before.
+  More is unchanged.
+
 ## Decisions already taken (do not reopen without asking)
 
 - Clean start: nothing from `~/development/src/run_sharing` (older

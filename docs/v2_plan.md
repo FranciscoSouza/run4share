@@ -185,6 +185,8 @@ Alternatives, if you prefer: **Golden hour** (warm and bright), **Night** (cool 
 
 ## 27 · Instagram direct share
 
+> **Simplified (Francisco, 29 Nov 2026):** no Meta integration and no App ID. The Instagram Stories button keeps the system share sheet; before it opens, the app copies **#run4share** to the clipboard and says so, to paste into the story. Nothing is drawn on the image: the watermark stays "run4share". The rest of this section is kept for reference only.
+
 **What Instagram allows:**
 - **Stories:** Instagram's "Share to Stories" opens the Stories camera with our image. It can be either the **whole image as the background** or the **sticker alone as a movable sticker** over a photo the user picks in Instagram (nice for sticker-only mode).
   - It needs a free **Meta App ID**: a Meta developer account and an app, no review needed for this.
@@ -227,6 +229,6 @@ Every question took the recommendation:
 | Q8 | Calories as food: banana and burger free, the other foods Pro |
 | Q9 | No beer: a milkshake instead, so the age rating stays 4+ |
 | Q10 | Photo styles: Film and Duotone |
-| Q11 | #run4share is drawn on the image for free users (in place of the watermark, off for Pro) and copied to the clipboard for everyone |
+| Q11 | ~~#run4share drawn on the image for free users~~ Replaced 29 Nov 2026: #run4share is only copied to the clipboard, when sharing to Instagram Stories (no Meta integration) |
 
 Accounts Francisco creates: a **Firebase project** (phase 22) and a **Meta developer app** (phase 27). Both are free.

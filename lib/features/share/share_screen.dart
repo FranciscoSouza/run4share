@@ -43,6 +43,11 @@ const exportPhotoMaxSide = 3072;
 
 enum _Action { save, instagram, more, copy }
 
+/// Copied before Instagram Stories opens, to paste into the story
+/// (phase 27: no Meta integration, so the share sheet takes the image
+/// and the person pastes the tag).
+const storyHashtag = '#run4share';
+
 /// Last step: preview, sticker-only and watermark options, then save to
 /// Photos or share. Every export is kept in My Creations.
 class ShareScreen extends ConsumerStatefulWidget {
@@ -151,10 +156,21 @@ class _ShareScreenState extends ConsumerState<ShareScreen> {
         case _Action.instagram || _Action.more:
           final creation = await repo.watchById(exported.creationId).first;
           if (creation == null) return;
+          if (action == _Action.instagram) {
+            await actions.copyText(storyHashtag);
+            // Said before the sheet opens, so it's known in the story.
+            messenger
+              ..hideCurrentSnackBar()
+              ..showSnackBar(
+                SnackBar(content: Text(l10n.shareHashtagCopied(storyHashtag))),
+              );
+          }
           await actions.shareFile((await repo.file(creation)).path);
-          messenger
-            ..hideCurrentSnackBar()
-            ..showSnackBar(SnackBar(content: Text(l10n.shareKept)));
+          if (action == _Action.more) {
+            messenger
+              ..hideCurrentSnackBar()
+              ..showSnackBar(SnackBar(content: Text(l10n.shareKept)));
+          }
         case _Action.copy:
           final copied = await actions.copyImage(exported.png);
           if (!copied) {

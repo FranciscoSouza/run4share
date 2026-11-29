@@ -33,4 +33,9 @@ class FakeShareActions implements ShareActions {
     if (copyWorks) copied.add(png);
     return copyWorks;
   }
+
+  final copiedTexts = <String>[];
+
+  @override
+  Future<void> copyText(String text) async => copiedTexts.add(text);
 }

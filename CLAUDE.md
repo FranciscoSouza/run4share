@@ -848,6 +848,11 @@ version, so: release 1.0 (1), then submit **1.0.1 (3)** as an update.
 1.0.0 (2) was uploaded too and only serves TestFlight. `main` pushed
 (privacy policy with analytics public). Steps: `docs/release-1.0.1.md`;
 What's New in `store/app-store/metadata/<locale>/release_notes.txt`.
+- Done by Francisco, 4 Dec 2026: App Privacy and Data safety updated;
+  1.0 (1) released; 1.0.1 (3) submitted to App Review; 1.0.1 (3) on
+  the Play closed track (Closed testing - Alpha) sent for review.
+  Next: Apple's verdict, then Release This Version; Play production
+  access after the 14 days (about 7 Dec).
 - Uploads from this Mac work once Xcode is signed in: archive with
   `flutter build ipa`, then `xcodebuild -exportArchive` with
   `destination` `upload` and `-allowProvisioningUpdates` (outside the

@@ -72,6 +72,7 @@ Collection stays off until someone answers **Allow** on the sheet shown once aft
 - Data is collected; it's **encrypted in transit**; users can **request deletion** (by email).
 - App activity › **App interactions**: collected, not shared, **optional**, purpose Analytics.
 - App info and performance › **Crash logs** and **Diagnostics**: collected, not shared, optional, purposes Analytics and App functionality.
+- Device or other IDs › **Device or other IDs** (Firebase's app instance ID): collected, not shared, optional, purpose Analytics. Matches Device ID on the App Store.
 - Device or other IDs: collected, not shared, optional, purpose Analytics.
 - Location › Approximate location: collected, not shared, optional, purpose Analytics.
 - **Advertising ID: No.** The manifest removes `AD_ID`; check the release bundle as in phase 20.

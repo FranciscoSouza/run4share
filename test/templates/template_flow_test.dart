@@ -6,7 +6,10 @@ import 'package:run4share/app/clock.dart';
 import 'package:run4share/app/material.dart';
 import 'package:run4share/app/router.dart';
 import 'package:run4share/data/activity_repository.dart';
+import 'package:run4share/data/database.dart';
+import 'package:run4share/features/activities/activity_format.dart';
 import 'package:run4share/features/create/creation_draft.dart';
+import 'package:run4share/features/create/crop_screen.dart';
 import 'package:run4share/features/editor/editor_screen.dart';
 import 'package:run4share/features/editor/sticker_theme.dart';
 import 'package:run4share/features/photos/photo_library.dart';
@@ -67,10 +70,15 @@ void main() {
       300,
       scrollable: find.descendant(
         of: find.byType(TemplatesScreen),
-        matching: find.byType(Scrollable),
+        matching: find.byWidgetPredicate(
+          (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
+        ),
       ),
     );
-    await tester.tap(find.bySemanticsLabel(RegExp('^Story Hero, ')));
+    final storyHero = find.bySemanticsLabel(RegExp('^Story Hero, '));
+    await tester.ensureVisible(storyHero);
+    await settle(tester);
+    await tester.tap(storyHero);
     await settle(tester);
     expect(useButton, findsOneWidget);
     expect(find.text('Sample data · 9:16 · shows distance'), findsOneWidget);
@@ -78,8 +86,12 @@ void main() {
 
     await tester.tap(useButton);
     await settle(tester);
+    // Their own photo this time: the gallery, then the crop.
+    await tester.tap(find.text('Choose from my photos'));
+    await settle(tester);
     expect(find.byType(TemplateActivityScreen), findsOneWidget);
     expect(find.text('Choose an activity'), findsOneWidget);
+    expect(find.textContaining('Step 1 of 3'), findsOneWidget);
     expect(
       find.text(
         'No distance in this activity, so this template can’t use it',
@@ -166,6 +178,8 @@ void main() {
     await settle(tester);
     await tester.tap(useButton);
     await settle(tester);
+    await tester.tap(find.text('Choose from my photos'));
+    await settle(tester);
     await tester.tap(find.text('Lunch Run'));
     await settle(tester);
     // The system picker (faked) returns a photo by itself.
@@ -177,19 +191,72 @@ void main() {
   });
 
   test('every template has a theme; Pro as decided', () {
-    expect(storyTemplates.map((t) => t.id).toSet(), hasLength(11));
-    expect(
-      [
-        for (final t in storyTemplates)
-          if (t.pro) t.id,
-      ],
-      [
-        'summit-day',
-        'mountain-climb',
-        'final-score',
-        'race-day',
-        'run-receipt',
-      ],
+    expect(storyTemplates.map((t) => t.id).toSet(), hasLength(37));
+    // Three free templates per sport, the rest Pro (Francisco, 4 Dec
+    // 2026).
+    final free = <SportKind, List<String>>{};
+    for (final t in storyTemplates) {
+      if (!t.pro) (free[t.sport] ??= []).add(t.id);
+    }
+    expect(free, {
+      SportKind.run: ['sunrise-half', 'story-hero', 'left-stack'],
+      SportKind.workout: ['gym-hour', 'crossfit-wod', 'kettlebell'],
+      SportKind.walk: ['coast-walk', 'garden-stroll', 'city-walk'],
+      SportKind.ride: ['top-line', 'solo-sunrise', 'indoor-trainer'],
+      SportKind.hike: ['autumn-trail', 'snowy-pass', 'coastal-cliffs'],
+    });
+  });
+
+  testWidgets(
+      'Gym Hour on its own picture: no gallery, no crop; the editor '
+      'can swap in a photo', (tester) async {
+    final container = await start(tester);
+    final db = container.read(appDatabaseProvider);
+    await tester.runAsync(
+      () => ActivityRepository(db).saveManual(
+        name: 'Leg Day',
+        sportType: 'Workout',
+        startLocal: DateTime.utc(2026, 11, 30, 18, 1),
+        movingTime: 3134,
+        calories: 743,
+      ),
     );
+    await preview(container, 'gym-hour');
+    await settle(tester);
+    // The second picture: Studio Flow's studio.
+    await tester.tap(find.bySemanticsLabel('Picture 2'));
+    await settle(tester);
+    await tester.tap(useButton);
+    await settle(tester);
+    expect(find.text('Which picture?'), findsOneWidget);
+    await tester.tap(find.text("Use the template's picture"));
+    await settle(tester);
+    expect(find.textContaining('Step 1 of 2'), findsOneWidget);
+    // A workout without distance fits.
+    await tester.tap(find.text('Leg Day'));
+    await settle(tester, rounds: 15);
+
+    expect(find.byType(EditorScreen), findsOneWidget);
+    expect(find.byType(CropScreen), findsNothing);
+    var draft = container.read(creationDraftProvider)!;
+    expect(draft.photoId, 'template:studio-flow');
+    expect(draft.crop, const Rect.fromLTWH(0, 0, 1, 1));
+    expect(draft.themeId, 'big-time');
+    expect(draft.extras.map((e) => e.kind), [ExtraKind.food]);
+
+    // Photo › Choose from my photos: the picker, the crop, back here.
+    await tester.tap(find.text('Photo'));
+    await settle(tester);
+    await tester.tap(find.text('Choose from my photos'));
+    await settle(tester);
+    expect(find.byType(CropScreen), findsOneWidget);
+    expect(find.text('Story'), findsNothing, reason: 'no format choice');
+    await tester.tap(find.text('Next'));
+    await settle(tester, rounds: 15);
+    expect(find.byType(EditorScreen), findsOneWidget);
+    draft = container.read(creationDraftProvider)!;
+    expect(draft.photoId, 'photo:test-1');
+    expect(draft.themeId, 'big-time', reason: 'stickers kept');
+    expect(draft.extras, hasLength(1));
   });
 }

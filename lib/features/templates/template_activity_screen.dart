@@ -12,7 +12,9 @@ import 'package:run4share/features/create/creation_draft.dart';
 import 'package:run4share/features/editor/sticker_data.dart';
 import 'package:run4share/features/editor/sticker_theme.dart';
 import 'package:run4share/features/editor/theme_messages.dart';
+import 'package:run4share/features/photos/template_pictures.dart';
 import 'package:run4share/features/settings/units.dart';
+import 'package:run4share/features/templates/template_start.dart';
 import 'package:run4share/l10n/l10n.dart';
 import 'package:run4share/shared/widgets/buttons.dart';
 
@@ -36,6 +38,9 @@ class TemplateActivityScreen extends ConsumerWidget {
     );
     if (template == null) return Scaffold(appBar: AppBar(leading: back));
 
+    // A template picture skips the gallery and crop: two steps, not three.
+    final picture = ref.watch(templatePictureProvider);
+    final steps = picture == null ? 3 : 2;
     final format = ActivityFormat(
       l10n: l10n,
       locale: Localizations.localeOf(context).toString(),
@@ -54,7 +59,7 @@ class TemplateActivityScreen extends ConsumerWidget {
         children: [
           Row(
             children: [
-              for (var i = 0; i < 3; i++) ...[
+              for (var i = 0; i < steps; i++) ...[
                 if (i > 0) const SizedBox(width: AppSpacing.sm),
                 Expanded(
                   child: Container(
@@ -73,7 +78,7 @@ class TemplateActivityScreen extends ConsumerWidget {
           const SizedBox(height: AppSpacing.md),
           Text.rich(
             TextSpan(
-              text: l10n.templateStepOf(1, 3),
+              text: l10n.templateStepOf(1, steps),
               style: theme.textTheme.bodyMedium?.copyWith(
                 fontWeight: FontWeight.w600,
               ),
@@ -128,7 +133,19 @@ class TemplateActivityScreen extends ConsumerWidget {
                                 .read(templateChoiceProvider.notifier)
                                 .choose(template.id);
                             unawaited(
-                              context.push(AppRoutes.choosePhoto(activity.id)),
+                              picture == null
+                                  ? context.push(
+                                      AppRoutes.choosePhoto(activity.id),
+                                    )
+                                  : startDraft(
+                                      context,
+                                      ref,
+                                      activityId: activity.id,
+                                      photoId: templatePictureId(picture),
+                                      format: template.format,
+                                      // The pictures are already 9:16.
+                                      crop: const Rect.fromLTWH(0, 0, 1, 1),
+                                    ),
                             );
                           },
                     footer: missing == null

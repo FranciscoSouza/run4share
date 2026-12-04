@@ -1,4 +1,4 @@
-// Renders every template on its picture in one sheet (4 columns), with
+// Renders every template on its picture in one sheet (6 columns), with
 // the real fonts, to check sticker positions. Not part of the suite:
 // PREVIEW_DIR=... flutter test tool/preview/template_sheet_test.dart
 import 'dart:io';
@@ -43,7 +43,12 @@ void main() {
         Directory(Platform.environment['PREVIEW_DIR'] ?? 'build/preview')
           ..createSync(recursive: true);
     const tile = Size(270, 480);
-    const size = Size(4 * 270 + 5 * 10, 3 * (480 + 30) + 10);
+    const columns = 6;
+    final rows = (storyTemplates.length / columns).ceil();
+    final size = Size(
+      columns * 270 + (columns + 1) * 10,
+      rows * (480 + 30 + 10) + 10,
+    );
     tester.view
       ..physicalSize = size
       ..devicePixelRatio = 1;

@@ -45,6 +45,7 @@ void main() {
       'Inline Top',
       'Vertical Stack',
       'Big Distance',
+      'Big Time',
       'Poster',
       'Heart Ring',
       'Weekday',
@@ -56,7 +57,7 @@ void main() {
       'Logbook',
       'Day Ticket',
     ]);
-    expect(stickerThemes.map((t) => t.id).toSet(), hasLength(13));
+    expect(stickerThemes.map((t) => t.id).toSet(), hasLength(14));
     for (final template in storyTemplates) {
       expect(themeById(template.themeId), isNotNull, reason: template.id);
     }
@@ -98,8 +99,8 @@ void main() {
       format('en'),
     );
     final usable = stickerThemes.where(data.supports).map((t) => t.id);
-    // Day Ticket needs only the date.
-    expect(usable, ['time-calories', 'day-ticket']);
+    // Big Time needs only the duration; Day Ticket only the date.
+    expect(usable, ['big-time', 'time-calories', 'day-ticket']);
   });
 
   test('heart rate unlocks the ring', () {

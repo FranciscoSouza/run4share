@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:run4share/app/material.dart';
 import 'package:run4share/features/editor/sticker_theme.dart';
+import 'package:run4share/features/news/new_items.dart';
 import 'package:run4share/features/pro/pro.dart';
 import 'package:run4share/features/templates/template_preview_screen.dart';
 import 'package:run4share/features/templates/templates_screen.dart';
@@ -13,6 +14,8 @@ void main() {
       overrides: [
         ...baseOverrides(),
         proAtLaunchProvider.overrideWithValue(pro),
+        // No NEW tags, which would show instead of PRO.
+        newItemCatalogueProvider.overrideWithValue(const {}),
       ],
     );
     await tester.pumpAndSettle();
@@ -21,9 +24,12 @@ void main() {
     expect(find.byType(TemplatesScreen), findsOneWidget);
   }
 
+  // The grid, not the sport filter's sideways row.
   Finder grid() => find.descendant(
         of: find.byType(TemplatesScreen),
-        matching: find.byType(Scrollable),
+        matching: find.byWidgetPredicate(
+          (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
+        ),
       );
 
   Finder tile(String name) => find.bySemanticsLabel(RegExp('^$name, '));
@@ -34,15 +40,10 @@ void main() {
     await openSeeAll(tester);
     // Two columns: the first two tiles share a row.
     final first = tester.getRect(tile('Sunrise Half'));
-    final second = tester.getRect(tile('Summit Day'));
+    final second = tester.getRect(tile('Gym Hour'));
     expect(second.top, first.top);
     expect(second.left, greaterThan(first.right));
-    final badges = find.descendant(
-      of: find.byType(TemplatesScreen),
-      matching: find.text('PRO'),
-    );
-    // The five Pro templates; the six free ones have none.
-    expect(badges, findsNWidgets(5));
+    // PRO only on the Pro templates.
     for (final template in storyTemplates) {
       await tester.scrollUntilVisible(
         tile(template.name),
@@ -50,7 +51,39 @@ void main() {
         scrollable: grid(),
       );
       expect(tile(template.name), findsOneWidget, reason: template.name);
+      expect(
+        find.descendant(of: tile(template.name), matching: find.text('PRO')),
+        template.pro ? findsOneWidget : findsNothing,
+        reason: template.name,
+      );
     }
+  });
+
+  testWidgets('the sport filter shows only that sport', (tester) async {
+    await openSeeAll(tester);
+    // Names only: no counts on See all.
+    expect(find.textContaining(RegExp(r'^Workout  \d')), findsNothing);
+    final workout = find.descendant(
+      of: find.byType(ChoiceChip),
+      matching: find.text('Workout'),
+    );
+    // The row scrolls sideways; Workout is last.
+    await tester.ensureVisible(workout);
+    await tester.pumpAndSettle();
+    await tester.tap(workout);
+    await tester.pumpAndSettle();
+    expect(tile('Gym Hour'), findsOneWidget);
+    expect(tile('Studio Flow'), findsOneWidget);
+    expect(tile('Sunrise Half'), findsNothing);
+    final all = find.descendant(
+      of: find.byType(ChoiceChip),
+      matching: find.text('All'),
+    );
+    await tester.ensureVisible(all);
+    await tester.pumpAndSettle();
+    await tester.tap(all);
+    await tester.pumpAndSettle();
+    expect(tile('Sunrise Half'), findsOneWidget);
   });
 
   testWidgets('with Pro, no badges', (tester) async {

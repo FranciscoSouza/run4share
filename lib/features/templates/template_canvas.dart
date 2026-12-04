@@ -18,10 +18,14 @@ class TemplateCanvas extends ConsumerWidget {
     required this.template,
     this.watermark = true,
     this.decodeWidth,
+    this.picture,
     super.key,
   });
 
   final StoryTemplate template;
+
+  /// One of [StoryTemplate.pictures] to show instead of its own.
+  final String? picture;
   final bool watermark;
 
   /// Decodes the photo this many pixels wide (small cards); null is full
@@ -45,7 +49,10 @@ class TemplateCanvas extends ConsumerWidget {
         units: units,
       ),
     );
-    final photo = template.photo;
+    final photo = switch (picture) {
+      final p? when templatePhotos.contains(p) => templatePicturePath(p),
+      _ => template.photo,
+    };
     return StoryCanvas(
       format: template.format,
       background: photo != null

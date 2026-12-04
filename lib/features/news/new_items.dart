@@ -24,6 +24,35 @@ const newItemVersions = <String, String>{
   // Phase 26.
   'effect:film': '2.0.0',
   'effect:duotone': '2.0.0',
+  // Workout templates (Dec 2026).
+  'theme:big-time': '2.0.0',
+  'template:gym-hour': '2.0.0',
+  'template:studio-flow': '2.0.0',
+  // 24 more templates per sport (Dec 2026).
+  'template:solo-sunrise': '2.0.0',
+  'template:indoor-trainer': '2.0.0',
+  'template:home-spin': '2.0.0',
+  'template:cafe-stop': '2.0.0',
+  'template:mtb-trail': '2.0.0',
+  'template:speed-lane': '2.0.0',
+  'template:finish-line': '2.0.0',
+  'template:autumn-trail': '2.0.0',
+  'template:snowy-pass': '2.0.0',
+  'template:coastal-cliffs': '2.0.0',
+  'template:jungle-trek': '2.0.0',
+  'template:desert-canyon': '2.0.0',
+  'template:base-camp': '2.0.0',
+  'template:trail-race': '2.0.0',
+  'template:spring-lake': '2.0.0',
+  'template:garden-stroll': '2.0.0',
+  'template:city-walk': '2.0.0',
+  'template:treadmill-walk': '2.0.0',
+  'template:sunset-beach': '2.0.0',
+  'template:crossfit-wod': '2.0.0',
+  'template:kettlebell': '2.0.0',
+  'template:hyrox': '2.0.0',
+  'template:iron-gym': '2.0.0',
+  'template:cardio-room': '2.0.0',
 };
 
 /// How long an unused item stays NEW.

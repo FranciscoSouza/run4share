@@ -33,14 +33,27 @@ void main() {
     expect(themeLocked(free, isPro: false), isFalse);
     expect(themeLocked(paid, isPro: false), isTrue);
     expect(themeLocked(paid, isPro: true), isFalse);
+    const launch = {
+      'inline-top',
+      'vertical-stack',
+      'big-distance',
+      'poster',
+      'heart-ring',
+      'weekday',
+      'time-calories',
+    };
     expect(
-      stickerThemes.take(7).where((t) => t.pro),
+      stickerThemes.where((t) => launch.contains(t.id) && t.pro),
       isEmpty,
       reason: 'the launch themes stay free',
     );
     expect(
-      stickerThemes.skip(7).map((t) => (t.id, t.pro)),
       [
+        for (final t in stickerThemes)
+          if (!launch.contains(t.id)) (t.id, t.pro),
+      ],
+      [
+        ('big-time', false),
         ('race-bib', true),
         ('receipt', true),
         ('scoreboard', true),
@@ -48,7 +61,7 @@ void main() {
         ('logbook', true),
         ('day-ticket', true),
       ],
-      reason: 'phase 12 themes are Pro; of phase 24, Pills is free',
+      reason: 'phase 12 themes are Pro; Pills and Big Time are free',
     );
   });
 

@@ -245,8 +245,12 @@ class _StoryCanvasState extends State<StoryCanvas> {
 
   Widget _positioned(CanvasItem item, Size size, double k) {
     Widget child = _MeasureSize(
+      // Reported after layout: a thumbnail scrolled out of a carousel may
+      // be gone by then.
       onSize: (s) {
-        if (_sizes[item.id] != s) setState(() => _sizes[item.id] = s);
+        if (mounted && _sizes[item.id] != s) {
+          setState(() => _sizes[item.id] = s);
+        }
       },
       child: item.child,
     );

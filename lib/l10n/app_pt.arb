@@ -331,5 +331,17 @@
   "analyticsAskTitle": "Ajudar a melhorar o run4share?",
   "analyticsAskBody": "Envie dados de uso e de falhas, sem ligação com você: quais telas e ferramentas você usa. Nunca seus treinos, fotos ou nome. Dá para mudar isso nas Configurações.",
   "analyticsAllow": "Permitir",
-  "analyticsDecline": "Não, obrigado"
+  "analyticsDecline": "Não, obrigado",
+  "templatePictures": "Imagens",
+  "templatePictureNumber": "Imagem {number}",
+  "templateWhichPicture": "Qual imagem?",
+  "templateUseItsPicture": "Usar a imagem do modelo",
+  "templateUseItsPictureHint": "Direto para o editor",
+  "templateUseMyPhoto": "Escolher das minhas fotos",
+  "templateUseMyPhotoHint": "Escolha uma foto e enquadre",
+  "filterAll": "Todas",
+  "filterBySport": "Filtrar por esporte",
+  "routeBackgroundTitle": "Escolha um fundo",
+  "routeBackgroundNumber": "Fundo {number}",
+  "routeThumbnailLabel": "Percurso: coloque num fundo"
 }

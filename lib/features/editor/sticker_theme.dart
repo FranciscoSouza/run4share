@@ -110,6 +110,15 @@ const stickerThemes = <StickerTheme>[
     metrics: [Metric.distance],
     position: Offset(0.5, 0.2),
   ),
+  // Dec 2026: Big Distance's layout for the duration, so workouts
+  // without distance (gym, yoga) have a hero sticker. Free.
+  StickerTheme(
+    id: 'big-time',
+    name: 'Big Time',
+    layout: StickerLayout.hero,
+    metrics: [Metric.time],
+    position: Offset(0.5, 0.2),
+  ),
   StickerTheme(
     id: 'poster',
     name: 'Poster',
@@ -193,6 +202,8 @@ const stickerThemes = <StickerTheme>[
     name: 'Day Ticket',
     layout: StickerLayout.ticket,
     metrics: [],
+    // The duration joins the date line when known (Dec 2026).
+    optional: [Metric.time],
     position: Offset(0.5, 0.3),
     pro: true,
   ),
@@ -244,7 +255,36 @@ const templatePhotos = <String>{
   'top-line',
   'left-stack',
   'race-poster',
+  'gym-hour',
+  'studio-flow',
+  'solo-sunrise',
+  'indoor-trainer',
+  'home-spin',
+  'cafe-stop',
+  'mtb-trail',
+  'speed-lane',
+  'finish-line',
+  'autumn-trail',
+  'snowy-pass',
+  'coastal-cliffs',
+  'jungle-trek',
+  'desert-canyon',
+  'base-camp',
+  'trail-race',
+  'spring-lake',
+  'garden-stroll',
+  'city-walk',
+  'treadmill-walk',
+  'sunset-beach',
+  'crossfit-wod',
+  'kettlebell',
+  'hyrox',
+  'iron-gym',
+  'cardio-room',
 };
+
+/// The asset path of a picture in [templatePhotos].
+String templatePicturePath(String picture) => 'assets/templates/$picture.jpg';
 
 /// A Popular template: a theme in a format, with sample art, for one sport,
 /// optionally with extra stickers (charts, route, labels).
@@ -262,6 +302,7 @@ class StoryTemplate {
     this.proOnly = false,
     this.position,
     this.style = const StickerStyle(),
+    this.morePictures = const [],
   });
 
   final String id;
@@ -304,10 +345,24 @@ class StoryTemplate {
 
   /// `assets/templates/<id>.jpg` when present; null → gradient [colours].
   String? get photo =>
-      templatePhotos.contains(id) ? 'assets/templates/$id.jpg' : null;
+      templatePhotos.contains(id) ? templatePicturePath(id) : null;
+
+  /// Other pictures from the set offered with this one (Dec 2026: users
+  /// expected to post the template's own picture, so the preview offers
+  /// a few, plus "Your photo").
+  final List<String> morePictures;
+
+  /// Pictures to choose from in the preview, its own first; names in
+  /// [templatePhotos].
+  List<String> get pictures => [
+        if (photo != null) id,
+        for (final p in morePictures)
+          if (templatePhotos.contains(p)) p,
+      ];
 }
 
-/// The catalogue: the seven featured ones in carousel order, then the
+/// The catalogue: the nine featured ones in carousel order (Gym Hour and
+/// Studio Flow, for workouts without distance, Dec 2026), then the
 /// four free ones (docs/home_templates.md). Positions suit each picture
 /// (docs/illustrations.md): stickers on sky or plain ground, clear of
 /// busy middles and banners.
@@ -317,6 +372,7 @@ const storyTemplates = <StoryTemplate>[
     name: 'Sunrise Half',
     themeId: 'big-distance',
     format: ShareFormat.story,
+    morePictures: ['run-receipt', 'story-hero'],
     colours: [Color(0xFFF0A65A), Color(0xFFB8653A), Color(0xFF6E3B2A)],
     featured: true,
     extras: [
@@ -328,10 +384,29 @@ const storyTemplates = <StoryTemplate>[
     ],
   ),
   StoryTemplate(
+    id: 'gym-hour',
+    name: 'Gym Hour',
+    themeId: 'big-time',
+    format: ShareFormat.story,
+    morePictures: ['studio-flow'],
+    colours: [Color(0xFF3E3C42), Color(0xFFF0A466), Color(0xFF8A6A55)],
+    sport: SportKind.workout,
+    featured: true,
+    position: Offset(0.5, 0.11),
+    extras: [
+      TemplateExtra(
+        kind: ExtraKind.food,
+        value: 'burger',
+        center: Offset(0.5, 0.86),
+      ),
+    ],
+  ),
+  StoryTemplate(
     id: 'summit-day',
     name: 'Summit Day',
     themeId: 'vertical-stack',
     format: ShareFormat.story,
+    morePictures: ['story-hero', 'mountain-climb'],
     colours: [Color(0xFFC9DCE6), Color(0xFF7A9A86), Color(0xFF3E5A48)],
     sport: SportKind.hike,
     featured: true,
@@ -349,6 +424,7 @@ const storyTemplates = <StoryTemplate>[
     name: 'Mountain Climb',
     themeId: 'inline-top',
     format: ShareFormat.story,
+    morePictures: ['top-line', 'summit-day'],
     colours: [Color(0xFF8CC2E8), Color(0xFF5A7A8C), Color(0xFF3F7A66)],
     position: Offset(0.5, 0.07),
     sport: SportKind.ride,
@@ -364,10 +440,29 @@ const storyTemplates = <StoryTemplate>[
     ],
   ),
   StoryTemplate(
+    id: 'studio-flow',
+    name: 'Studio Flow',
+    themeId: 'day-ticket',
+    format: ShareFormat.story,
+    morePictures: ['gym-hour'],
+    colours: [Color(0xFF6F8C7A), Color(0xFFF4DDBC), Color(0xFFC9AE8C)],
+    sport: SportKind.workout,
+    featured: true,
+    position: Offset(0.5, 0.14),
+    extras: [
+      TemplateExtra(
+        kind: ExtraKind.heartRate,
+        center: Offset(0.5, 0.88),
+        scale: 0.9,
+      ),
+    ],
+  ),
+  StoryTemplate(
     id: 'final-score',
     name: 'Night Run',
     themeId: 'scoreboard',
     format: ShareFormat.story,
+    morePictures: ['race-poster', 'left-stack'],
     colours: [Color(0xFF1F2A44), Color(0xFF2B3560), Color(0xFF0E1220)],
     position: Offset(0.5, 0.86),
     featured: true,
@@ -385,6 +480,7 @@ const storyTemplates = <StoryTemplate>[
     name: 'Race Day',
     themeId: 'race-bib',
     format: ShareFormat.story,
+    morePictures: ['sunrise-half', 'left-stack'],
     colours: [Color(0xFF5FACDB), Color(0xFF7FB3C8), Color(0xFFC0533A)],
     featured: true,
     extras: [
@@ -402,6 +498,7 @@ const storyTemplates = <StoryTemplate>[
     name: 'Run Receipt',
     themeId: 'receipt',
     format: ShareFormat.story,
+    morePictures: ['sunrise-half', 'coast-walk'],
     colours: [Color(0xFFF0A65A), Color(0xFFB8653A), Color(0xFF6E3B2A)],
     featured: true,
   ),
@@ -410,6 +507,7 @@ const storyTemplates = <StoryTemplate>[
     name: 'Coast Walk',
     themeId: 'big-distance',
     format: ShareFormat.story,
+    morePictures: ['story-hero', 'left-stack'],
     colours: [Color(0xFFBFD8E6), Color(0xFF2E92CE), Color(0xFFC9B48A)],
     sport: SportKind.walk,
     featured: true,
@@ -427,6 +525,7 @@ const storyTemplates = <StoryTemplate>[
     name: 'Story Hero',
     themeId: 'big-distance',
     format: ShareFormat.story,
+    morePictures: ['sunrise-half', 'coast-walk'],
     colours: [Color(0xFF4A9AD8), Color(0xFF8CC4EC), Color(0xFF3F7A6A)],
     // Pale sky: a soft dark backing keeps the white text readable.
     style: StickerStyle(background: 0.3),
@@ -436,6 +535,7 @@ const storyTemplates = <StoryTemplate>[
     name: 'Top Line',
     themeId: 'inline-top',
     format: ShareFormat.story,
+    morePictures: ['mountain-climb', 'sunrise-half'],
     colours: [Color(0xFF6A3F9A), Color(0xFF2A1F45), Color(0xFF1A1426)],
     // Pale sky: a soft dark backing keeps the white text readable.
     style: StickerStyle(background: 0.3),
@@ -447,6 +547,7 @@ const storyTemplates = <StoryTemplate>[
     name: 'Left Stack',
     themeId: 'vertical-stack',
     format: ShareFormat.story,
+    morePictures: ['final-score', 'race-poster'],
     colours: [Color(0xFF1E3F6E), Color(0xFF27406B), Color(0xFFB8492F)],
     position: Offset(0.3, 0.52),
   ),
@@ -455,8 +556,333 @@ const storyTemplates = <StoryTemplate>[
     name: 'Race Poster',
     themeId: 'poster',
     format: ShareFormat.story,
+    morePictures: ['final-score', 'left-stack'],
     colours: [Color(0xFF6B4E7A), Color(0xFFC07A5A), Color(0xFF2A2235)],
     position: Offset(0.6, 0.82),
+    // The fourth Run template: Pro, so each sport keeps three free
+    // (Francisco, 4 Dec 2026).
+    proOnly: true,
+  ),
+  // Dec 2026: more per sport (Francisco approved the canvas, 4 Dec
+  // 2026). See all only; three free templates per sport, the rest Pro.
+  StoryTemplate(
+    id: 'solo-sunrise',
+    name: 'Solo Sunrise',
+    themeId: 'big-distance',
+    format: ShareFormat.story,
+    morePictures: ['finish-line', 'speed-lane'],
+    colours: [Color(0xFFF6C27A), Color(0xFFB9794E), Color(0xFF56703E)],
+    sport: SportKind.ride,
+    position: Offset(0.5, 0.14),
+  ),
+  StoryTemplate(
+    id: 'indoor-trainer',
+    name: 'Pain Cave',
+    themeId: 'inline-top',
+    format: ShareFormat.story,
+    morePictures: ['home-spin', 'speed-lane'],
+    colours: [Color(0xFF22343F), Color(0xFFE9915E), Color(0xFF6E5A4A)],
+    sport: SportKind.ride,
+    position: Offset(0.5, 0.07),
+  ),
+  StoryTemplate(
+    id: 'home-spin',
+    name: 'Home Spin',
+    themeId: 'pills',
+    format: ShareFormat.story,
+    morePictures: ['indoor-trainer', 'cafe-stop'],
+    colours: [Color(0xFFE8D6C2), Color(0xFF7E8F6E), Color(0xFFB48E6A)],
+    // Pale background: a soft dark backing.
+    style: StickerStyle(background: 0.3),
+    sport: SportKind.ride,
+    position: Offset(0.5, 0.12),
+    proOnly: true,
+  ),
+  StoryTemplate(
+    id: 'cafe-stop',
+    name: 'Café Stop',
+    themeId: 'receipt',
+    format: ShareFormat.story,
+    morePictures: ['solo-sunrise', 'home-spin'],
+    colours: [Color(0xFFBFDCEB), Color(0xFFD9C4A8), Color(0xFF9A9A96)],
+    sport: SportKind.ride,
+    position: Offset(0.5, 0.62),
+  ),
+  StoryTemplate(
+    id: 'mtb-trail',
+    name: 'Singletrack',
+    themeId: 'vertical-stack',
+    format: ShareFormat.story,
+    morePictures: ['mountain-climb', 'solo-sunrise'],
+    colours: [Color(0xFFCFE3E0), Color(0xFF6B8F5E), Color(0xFFA97B52)],
+    // Pale background: a soft dark backing.
+    style: StickerStyle(background: 0.3),
+    sport: SportKind.ride,
+    position: Offset(0.3, 0.2),
+    proOnly: true,
+    extras: [
+      TemplateExtra(
+        kind: ExtraKind.elevation,
+        center: Offset(0.5, 0.86),
+        scale: 0.9,
+      ),
+    ],
+  ),
+  StoryTemplate(
+    id: 'speed-lane',
+    name: 'Speed Lane',
+    themeId: 'scoreboard',
+    format: ShareFormat.story,
+    morePictures: ['solo-sunrise', 'finish-line'],
+    colours: [Color(0xFF3B2E5A), Color(0xFFC76E5E), Color(0xFF2A2330)],
+    sport: SportKind.ride,
+    position: Offset(0.5, 0.14),
+  ),
+  StoryTemplate(
+    id: 'finish-line',
+    name: 'Finish Line',
+    themeId: 'race-bib',
+    format: ShareFormat.story,
+    morePictures: ['speed-lane', 'cafe-stop'],
+    colours: [Color(0xFF9ACBEA), Color(0xFF4A4A52), Color(0xFFC0533A)],
+    sport: SportKind.ride,
+    position: Offset(0.5, 0.52),
+    extras: [
+      TemplateExtra(
+        kind: ExtraKind.label,
+        value: 'record',
+        center: Offset(0.74, 0.38),
+        scale: 1.2,
+        rotation: 0.1,
+      ),
+    ],
+  ),
+  StoryTemplate(
+    id: 'autumn-trail',
+    name: 'Autumn Trail',
+    themeId: 'vertical-stack',
+    format: ShareFormat.story,
+    morePictures: ['spring-lake', 'desert-canyon'],
+    colours: [Color(0xFFF3D8B0), Color(0xFFC0533A), Color(0xFFB9843F)],
+    // Pale background: a soft dark backing.
+    style: StickerStyle(background: 0.3),
+    sport: SportKind.hike,
+    position: Offset(0.3, 0.2),
+  ),
+  StoryTemplate(
+    id: 'snowy-pass',
+    name: 'Snowy Pass',
+    themeId: 'big-distance',
+    format: ShareFormat.story,
+    morePictures: ['base-camp', 'summit-day'],
+    colours: [Color(0xFF9FB8CF), Color(0xFFE9EEF3), Color(0xFF3E5A55)],
+    // Pale background: a soft dark backing.
+    style: StickerStyle(background: 0.3),
+    sport: SportKind.hike,
+    position: Offset(0.5, 0.5),
+  ),
+  StoryTemplate(
+    id: 'coastal-cliffs',
+    name: 'Coastal Cliffs',
+    themeId: 'inline-top',
+    format: ShareFormat.story,
+    morePictures: ['spring-lake', 'autumn-trail'],
+    colours: [Color(0xFF9DD0EE), Color(0xFF2E86BF), Color(0xFF6E9A5A)],
+    sport: SportKind.hike,
+    position: Offset(0.5, 0.8),
+  ),
+  StoryTemplate(
+    id: 'jungle-trek',
+    name: 'Jungle Trek',
+    themeId: 'pills',
+    format: ShareFormat.story,
+    morePictures: ['autumn-trail', 'desert-canyon'],
+    colours: [Color(0xFF3F6E4E), Color(0xFFBFE6EE), Color(0xFF1F4A33)],
+    sport: SportKind.hike,
+    position: Offset(0.5, 0.78),
+    proOnly: true,
+    extras: [
+      TemplateExtra(
+        kind: ExtraKind.route,
+        value: 'glow',
+        center: Offset(0.5, 0.42),
+        scale: 0.9,
+      ),
+    ],
+  ),
+  StoryTemplate(
+    id: 'desert-canyon',
+    name: 'Desert Canyon',
+    themeId: 'logbook',
+    format: ShareFormat.story,
+    morePictures: ['trail-race', 'autumn-trail'],
+    colours: [Color(0xFF7FC2E8), Color(0xFFB5532E), Color(0xFFD98A54)],
+    sport: SportKind.hike,
+    position: Offset(0.5, 0.18),
+  ),
+  StoryTemplate(
+    id: 'base-camp',
+    name: 'Base Camp',
+    themeId: 'vertical-stack',
+    format: ShareFormat.story,
+    morePictures: ['snowy-pass', 'summit-day'],
+    colours: [Color(0xFF2D4C7A), Color(0xFFE6ECF4), Color(0xFFA8A29A)],
+    sport: SportKind.hike,
+    position: Offset(0.3, 0.2),
+    proOnly: true,
+    extras: [
+      TemplateExtra(
+        kind: ExtraKind.elevation,
+        center: Offset(0.5, 0.86),
+        scale: 0.9,
+      ),
+    ],
+  ),
+  StoryTemplate(
+    id: 'trail-race',
+    name: 'Trail Race',
+    themeId: 'race-bib',
+    format: ShareFormat.story,
+    morePictures: ['desert-canyon', 'snowy-pass'],
+    colours: [Color(0xFFBFE0E8), Color(0xFF7FA36A), Color(0xFFE0532A)],
+    sport: SportKind.hike,
+    position: Offset(0.5, 0.2),
+  ),
+  StoryTemplate(
+    id: 'spring-lake',
+    name: 'Spring Lake',
+    themeId: 'day-ticket',
+    format: ShareFormat.story,
+    morePictures: ['autumn-trail', 'coastal-cliffs'],
+    colours: [Color(0xFFCDE6F2), Color(0xFF6FB1D6), Color(0xFF8CC27A)],
+    // Pale background: a soft dark backing.
+    style: StickerStyle(background: 0.3),
+    sport: SportKind.hike,
+    position: Offset(0.5, 0.14),
+  ),
+  StoryTemplate(
+    id: 'garden-stroll',
+    name: 'Garden Stroll',
+    themeId: 'pills',
+    format: ShareFormat.story,
+    morePictures: ['city-walk', 'sunset-beach'],
+    colours: [Color(0xFFD6ECF2), Color(0xFF7FB46A), Color(0xFFE6D2A8)],
+    // Pale background: a soft dark backing.
+    style: StickerStyle(background: 0.3),
+    sport: SportKind.walk,
+    position: Offset(0.5, 0.12),
+  ),
+  StoryTemplate(
+    id: 'city-walk',
+    name: 'City Walk',
+    themeId: 'inline-top',
+    format: ShareFormat.story,
+    morePictures: ['garden-stroll', 'treadmill-walk'],
+    colours: [Color(0xFFF2D9C2), Color(0xFF8C5E5A), Color(0xFF8E8A86)],
+    // Pale background: a soft dark backing.
+    style: StickerStyle(background: 0.3),
+    sport: SportKind.walk,
+    position: Offset(0.5, 0.07),
+  ),
+  StoryTemplate(
+    id: 'treadmill-walk',
+    name: 'Treadmill Walk',
+    themeId: 'poster',
+    format: ShareFormat.story,
+    morePictures: ['city-walk', 'cardio-room'],
+    colours: [Color(0xFF3A3F48), Color(0xFF9CC7E2), Color(0xFF55525A)],
+    sport: SportKind.walk,
+    position: Offset(0.5, 0.72),
+    proOnly: true,
+  ),
+  StoryTemplate(
+    id: 'sunset-beach',
+    name: 'Sunset Beach',
+    themeId: 'weekday',
+    format: ShareFormat.story,
+    morePictures: ['coast-walk', 'garden-stroll'],
+    colours: [Color(0xFF5A3E7A), Color(0xFFE07A6A), Color(0xFFE8C49A)],
+    sport: SportKind.walk,
+    position: Offset(0.5, 0.16),
+    proOnly: true,
+  ),
+  StoryTemplate(
+    id: 'crossfit-wod',
+    name: 'WOD',
+    themeId: 'big-time',
+    format: ShareFormat.story,
+    morePictures: ['iron-gym', 'kettlebell'],
+    colours: [Color(0xFF2B2B30), Color(0xFFC0533A), Color(0xFF4A4A50)],
+    sport: SportKind.workout,
+    position: Offset(0.5, 0.5),
+  ),
+  StoryTemplate(
+    id: 'kettlebell',
+    name: 'Kettlebell',
+    themeId: 'time-calories',
+    format: ShareFormat.story,
+    morePictures: ['gym-hour', 'crossfit-wod'],
+    colours: [Color(0xFF8C8A86), Color(0xFFF3D9A6), Color(0xFF5E5A55)],
+    // Pale background: a soft dark backing.
+    style: StickerStyle(background: 0.3),
+    sport: SportKind.workout,
+    position: Offset(0.5, 0.13),
+  ),
+  StoryTemplate(
+    id: 'hyrox',
+    name: 'Station Race',
+    themeId: 'heart-ring',
+    format: ShareFormat.story,
+    morePictures: ['crossfit-wod', 'cardio-room'],
+    colours: [Color(0xFF141821), Color(0xFFF2D32E), Color(0xFF2A3A5A)],
+    sport: SportKind.workout,
+    position: Offset(0.5, 0.36),
+    proOnly: true,
+    extras: [
+      TemplateExtra(
+        kind: ExtraKind.heartRate,
+        center: Offset(0.5, 0.88),
+        scale: 0.9,
+      ),
+    ],
+  ),
+  StoryTemplate(
+    id: 'iron-gym',
+    name: 'Iron Gym',
+    themeId: 'big-time',
+    format: ShareFormat.story,
+    morePictures: ['crossfit-wod', 'gym-hour'],
+    colours: [Color(0xFF3B3533), Color(0xFFC0533A), Color(0xFF2A2624)],
+    sport: SportKind.workout,
+    position: Offset(0.5, 0.82),
+    proOnly: true,
+    extras: [
+      TemplateExtra(
+        kind: ExtraKind.food,
+        value: 'pizza',
+        center: Offset(0.5, 0.14),
+      ),
+    ],
+  ),
+  StoryTemplate(
+    id: 'cardio-room',
+    name: 'Cardio Room',
+    themeId: 'time-calories',
+    format: ShareFormat.story,
+    morePictures: ['kettlebell', 'studio-flow'],
+    colours: [Color(0xFFE6EEF2), Color(0xFFF2B97A), Color(0xFF8A9AA6)],
+    // Pale background: a soft dark backing.
+    style: StickerStyle(background: 0.3),
+    sport: SportKind.workout,
+    position: Offset(0.5, 0.13),
+    proOnly: true,
+    extras: [
+      TemplateExtra(
+        kind: ExtraKind.heartRate,
+        center: Offset(0.5, 0.88),
+        scale: 0.9,
+      ),
+    ],
   ),
 ];
 

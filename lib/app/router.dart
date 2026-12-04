@@ -5,6 +5,7 @@ import 'package:run4share/app/material.dart';
 import 'package:run4share/features/activities/activity_form_screen.dart';
 import 'package:run4share/features/analytics/analytics.dart';
 import 'package:run4share/features/create/crop_screen.dart';
+import 'package:run4share/features/create/route_background_screen.dart';
 import 'package:run4share/features/creations/creation_detail_screen.dart';
 import 'package:run4share/features/creations/creations_screen.dart';
 import 'package:run4share/features/editor/editor_screen.dart';
@@ -39,6 +40,14 @@ abstract final class AppRoutes {
   static String cropPicked(int activityId, String photoId) =>
       '/create/$activityId/crop/${Uri.encodeComponent(photoId)}';
   static const editor = '/create/editor';
+
+  /// The activity's route on a background of the user's choice.
+  static String routeBackground(int activityId) => '/create/$activityId/route';
+
+  /// The crop step for a photo replacing the editor's (same format);
+  /// pops back to the editor.
+  static String cropReplace(String photoId) =>
+      '/create/editor/photo/${Uri.encodeComponent(photoId)}';
   static const share = '/create/share';
   static String saved(int creationId) => '/saved/$creationId';
   static String creation(int id) => '/creation/$id';
@@ -169,6 +178,22 @@ final routerProvider = Provider<GoRouter>((ref) {
             ),
           ),
         ],
+      ),
+      GoRoute(
+        path: '/create/editor/photo/:photoId',
+        parentNavigatorKey: _rootKey,
+        builder: (context, state) => CropScreen(
+          activityId: 0,
+          photoId: state.pathParameters['photoId']!,
+          replace: true,
+        ),
+      ),
+      GoRoute(
+        path: '/create/:activityId/route',
+        parentNavigatorKey: _rootKey,
+        builder: (context, state) => RouteBackgroundScreen(
+          activityId: int.tryParse(state.pathParameters['activityId']!) ?? 0,
+        ),
       ),
       GoRoute(
         path: '/create/:activityId/crop/:photoId',

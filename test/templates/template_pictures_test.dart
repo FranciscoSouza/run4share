@@ -35,7 +35,19 @@ void main() {
 
   test('pale skies get a soft backing; the rest none', () {
     for (final t in storyTemplates) {
-      final pale = t.id == 'story-hero' || t.id == 'top-line';
+      final pale = {
+        'story-hero',
+        'top-line',
+        'snowy-pass',
+        'spring-lake',
+        'garden-stroll',
+        'city-walk',
+        'autumn-trail',
+        'home-spin',
+        'mtb-trail',
+        'kettlebell',
+        'cardio-room',
+      }.contains(t.id);
       expect(t.style.background, pale ? 0.3 : 0, reason: t.id);
       expect(t.style.colour, isNull, reason: 'theme colour kept');
     }

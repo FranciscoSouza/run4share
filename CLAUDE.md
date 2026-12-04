@@ -644,6 +644,10 @@ United Kingdom (GBP). Screenshots: `store/app-store/screenshots/6.3/`
 brand names (guideline 2.3.7). External TestFlight testers being added.
 Next: Apple's verdict, then Francisco clicks Release; any later build
 needs the build number raised.
+Rejected 29 Nov 2026 under 2.1 (Information Needed: screen recording,
+purpose, setup, services, regions, regulation); answered with
+`docs/app-review-notes.md` (notes + attached recording) and resubmitted
+the same build with `run4share_pro` the same day (9:03 PM).
 
 **v2 plan (29 Nov 2026):** `docs/v2_plan.md`, phases 21–28 for 2.0.0;
 Francisco answered its 11 questions (all as recommended), recorded there.
@@ -779,6 +783,62 @@ header's "Connect Strava" pill and its string are gone; Strava is
 connected from Home's "Bring in your workouts" list or Settings. Tests
 use `tester.connectStravaFromHome()` / `stravaConnectOnHome`.
 Committed on `phase-27-story-tags`.
+
+**Template pictures, workout templates, sport filter (4 Dec 2026):**
+code done on `template-pictures` (from `phase-27-story-tags`), from user
+feedback: people expected to post the template's own picture, and
+workouts without distance had no template. Mockups Francisco approved:
+https://claude.ai/artifact/PuoCZjJMdE22p9dZHuxJ7r. Not committed yet.
+- Preview: a row of the template's pictures (`StoryTemplate.pictures`:
+  its own, then `morePictures` from the set). "Use this template" asks
+  (sheet, Francisco's idea): "Use the template's picture" → choose
+  activity (Step 1 of 2) → editor directly, no gallery or crop; or
+  "Choose from my photos" → the old gallery + crop flow.
+- A template picture is photo ID `template:<name>`, served from the
+  asset bundle by `WithTemplatePictures` (`lib/features/photos/
+  template_pictures.dart`), crop 0,0,1,1; editor, export, My Creations
+  and Edit again need nothing else. Choice in `templatePictureProvider`.
+  `startDraft` (`lib/features/templates/template_start.dart`) is shared
+  by the crop step and this path.
+- Editor › Photo: "Choose from my photos" swaps the photo, keeping
+  stickers and format (crop step in replace mode, route
+  `AppRoutes.cropReplace`, no format choice).
+- New free theme Big Time (hero layout, duration). Day Ticket shows the
+  duration after the date when known.
+- Templates Gym Hour (free; Big Time + burger food sticker) and Studio
+  Flow (Pro; Day Ticket + heart-rate chart), sport workout, in the
+  carousel 2nd and 5th; NEW tags. Two new illustrations (gym at dawn,
+  studio) in `tool/art/generate_art.py`; sample workout 52:14, 743 kcal.
+- Sport filter (`lib/shared/widgets/sport_filter.dart`): All + sports
+  present with counts, hidden with one sport; on Home's activity list
+  and on See all (Francisco asked for both). "Other" counts as Workout.
+  Event `sport_filter` (sport, from); `template_use` gains `which`
+  (template/own); `photo_replaced`.
+- Fix found here: `StoryCanvas` no longer calls setState after a theme
+  thumbnail scrolled out of the carousel.
+- 24 more templates (Francisco approved the canvas, 4 Dec 2026), See
+  all only: ride 7 (Solo Sunrise, Pain Cave, Home Spin, Café Stop,
+  Singletrack, Speed Lane, Finish Line), hike 8 (Autumn Trail, Snowy
+  Pass, Coastal Cliffs, Jungle Trek, Desert Canyon, Base Camp, Trail
+  Race, Spring Lake), walk 4 (Garden Stroll, City Walk, Treadmill Walk,
+  Sunset Beach), workout 5 (WOD, Kettlebell, Station Race = HYROX-style,
+  no brand name; Iron Gym, Cardio Room). 37 templates; new pictures in
+  `tool/art/generate_art.py`, rendered with headless Chrome. NEW tags.
+- Three free templates per sport, the rest Pro (Francisco): Race Poster
+  became Pro. A test checks the free set per sport.
+- See all: the sport filter has no counts (`SportFilter.showCounts`);
+  a new Pro tile shows NEW and PRO side by side (`ItemBadge.both`). PRO
+  still shows only without Pro.
+- Route on a background (Francisco): on a card's photo row, the route
+  comes first at the same size (`RouteThumbnail`); any activity with a
+  route gets the row, photos or not, any source (`hasPhotoRow`). Tapping it opens
+  `/create/:activityId/route` (`RouteBackgroundScreen`, dark): eight
+  gradients (`lib/features/photos/backgrounds.dart`, photo ID
+  `background:<name>`, drawn as a 1080x1920 PNG by `WithBackgrounds`)
+  then the template pictures of the activity's sport. Next opens the
+  editor, 9:16, with the free neon route in the middle (`startDraft`
+  gained `extras`). Event `route_open`; `photo_picked` from
+  `route_background` / `route_picture`. No map tiles (no provider).
 
 ## Decisions already taken (do not reopen without asking)
 

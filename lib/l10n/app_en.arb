@@ -693,5 +693,63 @@
   "analyticsDecline": "No thanks",
   "@analyticsDecline": {
     "description": "Button: decline analytics."
+  },
+  "templatePictures": "Pictures",
+  "@templatePictures": {
+    "description": "Template preview: heading over the template's picture choices."
+  },
+  "templatePictureNumber": "Picture {number}",
+  "@templatePictureNumber": {
+    "description": "Screen-reader label of one picture choice.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "templateWhichPicture": "Which picture?",
+  "@templateWhichPicture": {
+    "description": "Sheet title after Use this template: the template's picture or one of the user's photos."
+  },
+  "templateUseItsPicture": "Use the template's picture",
+  "@templateUseItsPicture": {
+    "description": "Sheet option: keep the template's illustration as the background."
+  },
+  "templateUseItsPictureHint": "Straight to the editor",
+  "@templateUseItsPictureHint": {
+    "description": "Under the option above: no photo picking or cropping."
+  },
+  "templateUseMyPhoto": "Choose from my photos",
+  "@templateUseMyPhoto": {
+    "description": "Sheet option and editor Photo-panel button: pick a photo from the phone's gallery."
+  },
+  "templateUseMyPhotoHint": "Pick a photo, then frame it",
+  "@templateUseMyPhotoHint": {
+    "description": "Under the option above: the gallery, then the crop step."
+  },
+  "filterAll": "All",
+  "@filterAll": {
+    "description": "Sport filter on Home and See all: every sport. Feminine in pt/es (atividades)."
+  },
+  "filterBySport": "Filter by sport",
+  "@filterBySport": {
+    "description": "Screen-reader label of the sport filter row."
+  },
+  "routeBackgroundTitle": "Choose a background",
+  "@routeBackgroundTitle": {
+    "description": "Route on a background (activity card's route tile)."
+  },
+  "routeBackgroundNumber": "Background {number}",
+  "@routeBackgroundNumber": {
+    "description": "Screen-reader label of a background choice.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "routeThumbnailLabel": "Route: put it on a background",
+  "@routeThumbnailLabel": {
+    "description": "Route on a background (activity card's route tile)."
   }
 }

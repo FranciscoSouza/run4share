@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:run4share/app/material.dart';
+import 'package:run4share/features/activities/activity_format.dart';
 import 'package:run4share/features/editor/sticker_theme.dart';
 import 'package:run4share/features/settings/units.dart';
 import 'package:run4share/features/templates/template_canvas.dart';
@@ -13,31 +14,31 @@ void main() {
   setUpAll(initializeDateFormatting);
 
   test('ids unique, every theme exists, Pro as decided', () {
-    expect(storyTemplates.map((t) => t.id).toSet(), hasLength(11));
+    expect(storyTemplates.map((t) => t.id).toSet(), hasLength(37));
     for (final t in storyTemplates) {
       expect(themeById(t.themeId), isNotNull, reason: t.id);
     }
-    // Francisco, 16 Nov 2026: Sunrise Half and Coast Walk free even with
-    // their chart and route; the last four free.
-    expect(
-      [
-        for (final t in storyTemplates)
-          if (t.pro) t.id,
-      ],
-      [
-        'summit-day',
-        'mountain-climb',
-        'final-score',
-        'race-day',
-        'run-receipt',
-      ],
-    );
+    // Three free templates per sport, the rest Pro (Francisco, 4 Dec
+    // 2026).
+    final free = <SportKind, List<String>>{};
+    for (final t in storyTemplates) {
+      if (!t.pro) (free[t.sport] ??= []).add(t.id);
+    }
+    expect(free, {
+      SportKind.run: ['sunrise-half', 'story-hero', 'left-stack'],
+      SportKind.workout: ['gym-hour', 'crossfit-wod', 'kettlebell'],
+      SportKind.walk: ['coast-walk', 'garden-stroll', 'city-walk'],
+      SportKind.ride: ['top-line', 'solo-sunrise', 'indoor-trainer'],
+      SportKind.hike: ['autumn-trail', 'snowy-pass', 'coastal-cliffs'],
+    });
     expect(
       featuredTemplates.map((t) => t.name),
       [
         'Sunrise Half',
+        'Gym Hour',
         'Summit Day',
         'Mountain Climb',
+        'Studio Flow',
         'Night Run',
         'Race Day',
         'Run Receipt',
@@ -49,6 +50,27 @@ void main() {
   test('every template has its picture', () {
     for (final t in storyTemplates) {
       expect(t.photo, 'assets/templates/${t.id}.jpg', reason: t.id);
+    }
+  });
+
+  test('pictures to choose: its own first, then others from the set', () {
+    for (final t in storyTemplates) {
+      expect(t.pictures.first, t.id, reason: t.id);
+      expect(t.pictures.length, greaterThan(1), reason: t.id);
+      expect(t.pictures.toSet(), hasLength(t.pictures.length), reason: t.id);
+      for (final p in t.pictures) {
+        expect(templatePhotos, contains(p), reason: '${t.id}: $p');
+      }
+    }
+    // The workout templates offer each other's indoor picture.
+    expect(templateById('gym-hour')!.pictures, ['gym-hour', 'studio-flow']);
+  });
+
+  test('the workout templates fit an activity without distance', () {
+    for (final id in ['gym-hour', 'studio-flow']) {
+      final t = templateById(id)!;
+      expect(t.sport, SportKind.workout);
+      expect(t.theme.metrics, isNot(contains(Metric.distance)), reason: id);
     }
   });
 

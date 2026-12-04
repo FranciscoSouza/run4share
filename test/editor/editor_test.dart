@@ -108,7 +108,7 @@ void main() {
     for (final tool in ['Theme', 'Stickers', 'Your data', 'Photo']) {
       expect(find.text(tool), findsOneWidget);
     }
-    expect(find.text('13 themes · more added over time'), findsNothing);
+    expect(find.text('14 themes · more added over time'), findsNothing);
     expect(draft().themeId, 'inline-top', reason: 'the sticker is placed');
   });
 
@@ -117,7 +117,7 @@ void main() {
     await openThemes(tester);
 
     expect(find.text('Lunch Run'), findsOneWidget);
-    expect(find.text('13 themes · more added over time'), findsOneWidget);
+    expect(find.text('14 themes · more added over time'), findsOneWidget);
 
     await tapTheme(tester, 'Heart Ring');
     expect(find.text('No heart rate in this activity'), findsOneWidget);

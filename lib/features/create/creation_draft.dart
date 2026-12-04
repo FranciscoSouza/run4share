@@ -133,6 +133,8 @@ class CreationDraft {
   }
 
   CreationDraft copyWith({
+    String? photoId,
+    Rect? crop,
     String? themeId,
     StickerPlacement? sticker,
     bool removeSticker = false,
@@ -142,9 +144,9 @@ class CreationDraft {
   }) =>
       CreationDraft(
         activityId: activityId,
-        photoId: photoId,
+        photoId: photoId ?? this.photoId,
         format: format,
-        crop: crop,
+        crop: crop ?? this.crop,
         themeId: themeId ?? this.themeId,
         sticker: removeSticker ? null : sticker ?? this.sticker,
         style: style ?? this.style,
@@ -388,6 +390,13 @@ class CreationDraftNotifier extends Notifier<CreationDraft?> {
 
   void clear() => state = null;
 
+  /// Another photo under the same stickers ("Choose from my photos" in
+  /// the editor); the format stays.
+  void setPhoto(String photoId, Rect crop) {
+    final draft = state;
+    if (draft != null) state = draft.copyWith(photoId: photoId, crop: crop);
+  }
+
   /// Switches theme; the sticker comes back at the theme's own position.
   void setTheme(String themeId, Offset position) {
     final draft = state;
@@ -491,6 +500,22 @@ class TemplateChoiceNotifier extends Notifier<String?> {
   // A method reads better at call sites: choice.choose(id).
   // ignore: use_setters_to_change_properties
   void choose(String? templateId) => state = templateId;
+}
+
+/// The template picture chosen in the preview (a name in
+/// `templatePhotos`); null: the user's own photo.
+final templatePictureProvider =
+    NotifierProvider<TemplatePictureNotifier, String?>(
+  TemplatePictureNotifier.new,
+);
+
+class TemplatePictureNotifier extends Notifier<String?> {
+  @override
+  String? build() => null;
+
+  // A method reads better at call sites, as for templates.
+  // ignore: use_setters_to_change_properties
+  void choose(String? picture) => state = picture;
 }
 
 /// The last format chosen, offered first next time (Story when unset).

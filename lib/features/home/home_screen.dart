@@ -28,6 +28,7 @@ import 'package:run4share/shared/widgets/app_header.dart';
 import 'package:run4share/shared/widgets/buttons.dart';
 import 'package:run4share/shared/widgets/grouped_list.dart';
 import 'package:run4share/shared/widgets/pills.dart';
+import 'package:run4share/shared/widgets/sport_filter.dart';
 
 /// Activities tab: popular templates, then the activity list (synced from
 /// Strava and added by hand), or the sources to connect when there is
@@ -42,6 +43,9 @@ class HomeScreen extends ConsumerStatefulWidget {
 class _HomeScreenState extends ConsumerState<HomeScreen> {
   /// Start fetching older activities this far from the end of the list.
   static const _loadOlderWithin = 600.0;
+
+  /// The sport filter's choice; null: All.
+  SportKind? _sport;
 
   @override
   void initState() {
@@ -92,6 +96,16 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       ].fold<DateTime?>(null, (a, b) => a == null || b.isAfter(a) ? b : a),
     );
     final hasActivities = activities?.isNotEmpty ?? false;
+    // Sport filter: only sports in the list; a sport that's gone is All.
+    final counts = sportCounts([
+      for (final a in activities ?? const <Activity>[])
+        sportKindOf(a.sportType),
+    ]);
+    final sport = counts.containsKey(_sport) ? _sport : null;
+    final shown = [
+      for (final a in activities ?? const <Activity>[])
+        if (sport == null || filterSport(sportKindOf(a.sportType)) == sport) a,
+    ];
     void connect() => context.push(AppRoutes.connectStrava);
 
     // Pinned: the header stays while the page scrolls under it
@@ -129,6 +143,20 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         else if (connected || hasActivities) ...[
           _ActivitiesHeader(sync: sync, connected: connected),
           const SizedBox(height: AppSpacing.sm),
+          if (counts.length > 1) ...[
+            SportFilter(
+              counts: counts,
+              selected: sport,
+              onChanged: (value) {
+                ref.track(AnalyticsEvent.sportFilter, {
+                  'sport': value?.name ?? 'all',
+                  'from': 'home',
+                });
+                setState(() => _sport = value);
+              },
+            ),
+            const SizedBox(height: AppSpacing.md),
+          ],
           // Apple Health hides a refusal as "no data": say where to look.
           if (hub.connected &&
               hub.empty &&
@@ -143,8 +171,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       : l10n.homeNoActivitiesYet,
             )
           else
-            for (final activity in activities)
-              _ActivityTile(activity: activity),
+            for (final activity in shown) _ActivityTile(activity: activity),
           if (activities.any((a) => a.source == ActivitySource.strava))
             const _PoweredByStrava(),
           if (stravaConnected && sync.loadingOlder)
@@ -446,9 +473,9 @@ class _ActivityTile extends ConsumerWidget {
             });
           unawaited(context.push(AppRoutes.choosePhoto(activity.id)));
         },
-        // Strava photos on the activity, to use one as the background.
-        footer: activity.source == ActivitySource.strava &&
-                photosOf(activity).isNotEmpty
+        // The route and the Strava photos on the activity, to use as the
+        // background (the route: on any card that has one).
+        footer: hasPhotoRow(activity)
             ? StravaPhotoStrip(activity: activity)
             : null,
         trailing: manual

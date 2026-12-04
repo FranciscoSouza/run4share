@@ -10,13 +10,29 @@ import 'package:run4share/data/activity_repository.dart';
 import 'package:run4share/data/database.dart';
 import 'package:run4share/features/analytics/analytics.dart';
 import 'package:run4share/features/create/creation_draft.dart';
+import 'package:run4share/features/create/route_background_screen.dart';
 import 'package:run4share/features/photos/strava_photos.dart';
+import 'package:run4share/features/stickers/polyline.dart';
 import 'package:run4share/features/strava/strava_models.dart';
 import 'package:run4share/l10n/l10n.dart';
 
 /// The photos a Strava activity has, as a scrolling row of thumbnails on
 /// its card. Tapping one takes that photo, at full size, to the crop
-/// step for this activity, skipping the gallery.
+/// step for this activity, skipping the gallery. With a route, the route
+/// comes first, the same size: tapping it chooses a background for it.
+/// Any activity with a route gets the row, photos or not, Strava or not
+/// (Francisco, Dec 2026).
+bool _hasRoute(Activity activity) {
+  final polyline = activity.polyline;
+  return polyline != null && decodePolyline(polyline).length >= 2;
+}
+
+/// Whether [activity]'s card shows the row.
+bool hasPhotoRow(Activity activity) =>
+    _hasRoute(activity) ||
+    (activity.source == ActivitySource.strava &&
+        photosOf(activity).isNotEmpty);
+
 class StravaPhotoStrip extends ConsumerWidget {
   const StravaPhotoStrip({required this.activity, super.key});
 
@@ -73,39 +89,59 @@ class StravaPhotoStrip extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final photos = photosOf(activity);
-    if (photos.isEmpty) return const SizedBox.shrink();
+    final photos = activity.source == ActivitySource.strava
+        ? photosOf(activity)
+        : const <StravaPhoto>[];
+    final polyline = activity.polyline;
+    final route = _hasRoute(activity);
+    if (photos.isEmpty && !route) return const SizedBox.shrink();
     final l10n = context.l10n;
     final pixels = (_size * MediaQuery.devicePixelRatioOf(context)).round();
+    final offset = route ? 1 : 0;
     return SizedBox(
       height: _size,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
-        itemCount: photos.length,
+        itemCount: photos.length + offset,
         separatorBuilder: (context, index) =>
             const SizedBox(width: AppSpacing.sm),
-        itemBuilder: (context, index) => Semantics(
-          button: true,
-          label: l10n.stravaPhotoLabel(index + 1),
-          excludeSemantics: true,
-          child: GestureDetector(
-            onTap: () => _use(context, ref, photos[index]),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(AppRadius.thumb),
-              child: Image.network(
-                photos[index].url,
-                width: _size,
-                height: _size,
-                fit: BoxFit.cover,
-                cacheWidth: pixels,
-                errorBuilder: (context, error, stack) => const ColoredBox(
-                  color: AppColors.neutral90,
-                  child: SizedBox.square(dimension: _size),
+        itemBuilder: (context, i) {
+          if (route && i == 0) {
+            return RouteThumbnail(
+              polyline: polyline!,
+              size: _size,
+              onTap: () {
+                ref.track(AnalyticsEvent.routeOpen);
+                unawaited(
+                  context.push(AppRoutes.routeBackground(activity.id)),
+                );
+              },
+            );
+          }
+          final index = i - offset;
+          return Semantics(
+            button: true,
+            label: l10n.stravaPhotoLabel(index + 1),
+            excludeSemantics: true,
+            child: GestureDetector(
+              onTap: () => _use(context, ref, photos[index]),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(AppRadius.thumb),
+                child: Image.network(
+                  photos[index].url,
+                  width: _size,
+                  height: _size,
+                  fit: BoxFit.cover,
+                  cacheWidth: pixels,
+                  errorBuilder: (context, error, stack) => const ColoredBox(
+                    color: AppColors.neutral90,
+                    child: SizedBox.square(dimension: _size),
+                  ),
                 ),
               ),
             ),
-          ),
-        ),
+          );
+        },
       ),
     );
   }

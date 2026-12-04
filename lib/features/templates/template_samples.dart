@@ -10,12 +10,13 @@ import 'package:run4share/features/strava/strava_models.dart';
 /// a route, splits and streams from the Laboratory demo generators. Shown
 /// only as illustrations; never stored. Figures (Francisco, 16 Nov 2026):
 /// the run is onboarding's 10.02 km; hike, ride and walk follow the Home
-/// artboards.
+/// artboards. The workout (Dec 2026) has no distance: 52:14, 743 kcal.
 Activity sampleActivityFor(SportKind sport, {required String name}) {
   final (id, type, metres, seconds, heart, climb) = switch (sport) {
     SportKind.hike => (9, 'Hike', 14600.0, 16330, 128.0, 1240.0),
     SportKind.ride => (8, 'Ride', 64300.0, 8165, 141.0, 820.0),
     SportKind.walk => (11, 'Walk', 8400.0, 6048, 104.0, 60.0),
+    SportKind.workout => (12, 'WeightTraining', 0.0, 3134, 128.0, 0.0),
     _ => (7, 'Run', 10020.0, 2816, 152.0, 48.0),
   };
   final start = DateTime.utc(2026, 11, 15, 7, 42);
@@ -32,8 +33,9 @@ Activity sampleActivityFor(SportKind sport, {required String name}) {
     averageHeartrate: heart,
     // The run earned a record, for the Record label.
     prCount: type == 'Run' ? 1 : 0,
-    polyline: demoRoute(id, metres),
+    polyline: metres > 0 ? demoRoute(id, metres) : null,
   );
+  final workout = metres == 0;
   return Activity(
     id: -id,
     source: ActivitySource.strava,
@@ -41,20 +43,22 @@ Activity sampleActivityFor(SportKind sport, {required String name}) {
     sportType: demo.sportType,
     startLocal: demo.startDateLocal,
     startUtc: demo.startDate,
-    distance: demo.distance,
+    distance: workout ? null : demo.distance,
     movingTime: demo.movingTime,
     elapsedTime: demo.elapsedTime,
-    averageSpeed: demo.averageSpeed,
+    averageSpeed: workout ? null : demo.averageSpeed,
     averageHeartrate: demo.averageHeartrate,
-    calories: seconds / 4.4,
-    elevationGain: climb,
+    calories: workout ? 743 : seconds / 4.4,
+    elevationGain: workout ? null : climb,
     prCount: demo.prCount,
     race: false,
     polyline: demo.polyline,
-    splitsJson: encodeSplits(
-      metric: demoSplits(demo, 1000),
-      standard: demoSplits(demo, 1609.344),
-    ),
+    splitsJson: workout
+        ? null
+        : encodeSplits(
+            metric: demoSplits(demo, 1000),
+            standard: demoSplits(demo, 1609.344),
+          ),
     streamsJson: demoStreams(demo).toJson(),
   );
 }

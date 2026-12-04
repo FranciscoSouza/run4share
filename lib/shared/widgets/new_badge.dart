@@ -34,12 +34,19 @@ class NewBadge extends StatelessWidget {
 
 /// A tile's corner badge: NEW while [itemId] is new, else PRO when
 /// [pro], else nothing. NEW wins so the tile isn't crowded; PRO still
-/// shows on use.
+/// shows on use. With [both], a new Pro item shows NEW and PRO side by
+/// side (See all's tiles have room; Francisco, Dec 2026).
 class ItemBadge extends ConsumerWidget {
-  const ItemBadge({required this.itemId, this.pro = false, super.key});
+  const ItemBadge({
+    required this.itemId,
+    this.pro = false,
+    this.both = false,
+    super.key,
+  });
 
   final String itemId;
   final bool pro;
+  final bool both;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -47,6 +54,12 @@ class ItemBadge extends ConsumerWidget {
     final news = ref.read(newItemsProvider.notifier);
     if (news.isNew(itemId)) {
       news.seen(itemId);
+      if (both && pro) {
+        return const Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [NewBadge(), SizedBox(width: 4), ProBadge()],
+        );
+      }
       return const NewBadge();
     }
     return pro ? const ProBadge() : const SizedBox.shrink();

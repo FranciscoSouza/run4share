@@ -6,7 +6,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
+import 'package:run4share/features/photos/backgrounds.dart';
 import 'package:run4share/features/photos/strava_photos.dart';
+import 'package:run4share/features/photos/template_pictures.dart';
 
 /// Photo IDs for photos chosen in the system picker: `photo:<uuid>`, a
 /// copy in the app's storage (`<documents>/photos/<uuid>.jpg`).
@@ -124,8 +126,12 @@ class DevicePhotoLibrary implements PhotoLibrary {
 }
 
 final photoLibraryProvider = Provider<PhotoLibrary>(
-  (ref) => WithStravaPhotos(
-    DevicePhotoLibrary(ref.watch(photosFolderProvider)),
-    ref.watch(stravaPhotoStoreProvider),
+  (ref) => WithBackgrounds(
+    WithTemplatePictures(
+      WithStravaPhotos(
+        DevicePhotoLibrary(ref.watch(photosFolderProvider)),
+        ref.watch(stravaPhotoStoreProvider),
+      ),
+    ),
   ),
 );

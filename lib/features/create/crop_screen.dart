@@ -6,20 +6,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:run4share/app/app_icons.dart';
 import 'package:run4share/app/material.dart';
-import 'package:run4share/app/router.dart';
 import 'package:run4share/app/theme/app_colors.dart';
 import 'package:run4share/app/theme/app_spacing.dart';
 import 'package:run4share/app/theme/app_theme.dart';
-import 'package:run4share/data/activity_repository.dart';
 import 'package:run4share/data/database.dart';
-import 'package:run4share/features/activities/strava_sync.dart';
 import 'package:run4share/features/analytics/analytics.dart';
 import 'package:run4share/features/create/creation_draft.dart';
 import 'package:run4share/features/editor/sticker_theme.dart';
 import 'package:run4share/features/photos/photo_library.dart';
-import 'package:run4share/features/settings/units.dart';
-import 'package:run4share/features/stickers/extra_sticker_view.dart';
-import 'package:run4share/features/templates/template_info.dart';
+import 'package:run4share/features/templates/template_start.dart';
 import 'package:run4share/l10n/l10n.dart';
 import 'package:run4share/shared/widgets/pills.dart';
 
@@ -32,11 +27,16 @@ class CropScreen extends ConsumerStatefulWidget {
   const CropScreen({
     required this.activityId,
     required this.photoId,
+    this.replace = false,
     super.key,
   });
 
   final int activityId;
   final String photoId;
+
+  /// From the editor: swap the draft's photo in its format, then go back
+  /// (no format choice, no new draft).
+  final bool replace;
 
   @override
   ConsumerState<CropScreen> createState() => _CropScreenState();
@@ -62,7 +62,9 @@ class _CropScreenState extends ConsumerState<CropScreen> {
   Future<void> _load() async {
     final db = ref.read(appDatabaseProvider);
     final template = templateById(ref.read(templateChoiceProvider));
-    final format = template?.format ?? await lastFormat(db);
+    final format = widget.replace
+        ? ref.read(creationDraftProvider)?.format ?? ShareFormat.story
+        : template?.format ?? await lastFormat(db);
     final bytes = await ref
         .read(photoLibraryProvider)
         .preview(widget.photoId, maxSide: cropPreviewMaxSide);
@@ -103,79 +105,23 @@ class _CropScreenState extends ConsumerState<CropScreen> {
     final crop = frame != null && photo != null
         ? fractionalCrop(frame: frame, photo: photo)
         : centreCrop(size, format);
-    final l10n = context.l10n;
-    final db = ref.read(appDatabaseProvider);
+    if (widget.replace) {
+      ref.read(creationDraftProvider.notifier).setPhoto(widget.photoId, crop);
+      context.pop(true);
+      return;
+    }
     final template = templateById(ref.read(templateChoiceProvider));
     ref.track(AnalyticsEvent.formatChosen, {
       'format': format.name,
       'template_id': template?.id ?? 'none',
     });
-    final theme = template?.theme ??
-        themeById(await db.readPreference(themePreference)) ??
-        stickerThemes.first;
-    final (extras, missing) = template == null || template.extras.isEmpty
-        ? (const <ExtraSticker>[], const <String>[])
-        : await _templateExtras(template, l10n);
-    ref.read(creationDraftProvider.notifier).set(
-          CreationDraft(
-            activityId: widget.activityId,
-            photoId: widget.photoId,
-            format: format,
-            crop: crop,
-            themeId: theme.id,
-            // A template places the sticker to suit its picture.
-            sticker: StickerPlacement(
-              center: template?.stickerCenter ?? theme.position,
-            ),
-            style: template?.style ?? const StickerStyle(),
-            extras: extras,
-          ),
-        );
-    await db.writePreference(formatPreference, format.name);
-    if (!mounted) return;
-    final messenger = ScaffoldMessenger.of(context);
-    final editor = context.push(AppRoutes.editor);
-    // One note for whatever the activity couldn't draw.
-    if (missing.isNotEmpty) {
-      messenger.showSnackBar(
-        SnackBar(content: Text(l10n.templateExtraMissing(missing.join(', ')))),
-      );
-    }
-    await editor;
-  }
-
-  /// The template's extras this activity can draw. Strava's streams (heart
-  /// rate, pace, elevation) are fetched first, as the editor would, so a
-  /// chart isn't dropped only because they weren't cached yet.
-  Future<(List<ExtraSticker>, List<String>)> _templateExtras(
-    StoryTemplate template,
-    AppLocalizations l10n,
-  ) async {
-    final repo = ref.read(activityRepositoryProvider);
-    var activity = await repo.byId(widget.activityId);
-    if (activity == null) return (const <ExtraSticker>[], const <String>[]);
-    if (activity.source == ActivitySource.strava) {
-      try {
-        await ref
-            .read(stravaSyncProvider.notifier)
-            .fetchDetails(activity)
-            .timeout(const Duration(seconds: 10));
-      } on Object catch (error) {
-        debugPrint('Template details failed: $error');
-      }
-      activity = await repo.byId(widget.activityId) ?? activity;
-    }
-    final gearId = activity.gearId;
-    final facts = StickerFacts(
-      activity: activity,
-      units: ref.read(unitsProvider),
-      gear: gearId == null ? null : await repo.gearById(gearId),
-    );
-    return templateExtrasFor(
-      template,
-      facts,
-      history: await repo.watchAll().first,
-      l10n: l10n,
+    await startDraft(
+      context,
+      ref,
+      activityId: widget.activityId,
+      photoId: widget.photoId,
+      format: format,
+      crop: crop,
     );
   }
 
@@ -272,29 +218,30 @@ class _CropScreenState extends ConsumerState<CropScreen> {
                       textAlign: TextAlign.center,
                     ),
                   ),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(
-                      AppSpacing.lg,
-                      0,
-                      AppSpacing.lg,
-                      AppSpacing.lg,
-                    ),
-                    child: Row(
-                      children: [
-                        for (final f in ShareFormat.values) ...[
-                          if (f != ShareFormat.values.first)
-                            const SizedBox(width: AppSpacing.md),
-                          Expanded(
-                            child: _FormatCard(
-                              format: f,
-                              selected: f == format,
-                              onTap: () => _setFormat(f),
+                  if (!widget.replace)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(
+                        AppSpacing.lg,
+                        0,
+                        AppSpacing.lg,
+                        AppSpacing.lg,
+                      ),
+                      child: Row(
+                        children: [
+                          for (final f in ShareFormat.values) ...[
+                            if (f != ShareFormat.values.first)
+                              const SizedBox(width: AppSpacing.md),
+                            Expanded(
+                              child: _FormatCard(
+                                format: f,
+                                selected: f == format,
+                                onTap: () => _setFormat(f),
+                              ),
                             ),
-                          ),
+                          ],
                         ],
-                      ],
+                      ),
                     ),
-                  ),
                 ],
               ),
             ),

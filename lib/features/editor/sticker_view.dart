@@ -100,7 +100,7 @@ class StickerView extends StatelessWidget {
         ),
       StickerLayout.pills => _Pills(stats: _stats, data: data, ink: ink),
       StickerLayout.logbook => _Logbook(stats: _stats, data: data, ink: ink),
-      StickerLayout.ticket => _Ticket(data: data, ink: ink),
+      StickerLayout.ticket => _Ticket(stats: _stats, data: data, ink: ink),
     };
 
     if (background != 0) {
@@ -889,8 +889,10 @@ class _DotsPainter extends CustomPainter {
 }
 
 class _Ticket extends StatelessWidget {
-  const _Ticket({required this.data, required this.ink});
+  const _Ticket({required this.stats, required this.data, required this.ink});
 
+  /// The duration when known, after the date.
+  final List<StickerStat> stats;
   final StickerData data;
   final _Ink ink;
 
@@ -920,7 +922,7 @@ class _Ticket extends StatelessWidget {
             ),
             const SizedBox(height: 14),
             Text(
-              data.day,
+              [data.day, for (final stat in stats) stat.value].join(' · '),
               style: ink.label(32).copyWith(letterSpacing: 8),
             ),
           ],

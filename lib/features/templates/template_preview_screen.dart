@@ -13,17 +13,53 @@ import 'package:run4share/l10n/l10n.dart';
 import 'package:run4share/shared/widgets/buttons.dart';
 import 'package:run4share/shared/widgets/pro_badge.dart';
 
-/// What a Popular template looks like, and the three steps to use it.
-class TemplatePreviewScreen extends ConsumerWidget {
+/// What a Popular template looks like, its pictures to choose from, and
+/// the steps to use it. "Use this template" asks whether to keep the
+/// template's picture or choose one from the gallery (Francisco, Dec 2026:
+/// users expected to post the template's picture).
+class TemplatePreviewScreen extends ConsumerStatefulWidget {
   const TemplatePreviewScreen({required this.templateId, super.key});
 
   final String templateId;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<TemplatePreviewScreen> createState() =>
+      _TemplatePreviewScreenState();
+}
+
+class _TemplatePreviewScreenState extends ConsumerState<TemplatePreviewScreen> {
+  /// Index in the template's pictures.
+  int _picture = 0;
+
+  Future<void> _use(StoryTemplate template) async {
+    final isPro = ref.read(isProProvider);
+    final pictures = template.pictures;
+    // Pro without Pro goes to the Pro screen without asking.
+    if (templateLocked(template, isPro: isPro) || pictures.isEmpty) {
+      useTemplate(context, ref, template, isPro: isPro, picture: null);
+      return;
+    }
+    final picture = pictures[_picture.clamp(0, pictures.length - 1)];
+    final choice = await showModalBottomSheet<_PictureChoice>(
+      context: context,
+      showDragHandle: true,
+      builder: (context) => _PictureSheet(picture: picture),
+    );
+    if (choice == null || !mounted) return;
+    useTemplate(
+      context,
+      ref,
+      template,
+      isPro: isPro,
+      picture: choice == _PictureChoice.template ? picture : null,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
-    final template = templateById(templateId);
+    final template = templateById(widget.templateId);
     final back = IconButton(
       icon: const Icon(AppIcons.back, size: 30),
       tooltip: MaterialLocalizations.of(context).backButtonTooltip,
@@ -31,6 +67,10 @@ class TemplatePreviewScreen extends ConsumerWidget {
     );
     if (template == null) return Scaffold(appBar: AppBar(leading: back));
 
+    final pictures = template.pictures;
+    final shown = pictures.isEmpty
+        ? null
+        : pictures[_picture.clamp(0, pictures.length - 1)];
     final steps = [l10n.templateStep1, l10n.templateStep2, l10n.templateStep3];
     // Anyone can look; using a Pro template needs Pro.
     final locked = templateLocked(
@@ -76,7 +116,10 @@ class TemplatePreviewScreen extends ConsumerWidget {
                         ),
                         child: ClipRRect(
                           borderRadius: BorderRadius.circular(AppRadius.card),
-                          child: TemplateCanvas(template: template),
+                          child: TemplateCanvas(
+                            template: template,
+                            picture: shown,
+                          ),
                         ),
                       ),
                     ),
@@ -90,6 +133,33 @@ class TemplatePreviewScreen extends ConsumerWidget {
                     style: theme.textTheme.bodySmall?.copyWith(fontSize: 14),
                     textAlign: TextAlign.center,
                   ),
+                  if (pictures.length > 1) ...[
+                    const SizedBox(height: AppSpacing.lg),
+                    Semantics(
+                      header: true,
+                      child: Text(
+                        l10n.templatePictures,
+                        style: theme.textTheme.titleMedium,
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
+                    Row(
+                      children: [
+                        for (final (i, picture) in pictures.indexed)
+                          Padding(
+                            padding: const EdgeInsets.only(
+                              right: AppSpacing.sm,
+                            ),
+                            child: _PictureTile(
+                              picture: picture,
+                              label: l10n.templatePictureNumber(i + 1),
+                              selected: i == _picture,
+                              onTap: () => setState(() => _picture = i),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ],
                   const SizedBox(height: AppSpacing.lg),
                   for (var i = 0; i < steps.length; i++)
                     Padding(
@@ -131,13 +201,142 @@ class TemplatePreviewScreen extends ConsumerWidget {
               padding: const EdgeInsets.all(AppSpacing.lg),
               child: AppButton(
                 label: l10n.templateUse,
-                onPressed: () => useTemplate(
-                  context,
-                  ref,
-                  template,
-                  isPro: ref.read(isProProvider),
+                onPressed: () => _use(template),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// A 9:16 thumbnail of one of the template's pictures.
+class _PictureTile extends StatelessWidget {
+  const _PictureTile({
+    required this.picture,
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String picture;
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: label,
+      excludeSemantics: true,
+      child: GestureDetector(
+        onTap: onTap,
+        child: Container(
+          width: 56,
+          height: 96,
+          padding: const EdgeInsets.all(2),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(AppRadius.thumb + 2),
+            border: Border.all(
+              color: selected ? theme.colorScheme.primary : Colors.transparent,
+              width: 3,
+            ),
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(AppRadius.thumb - 2),
+            child: Image.asset(
+              templatePicturePath(picture),
+              fit: BoxFit.cover,
+              cacheWidth: 120,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+enum _PictureChoice { template, own }
+
+/// "Which picture?": the template's (straight to the editor) or one from
+/// the gallery (pick, then crop).
+class _PictureSheet extends StatelessWidget {
+  const _PictureSheet({required this.picture});
+
+  final String picture;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    Widget option({
+      required Widget leading,
+      required String title,
+      required String subtitle,
+      required _PictureChoice value,
+    }) =>
+        ListTile(
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.lg,
+            vertical: AppSpacing.xs,
+          ),
+          leading: leading,
+          title: Text(title, style: theme.textTheme.titleMedium),
+          subtitle: Text(subtitle),
+          onTap: () => Navigator.of(context).pop(value),
+        );
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.only(bottom: AppSpacing.md),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.lg,
+                0,
+                AppSpacing.lg,
+                AppSpacing.sm,
+              ),
+              child: Text(
+                l10n.templateWhichPicture,
+                style: theme.textTheme.headlineSmall,
+              ),
+            ),
+            option(
+              leading: ClipRRect(
+                borderRadius: BorderRadius.circular(AppRadius.thumb - 2),
+                child: Image.asset(
+                  templatePicturePath(picture),
+                  width: 40,
+                  height: 70,
+                  fit: BoxFit.cover,
+                  cacheWidth: 90,
                 ),
               ),
+              title: l10n.templateUseItsPicture,
+              subtitle: l10n.templateUseItsPictureHint,
+              value: _PictureChoice.template,
+            ),
+            option(
+              leading: Container(
+                width: 40,
+                height: 70,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: theme.colorScheme.surfaceContainerHighest,
+                  borderRadius: BorderRadius.circular(AppRadius.thumb - 2),
+                ),
+                child: const Icon(AppIcons.image),
+              ),
+              title: l10n.templateUseMyPhoto,
+              subtitle: l10n.templateUseMyPhotoHint,
+              value: _PictureChoice.own,
             ),
           ],
         ),

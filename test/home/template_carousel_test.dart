@@ -58,15 +58,20 @@ void main() {
     await launch(tester);
     showing('Sunrise Half', 'Run · Pace');
     await swipe(tester);
+    showing('Gym Hour', 'Workout · Calories as food');
+    await swipe(tester);
     showing('Summit Day', 'Hike · Elevation · Pro');
     await swipe(tester);
     showing('Mountain Climb', 'Ride · Route · Pro');
+    await swipe(tester);
+    showing('Studio Flow', 'Workout · Heart rate · Pro');
     await swipe(tester);
     showing('Night Run', 'Run · Heart rate · Pro');
   });
 
   testWidgets('with Pro the what line drops "Pro"', (tester) async {
     await launch(tester, pro: true);
+    await swipe(tester);
     await swipe(tester);
     showing('Summit Day', 'Hike · Elevation');
   });
@@ -76,10 +81,10 @@ void main() {
   ) async {
     await launch(tester);
     await tapNext(tester);
-    showing('Summit Day', 'Hike · Elevation · Pro');
+    showing('Gym Hour', 'Workout · Calories as food');
     expect(find.byType(TemplatePreviewScreen), findsNothing);
 
-    await tester.tap(find.bySemanticsLabel(RegExp('^Summit Day, ')).first);
+    await tester.tap(find.bySemanticsLabel(RegExp('^Gym Hour, ')).first);
     await tester.pumpAndSettle();
     expect(find.byType(TemplatePreviewScreen), findsOneWidget);
   });
@@ -98,7 +103,11 @@ void main() {
     await tester.tap(find.bySemanticsLabel(RegExp('^Sunrise Half, ')).first);
     await tester.pumpAndSettle();
     expect(find.byType(TemplatePreviewScreen), findsOneWidget);
+    // Which picture: the template's, or one from the gallery.
     await tester.tap(find.text('Use this template'));
+    await tester.pumpAndSettle();
+    expect(find.text('Which picture?'), findsOneWidget);
+    await tester.tap(find.text("Use the template's picture"));
     await tester.pumpAndSettle();
     expect(find.byType(TemplateActivityScreen), findsOneWidget);
   });
@@ -107,6 +116,7 @@ void main() {
     tester,
   ) async {
     await launch(tester);
+    await swipe(tester);
     await swipe(tester);
     await tester.tap(find.bySemanticsLabel(RegExp('^Summit Day, ')).first);
     await tester.pumpAndSettle();
@@ -119,7 +129,7 @@ void main() {
     await launch(tester);
     await tester.pump(const Duration(seconds: 5));
     await tester.pumpAndSettle();
-    showing('Summit Day', 'Hike · Elevation · Pro');
+    showing('Gym Hour', 'Workout · Calories as food');
   });
 
   testWidgets('a touch pauses it for 10 s', (tester) async {
@@ -132,7 +142,7 @@ void main() {
     showing('Sunrise Half', 'Run · Pace');
     await tester.pump(const Duration(seconds: 10));
     await tester.pumpAndSettle();
-    showing('Summit Day', 'Hike · Elevation · Pro');
+    showing('Gym Hour', 'Workout · Calories as food');
   });
 
   for (final (name, features) in const [

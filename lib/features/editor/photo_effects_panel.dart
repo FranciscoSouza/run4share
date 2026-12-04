@@ -22,6 +22,7 @@ class PhotoEffectsPanel extends StatelessWidget {
     required this.isPro,
     required this.onChoose,
     required this.onClose,
+    required this.onReplace,
     super.key,
   });
 
@@ -31,6 +32,9 @@ class PhotoEffectsPanel extends StatelessWidget {
   final bool isPro;
   final ValueChanged<PhotoEffect> onChoose;
   final VoidCallback onClose;
+
+  /// "Choose from my photos": swap the picture, keep the stickers.
+  final VoidCallback onReplace;
 
   static const _tile = 92.0;
 
@@ -60,6 +64,11 @@ class PhotoEffectsPanel extends StatelessWidget {
             children: [
               Text(l10n.editorPhoto, style: theme.textTheme.headlineSmall),
               const Spacer(),
+              TextButton.icon(
+                icon: const Icon(AppIcons.image, size: 20),
+                label: Text(l10n.templateUseMyPhoto),
+                onPressed: onReplace,
+              ),
               IconButton(
                 icon: const Icon(AppIcons.down),
                 tooltip: MaterialLocalizations.of(context).closeButtonTooltip,

@@ -98,6 +98,21 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
     );
   }
 
+  /// The user's own photo under the same stickers: the system picker,
+  /// then the crop step in this format; the canvas reloads on return.
+  Future<void> _replacePhoto() async {
+    final photos = ref.read(photoLibraryProvider);
+    final id = await photos.pick();
+    if (id == null || !mounted) return;
+    final replaced = await context.push<bool>(AppRoutes.cropReplace(id));
+    final draft = ref.read(creationDraftProvider);
+    if (replaced != true || draft == null || !mounted) return;
+    ref.track(AnalyticsEvent.photoReplaced);
+    setState(() {
+      _photo = photos.preview(draft.photoId, maxSide: cropPreviewMaxSide);
+    });
+  }
+
   /// A tap on something Pro without Pro: count it, open the Pro screen.
   void _proGate(String feature) {
     ref.track(AnalyticsEvent.proGate, {'feature': feature});
@@ -407,6 +422,7 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
                                         .used(effectNewId(effect));
                                   },
                                   onClose: () => setState(() => _panel = null),
+                                  onReplace: _replacePhoto,
                                 ),
                               _Panel.textColour => TextColourPanel(
                                   selected: _selectedColour(draft),

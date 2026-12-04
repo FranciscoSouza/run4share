@@ -88,7 +88,20 @@ void main() {
       ),
     );
     expect(find.text('THURSDAY'), findsOneWidget);
-    expect(find.text('NOV 12, 2026'), findsOneWidget);
+    // The duration joins the date when known (Dec 2026).
+    expect(find.textContaining(RegExp(r'^NOV 12, 2026 · \d')), findsOneWidget);
     expect(find.byType(Icon), findsOneWidget);
+  });
+
+  testWidgets('Big Time: the duration, big, for any activity', (
+    tester,
+  ) async {
+    final data = stickerDataFor(
+      activity(sportType: 'WeightTraining', distance: null),
+      format('en'),
+    );
+    await draw(tester, 'big-time', data);
+    expect(find.text('WORKOUT · THURSDAY'), findsOneWidget);
+    expect(data.stats[Metric.time], isNotNull);
   });
 }

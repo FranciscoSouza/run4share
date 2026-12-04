@@ -60,22 +60,28 @@ bool templateLocked(StoryTemplate template, {required bool isPro}) =>
     template.pro && !isPro;
 
 /// "Use this template": Pro without Pro → the Pro screen, else choosing
-/// an activity. One rule for Home and the preview.
+/// an activity, then straight to the editor on [picture] (one of the
+/// template's pictures), or through the gallery and crop when null.
 void useTemplate(
   BuildContext context,
   WidgetRef ref,
   StoryTemplate template, {
   required bool isPro,
+  required String? picture,
 }) {
   final locked = templateLocked(template, isPro: isPro);
   ref.track(
     locked ? AnalyticsEvent.proGate : AnalyticsEvent.templateUse,
     locked
         ? {'feature': 'template:${template.id}'}
-        : {'template_id': template.id},
+        : {
+            'template_id': template.id,
+            'which': picture == null ? 'own' : 'template',
+          },
   );
   if (!locked) {
     ref.read(newItemsProvider.notifier).used(templateNewId(template.id));
+    ref.read(templatePictureProvider.notifier).choose(picture);
   }
   unawaited(
     context.push(

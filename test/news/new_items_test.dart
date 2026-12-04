@@ -159,7 +159,9 @@ void main() {
       expect(NewItemsRecord.parse(null).since, isEmpty);
     });
 
-    testWidgets('See all: NEW wins over PRO on the tile', (tester) async {
+    testWidgets('See all: a new Pro template shows NEW and PRO', (
+      tester,
+    ) async {
       await tester.pumpApp(
         overrides: [
           ...baseOverrides(),
@@ -175,10 +177,19 @@ void main() {
             of: find.byType(TemplatesScreen),
             matching: find.text(text),
           );
-      // Sunrise Half (free) and Summit Day (Pro) are new.
+      Finder inTile(String name, String text) => find.descendant(
+            of: find.bySemanticsLabel(RegExp('^$name, ')),
+            matching: find.text(text),
+          );
+      // Sunrise Half (free) and Summit Day (Pro) are new: NEW, and PRO
+      // beside it on the Pro one (Francisco, Dec 2026).
+      expect(inTile('Sunrise Half', 'NEW'), findsOneWidget);
+      expect(inTile('Sunrise Half', 'PRO'), findsNothing);
+      expect(inTile('Summit Day', 'NEW'), findsOneWidget);
+      expect(inTile('Summit Day', 'PRO'), findsOneWidget);
+      // Another Pro template still says PRO.
+      expect(inTile('Mountain Climb', 'PRO'), findsOneWidget);
       expect(inGrid('NEW'), findsNWidgets(2));
-      // Five Pro templates, one of them now showing NEW instead.
-      expect(inGrid('PRO'), findsNWidgets(4));
     });
   });
 }

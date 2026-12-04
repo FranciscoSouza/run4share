@@ -840,6 +840,23 @@ https://claude.ai/artifact/PuoCZjJMdE22p9dZHuxJ7r. Not committed yet.
   gained `extras`). Event `route_open`; `photo_picked` from
   `route_background` / `route_picture`. No map tiles (no provider).
 
+**Release 1.0.0 (2) (4 Dec 2026):** Francisco chose to replace the
+approved-but-unreleased 1.0.0 (1) with everything since (phases 21–27
+and the template work): same version, build 2 (`1.0.0+2`). `main`
+fast-forwarded and pushed (privacy policy with analytics now public).
+His steps: `docs/release-1.0.0-2.md` (App Privacy / Data safety first,
+cancel the pending 1.0 release, attach build 2, resubmit; Play closed
+test gets versionCode 2).
+- The iOS archive builds, but Xcode had no Apple account signed in, so
+  the App Store export failed ("No Accounts"): Francisco signs in and
+  distributes from Organizer.
+- Crashlytics symbol upload failed in `flutter build ipa` (its script
+  lives in `build/ios/SourcePackages`, not the archive's BUILD_DIR); the
+  Run Script phase now looks there too.
+- The AAB build prints "failed to strip debug symbols"; the bundle is
+  produced, signed with the upload key, and its .so files are stripped
+  sizes (libflutter ~11 MB).
+
 ## Decisions already taken (do not reopen without asking)
 
 - Clean start: nothing from `~/development/src/run_sharing` (older

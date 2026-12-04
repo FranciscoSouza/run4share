@@ -111,7 +111,7 @@ void main() {
         expect(find.text(text), findsOneWidget, reason: text);
       }
 
-      await tester.scrollUntilVisible(find.text('run4share 1.0.0'), 200);
+      await tester.scrollUntilVisible(find.text('run4share 1.0.1'), 200);
       expect(find.text('ABOUT'), findsOneWidget);
       expect(find.text('Privacy policy'), findsOneWidget);
     });

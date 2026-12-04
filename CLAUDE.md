@@ -840,16 +840,18 @@ https://claude.ai/artifact/PuoCZjJMdE22p9dZHuxJ7r. Not committed yet.
   gained `extras`). Event `route_open`; `photo_picked` from
   `route_background` / `route_picture`. No map tiles (no provider).
 
-**Release 1.0.0 (2) (4 Dec 2026):** Francisco chose to replace the
-approved-but-unreleased 1.0.0 (1) with everything since (phases 21–27
-and the template work): same version, build 2 (`1.0.0+2`). `main`
-fast-forwarded and pushed (privacy policy with analytics now public).
-His steps: `docs/release-1.0.0-2.md` (App Privacy / Data safety first,
-cancel the pending 1.0 release, attach build 2, resubmit; Play closed
-test gets versionCode 2).
-- The iOS archive builds, but Xcode had no Apple account signed in, so
-  the App Store export failed ("No Accounts"): Francisco signs in and
-  distributes from Organizer.
+**Release 1.0.1 (3) (4 Dec 2026):** Francisco wanted the approved,
+unreleased 1.0.0 (1) replaced by everything since (phases 21–27 and the
+template work). App Store Connect showed no Cancel / Developer Reject for
+*Pending Developer Release*, and a build's version must match the store
+version, so: release 1.0 (1), then submit **1.0.1 (3)** as an update.
+1.0.0 (2) was uploaded too and only serves TestFlight. `main` pushed
+(privacy policy with analytics public). Steps: `docs/release-1.0.1.md`;
+What's New in `store/app-store/metadata/<locale>/release_notes.txt`.
+- Uploads from this Mac work once Xcode is signed in: archive with
+  `flutter build ipa`, then `xcodebuild -exportArchive` with
+  `destination` `upload` and `-allowProvisioningUpdates` (outside the
+  sandbox).
 - Crashlytics symbol upload failed in `flutter build ipa` (its script
   lives in `build/ios/SourcePackages`, not the archive's BUILD_DIR); the
   Run Script phase now looks there too.

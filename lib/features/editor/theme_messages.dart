@@ -4,8 +4,14 @@ import 'package:run4share/l10n/l10n.dart';
 /// "No heart rate in this activity", for a theme that needs [missing].
 String themeMissingMessage(AppLocalizations l10n, Metric missing) =>
     switch (missing) {
-      Metric.distance || Metric.rate => l10n.themeNeedsDistance,
-      Metric.heartRate || Metric.effort => l10n.themeNeedsHeartRate,
+      Metric.distance ||
+      Metric.rate ||
+      Metric.bestRate =>
+        l10n.themeNeedsDistance,
+      Metric.heartRate ||
+      Metric.maxHeartRate ||
+      Metric.effort =>
+        l10n.themeNeedsHeartRate,
       Metric.calories => l10n.themeNeedsCalories,
       Metric.time || Metric.elevation => l10n.themeNeedsDistance,
     };
@@ -17,8 +23,8 @@ String themeMetricNames(AppLocalizations l10n, StickerTheme theme) {
       switch (metric) {
         Metric.distance => l10n.metricDistance,
         Metric.time => l10n.metricTime,
-        Metric.rate => l10n.metricPace,
-        Metric.heartRate => l10n.metricHeartRate,
+        Metric.rate || Metric.bestRate => l10n.metricPace,
+        Metric.heartRate || Metric.maxHeartRate => l10n.metricHeartRate,
         Metric.calories => l10n.metricCalories,
         Metric.elevation => l10n.metricElevation,
         Metric.effort => l10n.metricEffort,

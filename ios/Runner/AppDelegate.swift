@@ -3,6 +3,8 @@ import UIKit
 
 @main
 @objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
+  private var videoChannel: VideoChannel?
+
   override func application(
     _ application: UIApplication,
     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
@@ -14,6 +16,31 @@ import UIKit
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
     guard let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "Run4shareSystem")
     else { return }
+    videoChannel = VideoChannel(messenger: registrar.messenger())
+    let subjects = FlutterMethodChannel(
+      name: "run4share/subject",
+      binaryMessenger: registrar.messenger()
+    )
+    subjects.setMethodCallHandler { call, result in
+      guard call.method == "find", let args = call.arguments as? [String: Any],
+        let rgba = (args["rgba"] as? FlutterStandardTypedData)?.data,
+        let width = args["width"] as? Int, let height = args["height"] as? Int
+      else {
+        result(FlutterMethodNotImplemented)
+        return
+      }
+      DispatchQueue.global(qos: .userInitiated).async {
+        let answer: Any?
+        do {
+          answer = try SubjectFinder.find(rgba: rgba, width: width, height: height)
+            .map { FlutterStandardTypedData(bytes: $0) }
+        } catch {
+          answer = FlutterError(
+            code: "failed", message: error.localizedDescription, details: nil)
+        }
+        DispatchQueue.main.async { result(answer) }
+      }
+    }
     // Same channel as Android's MainActivity (lib/app/system.dart and
     // lib/features/share/share_actions.dart).
     let channel = FlutterMethodChannel(

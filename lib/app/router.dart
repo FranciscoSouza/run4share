@@ -8,9 +8,12 @@ import 'package:run4share/features/create/crop_screen.dart';
 import 'package:run4share/features/create/route_background_screen.dart';
 import 'package:run4share/features/creations/creation_detail_screen.dart';
 import 'package:run4share/features/creations/creations_screen.dart';
+import 'package:run4share/features/depth/touch_up_screen.dart';
 import 'package:run4share/features/editor/editor_screen.dart';
 import 'package:run4share/features/home/home_screen.dart';
 import 'package:run4share/features/invite/invite_screen.dart';
+import 'package:run4share/features/lab/lab.dart';
+import 'package:run4share/features/lab/video_trial_screen.dart';
 import 'package:run4share/features/onboarding/onboarding.dart';
 import 'package:run4share/features/onboarding/onboarding_screen.dart';
 import 'package:run4share/features/photos/photo_step_screen.dart';
@@ -22,12 +25,23 @@ import 'package:run4share/features/strava/connect_strava_screen.dart';
 import 'package:run4share/features/templates/template_activity_screen.dart';
 import 'package:run4share/features/templates/template_preview_screen.dart';
 import 'package:run4share/features/templates/templates_screen.dart';
+import 'package:run4share/features/video/own_video_finish_screen.dart';
+import 'package:run4share/features/video/own_video_moment_screen.dart';
+import 'package:run4share/features/video/own_video_pick_screen.dart';
+import 'package:run4share/features/video/own_video_stats_screen.dart';
+import 'package:run4share/features/video/video_activity_screen.dart';
+import 'package:run4share/features/video/video_preview_screen.dart';
+import 'package:run4share/features/video/video_share_screen.dart';
 
 /// Route paths, so screens never spell them out.
 abstract final class AppRoutes {
   static const activities = '/activities';
   static const creations = '/creations';
   static const settings = '/settings';
+
+  /// Laboratory only.
+  static const videoTrial = '/lab/video';
+
   static const connectStrava = '/connect/strava';
   static const newActivity = '/activity/new';
   static String editActivity(int id) => '/activity/$id/edit';
@@ -40,6 +54,9 @@ abstract final class AppRoutes {
   static String cropPicked(int activityId, String photoId) =>
       '/create/$activityId/crop/${Uri.encodeComponent(photoId)}';
   static const editor = '/create/editor';
+
+  /// Painting the cut-out by hand; pops back to the editor.
+  static const touchUp = '/create/editor/touch-up';
 
   /// The activity's route on a background of the user's choice.
   static String routeBackground(int activityId) => '/create/$activityId/route';
@@ -58,6 +75,21 @@ abstract final class AppRoutes {
   /// Every template (Home's See all).
   static const templates = '/templates';
   static String templateActivity(String id) => '/template/$id/activity';
+
+  /// The draft as an MP4: a video template, or a photo that moves.
+  static const videoShare = '/create/video';
+
+  /// A video template, and choosing its activity; then the editor.
+  static String video(String id) => '/video/$id';
+  static String videoActivity(String id) => '/video/$id/activity';
+
+  /// The user's own clip with their stats: the activity, the system
+  /// picker, then the steps with the clip in `ownVideoProvider`.
+  static const ownVideo = '/own-video';
+  static String ownVideoPick(int activityId) => '/own-video/pick/$activityId';
+  static const ownVideoMoment = '/own-video/moment';
+  static const ownVideoStats = '/own-video/stats';
+  static const ownVideoFinish = '/own-video/finish';
 
   /// The introduction; extra `true` replays it from Settings.
   static const onboarding = '/welcome';
@@ -118,6 +150,12 @@ final routerProvider = Provider<GoRouter>((ref) {
         parentNavigatorKey: _rootKey,
         builder: (context, state) => const SettingsScreen(),
       ),
+      if (labVisible)
+        GoRoute(
+          path: AppRoutes.videoTrial,
+          parentNavigatorKey: _rootKey,
+          builder: (context, state) => const VideoTrialScreen(),
+        ),
       GoRoute(
         path: AppRoutes.newActivity,
         parentNavigatorKey: _rootKey,
@@ -136,6 +174,11 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => const EditorScreen(),
       ),
       GoRoute(
+        path: AppRoutes.touchUp,
+        parentNavigatorKey: _rootKey,
+        builder: (context, state) => const TouchUpScreen(),
+      ),
+      GoRoute(
         path: AppRoutes.pro,
         parentNavigatorKey: _rootKey,
         builder: (context, state) => const ProScreen(),
@@ -149,6 +192,11 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: AppRoutes.share,
         parentNavigatorKey: _rootKey,
         builder: (context, state) => const ShareScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.videoShare,
+        parentNavigatorKey: _rootKey,
+        builder: (context, state) => const VideoShareScreen(),
       ),
       GoRoute(
         path: '/saved/:id',
@@ -176,6 +224,47 @@ final routerProvider = Provider<GoRouter>((ref) {
             builder: (context, state) => TemplateActivityScreen(
               templateId: state.pathParameters['id']!,
             ),
+          ),
+        ],
+      ),
+      GoRoute(
+        path: AppRoutes.ownVideo,
+        parentNavigatorKey: _rootKey,
+        builder: (context, state) => const OwnVideoActivityScreen(),
+      ),
+      GoRoute(
+        path: '/own-video/pick/:activityId',
+        parentNavigatorKey: _rootKey,
+        builder: (context, state) => OwnVideoPickScreen(
+          activityId: int.tryParse(state.pathParameters['activityId']!) ?? 0,
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.ownVideoMoment,
+        parentNavigatorKey: _rootKey,
+        builder: (context, state) => const OwnVideoMomentScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.ownVideoStats,
+        parentNavigatorKey: _rootKey,
+        builder: (context, state) => const OwnVideoStatsScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.ownVideoFinish,
+        parentNavigatorKey: _rootKey,
+        builder: (context, state) => const OwnVideoFinishScreen(),
+      ),
+      GoRoute(
+        path: '/video/:id',
+        parentNavigatorKey: _rootKey,
+        builder: (context, state) =>
+            VideoPreviewScreen(templateId: state.pathParameters['id']!),
+        routes: [
+          GoRoute(
+            path: 'activity',
+            parentNavigatorKey: _rootKey,
+            builder: (context, state) =>
+                VideoActivityScreen(templateId: state.pathParameters['id']!),
           ),
         ],
       ),

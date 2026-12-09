@@ -35,17 +35,20 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  Finder chip(String text) => find.textContaining(RegExp('^$text  \\d'));
+  Finder chip(String text) => find.descendant(
+        of: find.byType(ChoiceChip),
+        matching: find.text(text),
+      );
 
-  test('counts: sports present, forms order, other as Workout', () {
+  test('sports present, once each, forms order, other as Workout', () {
     expect(
-      sportCounts([
+      sportsIn([
         SportKind.workout,
         SportKind.run,
         SportKind.other,
         SportKind.run,
       ]),
-      {SportKind.run: 2, SportKind.workout: 2},
+      [SportKind.run, SportKind.workout],
     );
   });
 
@@ -59,9 +62,8 @@ void main() {
     ]);
     await tester.showOnHome(chip('Workout'));
     expect(chip('All'), findsOneWidget);
-    expect(find.text('All  3'), findsOneWidget);
-    expect(find.text('Run  2'), findsOneWidget);
-    expect(find.text('Workout  1'), findsOneWidget);
+    expect(chip('Run'), findsOneWidget);
+    expect(chip('Workout'), findsOneWidget);
     expect(chip('Ride'), findsNothing, reason: 'no rides in the list');
 
     await tester.tap(chip('Workout'));

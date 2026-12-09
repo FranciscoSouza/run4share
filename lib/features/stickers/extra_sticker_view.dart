@@ -8,6 +8,7 @@ import 'package:run4share/app/theme/app_text.dart';
 import 'package:run4share/data/database.dart';
 import 'package:run4share/features/create/creation_draft.dart';
 import 'package:run4share/features/editor/story_canvas.dart';
+import 'package:run4share/features/editor/surface.dart';
 import 'package:run4share/features/settings/units.dart';
 import 'package:run4share/features/stickers/chart_data.dart';
 import 'package:run4share/features/stickers/data_sticker_views.dart';
@@ -389,16 +390,25 @@ class _SealPainter extends CustomPainter {
 
 /// The draft's extra stickers as canvas items, for the editor and the
 /// export alike.
-List<CanvasItem> extraItems(CreationDraft draft, StickerFacts facts) => [
+List<CanvasItem> extraItems(
+  CreationDraft draft,
+  StickerFacts facts, {
+  double opacity = 1,
+}) =>
+    [
       for (final extra in draft.extras)
         CanvasItem(
           id: extra.id,
           placement: extra.placement,
-          child: ExtraStickerView(
-            kind: extra.kind,
-            value: extra.value,
-            facts: facts,
-            colour: extra.colour,
+          loops: extra.kind == ExtraKind.route,
+          child: Opacity(
+            opacity: opacity,
+            child: ExtraStickerView(
+              kind: extra.kind,
+              value: extra.value,
+              facts: facts,
+              colour: surfaceColour(extra.placement.surface, extra.colour),
+            ),
           ),
         ),
     ];

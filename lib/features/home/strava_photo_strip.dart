@@ -30,8 +30,7 @@ bool _hasRoute(Activity activity) {
 /// Whether [activity]'s card shows the row.
 bool hasPhotoRow(Activity activity) =>
     _hasRoute(activity) ||
-    (activity.source == ActivitySource.strava &&
-        photosOf(activity).isNotEmpty);
+    (activity.source == ActivitySource.strava && photosOf(activity).isNotEmpty);
 
 class StravaPhotoStrip extends ConsumerWidget {
   const StravaPhotoStrip({required this.activity, super.key});

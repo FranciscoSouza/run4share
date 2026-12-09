@@ -12,6 +12,7 @@ import 'package:run4share/app/theme/app_theme.dart';
 import 'package:run4share/data/creation_repository.dart';
 import 'package:run4share/data/database.dart';
 import 'package:run4share/features/analytics/analytics.dart';
+import 'package:run4share/features/depth/subject_segmenter.dart';
 import 'package:run4share/features/health/health_hub.dart';
 import 'package:run4share/features/home/home_screen.dart';
 import 'package:run4share/features/lab/lab.dart';
@@ -22,10 +23,13 @@ import 'package:run4share/features/pro/pro_store.dart';
 import 'package:run4share/features/share/share_actions.dart';
 import 'package:run4share/features/strava/strava_config.dart';
 import 'package:run4share/features/strava/strava_session_store.dart';
+import 'package:run4share/features/video/clip_view.dart';
+import 'package:run4share/features/video/loop_clock.dart';
 import 'package:run4share/l10n/app_localizations.dart';
 import 'package:run4share/shared/widgets/grouped_list.dart';
 
 import '../analytics/fake_analytics.dart';
+import '../depth/fake_segmenter.dart';
 import '../health/fake_health_hub.dart';
 import '../pro/fake_pro_store.dart';
 import '../share/fake_share_actions.dart';
@@ -41,6 +45,8 @@ const testStravaConfig = StravaConfig(
 
 /// Overrides every test needs: no platform storage, a known Strava config.
 List<Override> baseOverrides({
+  ValueChanged<VideoClip>? onClip,
+  bool scenesMove = false,
   MemoryStravaSessionStore? store,
   StravaConfig config = testStravaConfig,
   LabStore? lab,
@@ -50,6 +56,7 @@ List<Override> baseOverrides({
   SystemActions? system,
   ProStore? pro,
   HealthHub? hub,
+  SubjectSegmenter? segmenter,
   bool onboardingDone = true,
   Analytics? analytics,
   bool? analyticsConsent = false,
@@ -76,10 +83,21 @@ List<Override> baseOverrides({
       stravaPhotosFolderProvider.overrideWithValue(
         () async => Directory.systemTemp.createTempSync('strava_photos'),
       ),
+      // Scenes that loop forever would never settle.
+      scenesMoveProvider.overrideWithValue(scenesMove),
+      // No video player in tests.
+      clipViewProvider.overrideWithValue((clip) {
+        onClip?.call(clip);
+        return ColoredBox(
+          key: ValueKey(clip.path),
+          color: const Color(0xFF557799),
+        );
+      }),
       shareActionsProvider.overrideWithValue(share ?? FakeShareActions()),
       systemActionsProvider.overrideWithValue(system ?? FakeSystemActions()),
       proStoreProvider.overrideWithValue(pro ?? FakeProStore()),
       healthHubProvider.overrideWithValue(hub ?? FakeHealthHub()),
+      subjectSegmenterProvider.overrideWithValue(segmenter ?? FakeSegmenter()),
     ];
 
 /// A fresh in-memory database.
@@ -133,6 +151,7 @@ extension PumpApp on WidgetTester {
   Future<void> pumpApp({
     Locale? locale,
     List<Override>? overrides,
+    bool settle = true,
   }) async {
     _usePhone();
     await pumpWidget(
@@ -141,7 +160,7 @@ extension PumpApp on WidgetTester {
         child: App(locale: locale),
       ),
     );
-    await pumpAndSettle();
+    if (settle) await pumpAndSettle();
   }
 
   /// Pumps a single widget with the app's theme and l10n around it.

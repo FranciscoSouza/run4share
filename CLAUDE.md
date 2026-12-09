@@ -864,6 +864,167 @@ What's New in `store/app-store/metadata/<locale>/release_notes.txt`.
   produced, signed with the upload key, and its .so files are stripped
   sizes (libflutter ~11 MB).
 
+**Phase 29 status (your own video), trial only:** on `phase-29-video`,
+not committed (8 Dec 2026), from `docs/depth_video_plan.md`; Francisco
+approved the design canvas
+(https://claude.ai/artifact/PxNLnHbAmVgbz6cL2SK89W). The phase's screens
+are not started: they wait for the trial's result on both phones.
+- `VideoExporter` (`lib/features/video/`, channel `run4share/video`):
+  trims, crops, lays one transparent PNG (drawn by `StoryCanvas`) over a
+  clip; H.264 MP4, 30 fps, SDR. iPhone: AVFoundation
+  (`VideoExporter.swift`, `VideoChannel.swift`); Android: Media3 1.11.1
+  (`VideoExporter.kt`).
+- Settings › Laboratory › Video trial (`video_trial_screen.dart`, English
+  only, not in store builds): picks a clip, exports its first 15 s, shows
+  the time taken, saves or shares it.
+- `tool/video/check_export.sh <folder>` runs the iPhone exporter on
+  made-up clips on the Mac; `tool/video/device_check.dart` runs the app's
+  exporter on them in a simulator or emulator.
+- Checked: all six clips (rotated, landscape, 4K 60, HDR, silent) in the
+  iPhone simulator. Android emulator: all but HDR, which fails there
+  (cause not known; try on the Galaxy). The emulator's H.264 decoder also
+  loses B-frames, so its frame counts are not a guide.
+
+**Phase 29, video templates (8 Dec 2026):** code done on
+`phase-29-video`, not committed; installed on Francisco's iPhone, not
+confirmed yet.
+- Seven scenes drawn by Flutter (`lib/features/video/scenes.dart`, 360x640
+  design units) with the user's figures inside them; no video files ship.
+  `paintVideoTemplate` draws previews and the export: 6 s, 1080x1920,
+  30 fps, no sound, raw frames to the native `FrameWriter` (Swift and
+  Kotlin, channel `run4share/video`).
+- Free: only Above the Clouds and Lift Off (Francisco, 8 Dec 2026); every
+  other video is Pro. NEW tags `video:<id>` at version 2.1.0.
+- Templates screen: Videos | Photos, opening on Videos. Flow: preview → activity → editor →
+  share (`/video/:id`, `/activity`; see the editor section below). Messages show in the
+  line above the buttons, not a snackbar. Kept in My Creations.
+- Home carousel mixes both (`featuredCards`, 15 cards, Above the Clouds
+  first); only the centred video plays; a video stays 7 s, a photo 5 s.
+- Sport filter shows names only, no counts, on Home too (Francisco).
+- Tests: scenes stand still (`scenesMoveProvider`); with them moving,
+  `pumpAndSettle` runs until the carousel reaches a photo.
+- iPhone files are stored darker than Android's on purpose: Apple's
+  encoder converts sRGB to its Rec. 709 curve and its players undo it.
+- `tool/video/device_check.dart` makes all seven on a device;
+  `tool/preview/video_preview_test.dart` renders the scenes.
+
+**Phase 29, your own video (8 Dec 2026):** code done on `phase-29-video`,
+not committed; walked through in the iPhone simulator, not confirmed on a
+phone yet.
+- Flow (`lib/features/video/own_video_*`): activity → system picker →
+  Choose the moment (trim to 15 s, crop, 9:16 / 4:5 / 1:1, sound) → Your
+  stats → export, save, share. State in `ownVideoProvider`. Starts from
+  the card on top of Templates › Videos, or by picking a video after
+  tapping an activity on Home (photo templates still offer photos only).
+- Whole-workout figures (next section), each its own sticker. Figures and the
+  neon route are free; Splits and the HR chart are Pro, as on photos.
+- My Creations: no schema change; a video is an `.mp4` with a `.jpg` still
+  beside it (`CreationKind.isVideo`). Share again and Delete, no Edit.
+- `forgetPickedClips` (start-up) deletes clips left by the picker; the
+  privacy policy says so.
+- Android gotchas: `useAndroidPhotoPicker()` in `main()` (else Android 15
+  and older open the file browser); the overlay PNG is decoded with
+  `inPremultiplied = false` because Media3 multiplies by alpha itself.
+- `AppButton` shrinks a label that doesn't fit; `AppShell` sets dark
+  status-bar icons (coming back from a dark screen left them white).
+- Home carousel: `featuredVideos` places the videos, never two in a row.
+- Still to do: Edit again for videos, HDR clips on the Galaxy.
+
+**No live stats (Francisco, 8 Dec 2026):** live figures and Match your clip
+were built and then removed: own videos always show the whole workout. The
+clip's filming time is no longer read. Don't bring them back unasked.
+- Your stats offers everything the activity has: distance, time, pace or
+  speed, average HR, climb, calories, Effort, max HR and best pace (top
+  speed on rides), the last two from the recording (`videoStickerData`);
+  route; splits, HR, pace and elevation charts and shoe (Pro). The first
+  five offered at the start are unchanged.
+- `VideoJob.overlays` still takes several PNGs: Count up needs them.
+
+**Phase 30a, Motion (8 Dec 2026):** code done on `phase-29-video`, not
+committed; Francisco approved it on his iPhone, except the wording of
+"Behind the clouds" (now "Behind bright areas", with a how-to line when
+it's on). This is own videos; photos and templates: next section.
+- Your stats › Motion (`motion_panel.dart`): Count up, Fade in, Still (the
+  default), when the stats appear (whole seconds), Behind bright areas. Pro
+  (plan's Q2), tried by everyone; Share asks, or offers "Without motion".
+- `video_motion.dart` is the timing for preview and export. Count up runs
+  the first of distance, time, climb, heart rate, then the others appear:
+  one PNG per frame for 2 s (`overlayMoments`). Fading is done by the native exporters.
+- Behind bright areas (`clouds` in code): bright, pale pixels drawn again
+  over the stickers. The weights and limits are in three places and must
+  stay equal: `video_motion.dart` (preview), `VideoExporter.swift`,
+  `Stickers.kt`. To be tuned on real sky clips.
+- Checked: `tool/video/check_export.sh` (iPhone exporter on the Mac) and
+  tests. The Android side only compiles.
+
+**Template videos in the editor, photos that move (8 Dec 2026):** code
+done on `phase-29-video`, not committed; Francisco approved it on his
+iPhone. Francisco asked for themes, stickers, data and effects
+on template videos, as on photos.
+- Flow: preview → activity → editor → Share. The draft's photo ID is
+  `video:<template ID>` (`scenePrefix`); `WithScenes` serves a still of the
+  scene for thumbnails and Edit again, the editor draws it moving.
+- The scene's own figures or a theme, not both: Theme's first tile is "In
+  the scene" (`CreationDraft.sceneFigures`). Off, `SceneCanvas.text` draws
+  nothing; a plate behind figures needs `if (c.figures)`.
+- Editor › Motion (fifth tool): Count up, Fade in, Still, and when. A photo
+  with motion is shared as a 6 s MP4 in its own format. Pro, tried by
+  everyone (`draftNeedsPro`).
+- `LoopClock` (one 6 s clock), `moving_canvas.dart` (`stickersAt`,
+  `DraftBackground`, `LookBuilder`), `VideoShareScreen` (`/create/video`,
+  reads the draft), `renderVideo`.
+- These videos keep their draft in My Creations, so Edit works; own clips
+  and template videos made before this have no Edit.
+- `PREVIEW_FIGURES=0` on `tool/preview/video_preview_test.dart` renders the
+  scenes without figures.
+
+**Phase 31, Surface (8 Dec 2026):** code done on `phase-29-video`, not
+committed; Francisco approved it on his iPhone.
+- The contrast handle, now on every sticker (photos, template videos, own
+  clips), opens Surface (`SurfacePanel`): Sticker / Painted / Light, Tilt
+  (±20°) and Turn (±30°). The theme sticker keeps its background slider
+  there, under Sticker only.
+- `StickerSurface` (look, tilt, turn) is part of `StickerPlacement` and its
+  JSON; older creations read as flat. It survives a theme or format change.
+- `lib/features/editor/surface.dart`: paint is black (Painted, 0.78) or
+  white (Light, 0.76) laid see-through, which equals multiply / screen with
+  a grey. So no native blending: every export matches the editor. The
+  design's brown ink would need real blending on each phone.
+- Painted stickers are drawn in white, then their light parts become paint:
+  shadows vanish, dark text on a fill (Poster, Bib) is left bare like a
+  stencil. No text colour while painted. Sticker-only export stays plain.
+- Pro, tried by everyone: Share asks (`draftNeedsPro`), own clips offer
+  "Plain stickers". The background slider stays free. NEW `tool:surface`.
+- `tool/preview/surface_preview_test.dart` renders it on bricks and asphalt.
+
+**Phase 32, Depth (8 Dec 2026):** code done on `phase-29-video`, not
+committed; Francisco approved the cut-outs on his iPhone. Android only
+compiles.
+- Editor › Depth, only on the user's own pictures (`photo:`, `strava:`;
+  `CreationDraft.canHaveDepth`): Flat, Behind you, Weave, Colour pop; a
+  Layer handle per sticker (In front, Through, Behind); Touch up
+  (`/create/editor/touch-up`). Behind you is free; mixed layers, Through
+  and Colour pop are Pro (`depthNeedsPro`), tried by everyone. NEW
+  `tool:depth`.
+- `lib/features/depth/`. `SubjectSegmenter`, channel `run4share/subject`:
+  raw pixels of the crop (1080 wide) in, one opacity byte per pixel out,
+  null when nothing is found. iPhone: `SubjectFinder.swift` (Vision; iOS
+  17+ any subject, 15–16 people only). Android: `SubjectFinder.kt` (ML Kit,
+  model from Play services).
+- `Masked` cuts the person's shape out of the sticker; the person is never
+  drawn again on top. So stickers keep their order and Motion's picture of
+  the stickers alone works. Colour pop is the only second drawing.
+- Through: a route's lower half is in front, other stickers' left half.
+  Weave uses it for the route, or the theme sticker without a route.
+- Each sticker's layer is in `StickerPlacement`; `DepthSettings` holds the
+  mode (new stickers follow it), Colour pop and the brush strokes. The
+  cut-out is never saved: `subjectProvider` finds it again.
+- ML Kit sends Google diagnostics without asking (never the picture): in
+  the privacy policy, and Data safety must change with the first Android
+  release that has Depth (`docs/firebase.md`).
+- `tool/depth/check_subject.sh <folder> <photos>` runs the iPhone's finder
+  on this Mac; `tool/preview/depth_preview_test.dart` renders the screens.
+
 ## Decisions already taken (do not reopen without asking)
 
 - Clean start: nothing from `~/development/src/run_sharing` (older

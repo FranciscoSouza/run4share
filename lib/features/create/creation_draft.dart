@@ -3,6 +3,8 @@ import 'dart:ui';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:run4share/data/database.dart';
+import 'package:run4share/features/depth/depth.dart';
+import 'package:run4share/features/video/video_motion.dart';
 
 /// Output formats, chosen before editing.
 enum ShareFormat {
@@ -40,6 +42,10 @@ class CreationDraft {
     this.style = const StickerStyle(),
     this.extras = const [],
     this.effect = PhotoEffect.none,
+    this.sceneFigures = true,
+    this.motion = VideoMotion.still,
+    this.appear = Duration.zero,
+    this.depth = const DepthSettings(),
   });
 
   final int activityId;
@@ -65,6 +71,87 @@ class CreationDraft {
   /// A look applied to the photo only (Pro to export).
   final PhotoEffect effect;
 
+  /// On a video template: the scene shows its own figures. Off once a
+  /// theme is chosen instead.
+  final bool sceneFigures;
+
+  /// How the stickers come, and when. Anything but still makes the image
+  /// a video (Pro to export).
+  final VideoMotion motion;
+  final Duration appear;
+
+  /// Stickers behind the person in the photo, and Colour pop.
+  final DepthSettings depth;
+
+  /// Depth is for the user's own pictures: from the gallery or Strava, not
+  /// a template's picture, a plain background or a scene.
+  bool get canHaveDepth =>
+      photoId.startsWith('photo:') || photoId.startsWith('strava:');
+
+  Iterable<StickerLayer> get _layers => [
+        if (sticker case final sticker?) sticker.layer,
+        for (final extra in extras) extra.placement.layer,
+      ];
+
+  /// Needs the cut-out to be drawn right.
+  bool get usesDepth =>
+      canHaveDepth &&
+      (depth.colourPop || _layers.any((l) => l != StickerLayer.front));
+
+  /// Every sticker where [mode] puts it.
+  CreationDraft inMode(DepthMode mode) {
+    final hasRoute = extras.any((e) => e.kind == ExtraKind.route);
+    StickerLayer layer(ExtraKind? kind) => switch (mode) {
+          DepthMode.flat => StickerLayer.front,
+          DepthMode.behind => StickerLayer.behind,
+          // Without a route, the theme sticker does the weaving.
+          DepthMode.weave => kind == (hasRoute ? ExtraKind.route : null)
+              ? StickerLayer.through
+              : StickerLayer.behind,
+        };
+    return copyWith(
+      depth: depth.copyWith(mode: mode),
+      sticker: sticker?.copyWith(layer: layer(null)),
+      extras: [
+        for (final e in extras)
+          e.copyWith(placement: e.placement.copyWith(layer: layer(e.kind))),
+      ],
+    );
+  }
+
+  /// The mode the stickers are in; null when some were set one by one.
+  DepthMode? get depthMode =>
+      listEquals([..._layers], [...inMode(depth.mode)._layers])
+          ? depth.mode
+          : null;
+
+  /// More than Behind you: some stickers behind and some not, one passing
+  /// through, or Colour pop (Pro to export).
+  bool get depthNeedsPro =>
+      canHaveDepth &&
+      (depth.colourPop ||
+          _layers.contains(StickerLayer.through) ||
+          _layers.toSet().length > 1);
+
+  /// The video template behind the stickers; null: a photo.
+  String? get sceneId => photoId.startsWith(scenePrefix)
+      ? photoId.substring(scenePrefix.length)
+      : null;
+
+  bool get hasStickers => sticker != null || extras.isNotEmpty;
+
+  /// The stickers move. Without any there's nothing to.
+  bool get moves => motion != VideoMotion.still && hasStickers;
+
+  /// Shared as an MP4, not as an image.
+  bool get isVideo => sceneId != null || moves;
+
+  MotionTiming get timing => MotionTiming(
+        hasStickers ? motion : VideoMotion.still,
+        appear,
+        draftVideoLength,
+      );
+
   /// Settings as JSON, stored with each creation so it can be edited again.
   Map<String, Object?> toJson() => {
         'activityId': activityId,
@@ -72,18 +159,14 @@ class CreationDraft {
         'format': format.name,
         'crop': [crop.left, crop.top, crop.width, crop.height],
         'themeId': themeId,
-        'sticker': switch (sticker) {
-          final s? => {
-              'x': s.center.dx,
-              'y': s.center.dy,
-              'scale': s.scale,
-              'rotation': s.rotation,
-            },
-          null => null,
-        },
+        'sticker': sticker?.toJson(),
         'style': {'colour': style.colour?.name, 'background': style.background},
         'extras': [for (final extra in extras) extra.toJson()],
         'effect': effect.name,
+        'sceneFigures': sceneFigures,
+        'motion': motion.name,
+        'appear': appear.inSeconds,
+        'depth': depth.toJson(),
       };
 
   /// Null if [json] isn't a draft this version understands.
@@ -103,16 +186,7 @@ class CreationDraft {
           crop[3].toDouble(),
         ),
         themeId: json['themeId']! as String,
-        sticker: sticker == null
-            ? null
-            : StickerPlacement(
-                center: Offset(
-                  (sticker['x']! as num).toDouble(),
-                  (sticker['y']! as num).toDouble(),
-                ),
-                scale: (sticker['scale']! as num).toDouble(),
-                rotation: (sticker['rotation']! as num).toDouble(),
-              ),
+        sticker: sticker == null ? null : StickerPlacement.fromJson(sticker),
         style: StickerStyle(
           colour: StickerColour.values.asNameMap()[style['colour']],
           background: (style['background'] as num?)?.toDouble() ?? 0,
@@ -126,6 +200,11 @@ class CreationDraft {
         // Creations saved before effects existed have none.
         effect:
             PhotoEffect.values.asNameMap()[json['effect']] ?? PhotoEffect.none,
+        sceneFigures: json['sceneFigures'] as bool? ?? true,
+        motion:
+            VideoMotion.values.asNameMap()[json['motion']] ?? VideoMotion.still,
+        appear: Duration(seconds: json['appear'] as int? ?? 0),
+        depth: DepthSettings.fromJson(json['depth'] as Map<String, Object?>?),
       );
     } on Object {
       return null;
@@ -141,6 +220,10 @@ class CreationDraft {
     StickerStyle? style,
     List<ExtraSticker>? extras,
     PhotoEffect? effect,
+    bool? sceneFigures,
+    VideoMotion? motion,
+    Duration? appear,
+    DepthSettings? depth,
   }) =>
       CreationDraft(
         activityId: activityId,
@@ -152,8 +235,18 @@ class CreationDraft {
         style: style ?? this.style,
         extras: extras ?? this.extras,
         effect: effect ?? this.effect,
+        sceneFigures: sceneFigures ?? this.sceneFigures,
+        motion: motion ?? this.motion,
+        appear: appear ?? this.appear,
+        depth: depth ?? this.depth,
       );
 }
+
+/// Photo ID of a video template's scene: `video:<template ID>`.
+const scenePrefix = 'video:';
+
+/// How long a video made in the editor lasts, as the scenes do.
+const draftVideoLength = Duration(seconds: 6);
 
 /// Looks for the background photo (phase 17; Film and Duotone, phase 26).
 enum PhotoEffect { none, blackWhite, highContrast, film, duotone }
@@ -233,10 +326,7 @@ class ExtraSticker {
         'id': id,
         'kind': kind.name,
         'value': value,
-        'x': placement.center.dx,
-        'y': placement.center.dy,
-        'scale': placement.scale,
-        'rotation': placement.rotation,
+        ...placement.toJson(),
         'colour': colour?.name,
       };
 
@@ -246,14 +336,7 @@ class ExtraSticker {
         id: json['id']! as int,
         kind: ExtraKind.values.byName(json['kind']! as String),
         value: json['value']! as String,
-        placement: StickerPlacement(
-          center: Offset(
-            (json['x']! as num).toDouble(),
-            (json['y']! as num).toDouble(),
-          ),
-          scale: (json['scale']! as num).toDouble(),
-          rotation: (json['rotation']! as num).toDouble(),
-        ),
+        placement: StickerPlacement.fromJson(json),
         colour: StickerColour.values.asNameMap()[json['colour']],
       );
     } on Object {
@@ -309,14 +392,101 @@ class StickerStyle {
   int get hashCode => Object.hash(colour, background);
 }
 
-/// The sticker's centre (fractions of the canvas), size and turn.
+/// How a sticker meets what's behind it (phase 31).
+enum SurfaceLook {
+  /// On top, in its own colours.
+  sticker,
+
+  /// Dark paint: texture and shadows show through. For light surfaces.
+  painted,
+
+  /// Light paint, for dark surfaces.
+  light,
+}
+
+/// The wall or road a sticker lies on: its look, and the angles that lay
+/// it along that surface. Anything but [flat] is Pro to export.
+@immutable
+class StickerSurface {
+  const StickerSurface({
+    this.look = SurfaceLook.sticker,
+    this.tilt = 0,
+    this.turn = 0,
+  });
+
+  static const flat = StickerSurface();
+
+  final SurfaceLook look;
+
+  /// Degrees the lines of text climb or fall, up to [maxTilt] either way.
+  final int tilt;
+
+  /// Degrees the uprights lean, up to [maxTurn] either way.
+  final int turn;
+
+  static const maxTilt = 20;
+  static const maxTurn = 30;
+
+  StickerSurface copyWith({SurfaceLook? look, int? tilt, int? turn}) =>
+      StickerSurface(
+        look: look ?? this.look,
+        tilt: tilt ?? this.tilt,
+        turn: turn ?? this.turn,
+      );
+
+  @override
+  bool operator ==(Object other) =>
+      other is StickerSurface &&
+      other.look == look &&
+      other.tilt == tilt &&
+      other.turn == turn;
+
+  @override
+  int get hashCode => Object.hash(look, tilt, turn);
+}
+
+/// The sticker's centre (fractions of the canvas), size and turn, the
+/// surface it lies on, and where it stands to the person in the photo.
 @immutable
 class StickerPlacement {
   const StickerPlacement({
     required this.center,
     this.scale = 1,
     this.rotation = 0,
+    this.surface = StickerSurface.flat,
+    this.layer = StickerLayer.front,
   });
+
+  /// Placements saved before surfaces and layers existed are flat, in
+  /// front.
+  factory StickerPlacement.fromJson(Map<String, Object?> json) =>
+      StickerPlacement(
+        center: Offset(
+          (json['x']! as num).toDouble(),
+          (json['y']! as num).toDouble(),
+        ),
+        scale: (json['scale']! as num).toDouble(),
+        rotation: (json['rotation']! as num).toDouble(),
+        surface: StickerSurface(
+          look: SurfaceLook.values.asNameMap()[json['look']] ??
+              SurfaceLook.sticker,
+          tilt: json['tilt'] as int? ?? 0,
+          turn: json['turn'] as int? ?? 0,
+        ),
+        layer: StickerLayer.values.asNameMap()[json['layer']] ??
+            StickerLayer.front,
+      );
+
+  Map<String, Object?> toJson() => {
+        'x': center.dx,
+        'y': center.dy,
+        'scale': scale,
+        'rotation': rotation,
+        'look': surface.look.name,
+        'tilt': surface.tilt,
+        'turn': surface.turn,
+        'layer': layer.name,
+      };
 
   final Offset center;
 
@@ -325,6 +495,8 @@ class StickerPlacement {
 
   /// Radians, clockwise.
   final double rotation;
+  final StickerSurface surface;
+  final StickerLayer layer;
 
   static const minScale = 0.3;
   static const maxScale = 3.0;
@@ -333,11 +505,15 @@ class StickerPlacement {
     Offset? center,
     double? scale,
     double? rotation,
+    StickerSurface? surface,
+    StickerLayer? layer,
   }) =>
       StickerPlacement(
         center: center ?? this.center,
         scale: scale ?? this.scale,
         rotation: rotation ?? this.rotation,
+        surface: surface ?? this.surface,
+        layer: layer ?? this.layer,
       );
 
   @override
@@ -345,10 +521,12 @@ class StickerPlacement {
       other is StickerPlacement &&
       other.center == center &&
       other.scale == scale &&
-      other.rotation == rotation;
+      other.rotation == rotation &&
+      other.surface == surface &&
+      other.layer == layer;
 
   @override
-  int get hashCode => Object.hash(center, scale, rotation);
+  int get hashCode => Object.hash(center, scale, rotation, surface, layer);
 }
 
 /// The largest centred crop of a [photoSize] photo in [format].
@@ -394,17 +572,70 @@ class CreationDraftNotifier extends Notifier<CreationDraft?> {
   /// the editor); the format stays.
   void setPhoto(String photoId, Rect crop) {
     final draft = state;
-    if (draft != null) state = draft.copyWith(photoId: photoId, crop: crop);
+    if (draft == null) return;
+    state = draft.copyWith(
+      photoId: photoId,
+      crop: crop,
+      // They belong to the photo that's gone.
+      depth: draft.depth.copyWith(strokes: const []),
+    );
   }
 
-  /// Switches theme; the sticker comes back at the theme's own position.
+  /// Stickers come and go: those that follow the depth mode still do.
+  void _change(CreationDraft draft, CreationDraft changed) {
+    final mode = draft.depthMode;
+    state = mode == null ? changed : changed.inMode(mode);
+  }
+
+  void setDepthMode(DepthMode mode) {
+    final draft = state;
+    if (draft != null) state = draft.inMode(mode);
+  }
+
+  void setColourPop({required bool on}) {
+    final draft = state;
+    if (draft == null) return;
+    state = draft.copyWith(depth: draft.depth.copyWith(colourPop: on));
+  }
+
+  void setStrokes(List<MaskStroke> strokes) {
+    final draft = state;
+    if (draft == null) return;
+    state = draft.copyWith(depth: draft.depth.copyWith(strokes: strokes));
+  }
+
+  /// Switches theme; the sticker comes back at the theme's own position,
+  /// on the same surface and layer.
   void setTheme(String themeId, Offset position) {
     final draft = state;
     if (draft == null) return;
-    state = draft.copyWith(
+    final changed = draft.copyWith(
       themeId: themeId,
-      sticker: StickerPlacement(center: position),
+      sticker: StickerPlacement(
+        center: position,
+        surface: draft.sticker?.surface ?? StickerSurface.flat,
+        layer: draft.sticker?.layer ?? StickerLayer.front,
+      ),
+      sceneFigures: false,
     );
+    _change(draft, changed);
+  }
+
+  /// The video template's own figures again, instead of a theme.
+  void showSceneFigures() {
+    final draft = state;
+    if (draft == null) return;
+    state = draft.copyWith(sceneFigures: true, removeSticker: true);
+  }
+
+  void setMotion(VideoMotion motion) {
+    final draft = state;
+    if (draft != null) state = draft.copyWith(motion: motion);
+  }
+
+  void setAppear(Duration appear) {
+    final draft = state;
+    if (draft != null) state = draft.copyWith(appear: appear);
   }
 
   void place(StickerPlacement placement) {
@@ -438,7 +669,7 @@ class CreationDraftNotifier extends Notifier<CreationDraft?> {
     final draft = state;
     if (draft == null) return -1;
     final id = draft.extras.fold(0, (max, e) => e.id > max ? e.id : max) + 1;
-    state = draft.copyWith(
+    final changed = draft.copyWith(
       extras: [
         ...draft.extras,
         ExtraSticker(
@@ -449,6 +680,7 @@ class CreationDraftNotifier extends Notifier<CreationDraft?> {
         ),
       ],
     );
+    _change(draft, changed);
     return id;
   }
 
@@ -472,12 +704,13 @@ class CreationDraftNotifier extends Notifier<CreationDraft?> {
   void removeExtra(int id) {
     final draft = state;
     if (draft == null) return;
-    state = draft.copyWith(
+    final changed = draft.copyWith(
       extras: [
         for (final e in draft.extras)
           if (e.id != id) e,
       ],
     );
+    _change(draft, changed);
   }
 
   void removeSticker() {

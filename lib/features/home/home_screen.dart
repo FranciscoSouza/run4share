@@ -97,11 +97,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     );
     final hasActivities = activities?.isNotEmpty ?? false;
     // Sport filter: only sports in the list; a sport that's gone is All.
-    final counts = sportCounts([
+    final sports = sportsIn([
       for (final a in activities ?? const <Activity>[])
         sportKindOf(a.sportType),
     ]);
-    final sport = counts.containsKey(_sport) ? _sport : null;
+    final sport = sports.contains(_sport) ? _sport : null;
     final shown = [
       for (final a in activities ?? const <Activity>[])
         if (sport == null || filterSport(sportKindOf(a.sportType)) == sport) a,
@@ -143,9 +143,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         else if (connected || hasActivities) ...[
           _ActivitiesHeader(sync: sync, connected: connected),
           const SizedBox(height: AppSpacing.sm),
-          if (counts.length > 1) ...[
+          if (sports.length > 1) ...[
             SportFilter(
-              counts: counts,
+              sports: sports,
               selected: sport,
               onChanged: (value) {
                 ref.track(AnalyticsEvent.sportFilter, {
@@ -475,9 +475,8 @@ class _ActivityTile extends ConsumerWidget {
         },
         // The route and the Strava photos on the activity, to use as the
         // background (the route: on any card that has one).
-        footer: hasPhotoRow(activity)
-            ? StravaPhotoStrip(activity: activity)
-            : null,
+        footer:
+            hasPhotoRow(activity) ? StravaPhotoStrip(activity: activity) : null,
         trailing: manual
             ? PopupMenuButton<_ActivityAction>(
                 icon: const Icon(AppIcons.more),

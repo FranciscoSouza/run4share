@@ -100,7 +100,6 @@ void main() {
     expect(draft.extras.single.id, 1);
   });
 
-
   testWidgets('a route without photos still gets the row; no route, none', (
     tester,
   ) async {

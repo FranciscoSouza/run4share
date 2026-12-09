@@ -11,8 +11,8 @@ import 'package:run4share/features/create/creation_draft.dart';
 /// wears a NEW tag until it's used once, or for [newForDays] after the
 /// app first ran with that version (Francisco, 29 Nov 2026).
 ///
-/// IDs: `theme:<id>`, `template:<id>`, `effect:<name>`, and for extra
-/// stickers [extraNewId].
+/// IDs: `theme:<id>`, `template:<id>`, `video:<id>`, `effect:<name>`, and
+/// for extra stickers [extraNewId].
 const newItemVersions = <String, String>{
   // Phase 24.
   'theme:pills': '2.0.0',
@@ -53,6 +53,42 @@ const newItemVersions = <String, String>{
   'template:hyrox': '2.0.0',
   'template:iron-gym': '2.0.0',
   'template:cardio-room': '2.0.0',
+  // Video templates (phase 30b). Their own version, so the 30 days start
+  // with them.
+  'video:own': '2.1.0',
+  'video:motion': '2.1.0',
+  'tool:motion': '2.1.0',
+  'tool:surface': '2.1.0',
+  'tool:depth': '2.1.0',
+  'video:above-the-clouds': '2.1.0',
+  'video:lift-off': '2.1.0',
+  'video:road-to-the-summit': '2.1.0',
+  'video:in-bloom': '2.1.0',
+  'video:city-lights': '2.1.0',
+  'video:open-road': '2.1.0',
+  'video:tide-line': '2.1.0',
+  'video:race-morning': '2.1.0',
+  'video:rio-sunrise': '2.1.0',
+  'video:along-the-thames': '2.1.0',
+  'video:first-snow': '2.1.0',
+  'video:sunflower-sun': '2.1.0',
+  'video:big-air': '2.1.0',
+  'video:golden-lanes': '2.1.0',
+  'video:night-beam': '2.1.0',
+  'video:velodrome': '2.1.0',
+  'video:tulip-fields': '2.1.0',
+  'video:leaf-fall': '2.1.0',
+  'video:waterfall': '2.1.0',
+  'video:northern-lights': '2.1.0',
+  'video:snowline': '2.1.0',
+  'video:umbrella-street': '2.1.0',
+  'video:summer-pier': '2.1.0',
+  'video:lavender-sunset': '2.1.0',
+  'video:kettle-swing': '2.1.0',
+  'video:eight-stations': '2.1.0',
+  'video:round-one': '2.1.0',
+  'video:battle-ropes': '2.1.0',
+  'video:neon-gym': '2.1.0',
 };
 
 /// How long an unused item stays NEW.
@@ -61,6 +97,23 @@ const newForDays = 30;
 String themeNewId(String themeId) => 'theme:$themeId';
 
 String templateNewId(String templateId) => 'template:$templateId';
+
+/// "Use your own video".
+const ownVideoNewId = 'video:own';
+
+/// Motion on the user's own video.
+const videoMotionNewId = 'video:motion';
+
+/// Motion in the editor: photos that move.
+const editorMotionNewId = 'tool:motion';
+
+/// Surface, on any sticker.
+const surfaceNewId = 'tool:surface';
+
+/// Depth, on the user's own photos.
+const depthNewId = 'tool:depth';
+
+String videoNewId(String templateId) => 'video:$templateId';
 
 String effectNewId(PhotoEffect effect) => 'effect:${effect.name}';
 

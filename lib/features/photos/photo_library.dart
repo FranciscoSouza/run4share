@@ -4,15 +4,31 @@ import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:image_picker_android/image_picker_android.dart';
+import 'package:image_picker_platform_interface/image_picker_platform_interface.dart'
+    show ImagePickerPlatform;
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:run4share/features/photos/backgrounds.dart';
 import 'package:run4share/features/photos/strava_photos.dart';
 import 'package:run4share/features/photos/template_pictures.dart';
+import 'package:run4share/features/video/scene_photos.dart';
+
+/// Android 15 and older: the Android Photo Picker, as on Android 16.
+/// Otherwise the plugin opens the file browser there, with audio and
+/// documents in it when both photos and videos are offered.
+void useAndroidPhotoPicker() {
+  final platform = ImagePickerPlatform.instance;
+  if (platform is ImagePickerAndroid) platform.useAndroidPhotoPicker = true;
+}
 
 /// Photo IDs for photos chosen in the system picker: `photo:<uuid>`, a
 /// copy in the app's storage (`<documents>/photos/<uuid>.jpg`).
 const pickedPhotoPrefix = 'photo:';
+
+/// A clip chosen where photos and videos are both offered: `clip:<path>`,
+/// the picker's own copy.
+const pickedClipPrefix = 'clip:';
 
 /// Where picked photos are kept: the app's own storage, not the cache, so
 /// the crop, the full-size export and "Edit again" work without any
@@ -32,8 +48,9 @@ final photosFolderProvider = Provider<PhotosFolder>((ref) => appPhotosFolder);
 /// Play's Photo and Video Permissions policy).
 abstract interface class PhotoLibrary {
   /// Opens the system picker and keeps a copy of the chosen photo; its ID,
-  /// or null if the user backed out.
-  Future<String?> pick();
+  /// or null if the user backed out. With [videos] clips are offered too;
+  /// a chosen one comes back as [pickedClipPrefix] and its path.
+  Future<String?> pick({bool videos = false});
 
   /// A thumbnail no bigger than [size] on its longest side.
   Future<Uint8List?> thumbnail(String photoId, {required int size});
@@ -70,6 +87,13 @@ Future<void> forgetUnusedPhotoCopies(
   }
 }
 
+/// Whether the picker gave a video: what it says, else the file's ending.
+bool isClip(XFile file) {
+  if (file.mimeType case final type?) return type.startsWith('video/');
+  return const {'.mov', '.mp4', '.m4v', '.3gp', '.webm', '.mkv', '.avi'}
+      .contains(p.extension(file.path).toLowerCase());
+}
+
 class DevicePhotoLibrary implements PhotoLibrary {
   DevicePhotoLibrary(this._folder, [ImagePicker? picker])
       : _picker = picker ?? ImagePicker();
@@ -85,18 +109,29 @@ class DevicePhotoLibrary implements PhotoLibrary {
       ].join();
 
   @override
-  Future<String?> pick() async {
-    final picked = await _picker.pickImage(
-      source: ImageSource.gallery,
-      // Above the 3072 px export, so nothing the app outputs loses detail;
-      // also makes iPhone HEIC come back as JPEG.
-      maxWidth: 4096,
-      maxHeight: 4096,
-      imageQuality: 95,
-      // Full metadata would need photo-library permission on iPhone.
-      requestFullMetadata: false,
-    );
+  Future<String?> pick({bool videos = false}) async {
+    // Above the 3072 px export, so nothing the app outputs loses detail;
+    // also makes iPhone HEIC come back as JPEG.
+    const side = 4096.0;
+    const quality = 95;
+    // Full metadata would need photo-library permission on iPhone.
+    const metadata = false;
+    final picked = videos
+        ? await _picker.pickMedia(
+            maxWidth: side,
+            maxHeight: side,
+            imageQuality: quality,
+            requestFullMetadata: metadata,
+          )
+        : await _picker.pickImage(
+            source: ImageSource.gallery,
+            maxWidth: side,
+            maxHeight: side,
+            imageQuality: quality,
+            requestFullMetadata: metadata,
+          );
     if (picked == null) return null;
+    if (videos && isClip(picked)) return '$pickedClipPrefix${picked.path}';
     final id = '$pickedPhotoPrefix${_uuid()}';
     final file = pickedPhotoFile(await _folder(), id)!;
     await file.writeAsBytes(await picked.readAsBytes(), flush: true);
@@ -126,11 +161,13 @@ class DevicePhotoLibrary implements PhotoLibrary {
 }
 
 final photoLibraryProvider = Provider<PhotoLibrary>(
-  (ref) => WithBackgrounds(
-    WithTemplatePictures(
-      WithStravaPhotos(
-        DevicePhotoLibrary(ref.watch(photosFolderProvider)),
-        ref.watch(stravaPhotoStoreProvider),
+  (ref) => WithScenes(
+    WithBackgrounds(
+      WithTemplatePictures(
+        WithStravaPhotos(
+          DevicePhotoLibrary(ref.watch(photosFolderProvider)),
+          ref.watch(stravaPhotoStoreProvider),
+        ),
       ),
     ),
   ),

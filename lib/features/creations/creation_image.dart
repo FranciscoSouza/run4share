@@ -29,7 +29,7 @@ class CreationImage extends ConsumerWidget {
             ? AppColors.neutral20
             : Theme.of(context).colorScheme.surfaceContainer,
         child: FutureBuilder<File>(
-          future: ref.watch(creationRepositoryProvider).file(creation),
+          future: ref.watch(creationRepositoryProvider).picture(creation),
           builder: (context, snapshot) {
             final file = snapshot.data;
             if (file == null) return const SizedBox.expand();

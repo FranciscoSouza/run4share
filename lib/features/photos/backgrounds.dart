@@ -76,7 +76,7 @@ class WithBackgrounds implements PhotoLibrary {
   final PhotoLibrary _photos;
 
   @override
-  Future<String?> pick() => _photos.pick();
+  Future<String?> pick({bool videos = false}) => _photos.pick(videos: videos);
 
   @override
   Future<Uint8List?> preview(String photoId, {required int maxSide}) async {

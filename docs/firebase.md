@@ -75,6 +75,7 @@ Collection stays off until someone answers **Allow** on the sheet shown once aft
 - Device or other IDs › **Device or other IDs** (Firebase's app instance ID): collected, not shared, optional, purpose Analytics. Matches Device ID on the App Store.
 - Device or other IDs: collected, not shared, optional, purpose Analytics.
 - Location › Approximate location: collected, not shared, optional, purpose Analytics.
+- **ML Kit (Depth, Android only):** Google's SDK sends diagnostics and usage data (device and app info, device or installation identifiers, performance, error codes; never the picture), and the app can't turn it off. So from the first Android release with Depth, **Device or other IDs** and **Diagnostics** are *not* optional any more: mark them as required, purpose Analytics. Source: https://developers.google.com/ml-kit/android-data-disclosure
 - **Advertising ID: No.** The manifest removes `AD_ID`; check the release bundle as in phase 20.
 
 **Privacy policy:** `docs/privacy-policy.md` is already updated (section *Usage and crash reports*). Its public page updates when the v2 branch reaches `main`, so merge it to `main` only when v2 is released.

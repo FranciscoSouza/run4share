@@ -173,6 +173,8 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('See all'));
       await tester.pumpAndSettle();
+      await tester.tap(find.text('Photos'));
+      await tester.pumpAndSettle();
       Finder inGrid(String text) => find.descendant(
             of: find.byType(TemplatesScreen),
             matching: find.text(text),

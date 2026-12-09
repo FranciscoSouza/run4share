@@ -15,6 +15,7 @@ import 'package:run4share/l10n/l10n.dart';
 import 'package:run4share/shared/widgets/app_header.dart';
 import 'package:run4share/shared/widgets/buttons.dart';
 import 'package:run4share/shared/widgets/icon_tile.dart';
+import 'package:run4share/shared/widgets/play_mark.dart';
 
 /// My Creations tab: every saved or shared image, newest first.
 class CreationsScreen extends ConsumerWidget {
@@ -165,7 +166,11 @@ class _CreationTile extends ConsumerWidget {
       padding: const EdgeInsets.only(bottom: AppSpacing.lg),
       child: Semantics(
         button: true,
-        label: '${creation.activityName}, $day',
+        label: [
+          creation.activityName,
+          if (creation.isVideo) l10n.videoLabel,
+          day,
+        ].join(', '),
         excludeSemantics: true,
         child: GestureDetector(
           onTap: () => context.push(AppRoutes.creation(creation.id)),
@@ -174,7 +179,13 @@ class _CreationTile extends ConsumerWidget {
             children: [
               ClipRRect(
                 borderRadius: BorderRadius.circular(AppRadius.card),
-                child: CreationImage(creation: creation, cacheWidth: 500),
+                child: Stack(
+                  children: [
+                    CreationImage(creation: creation, cacheWidth: 500),
+                    if (creation.isVideo)
+                      const Positioned(top: 8, left: 8, child: PlayMark()),
+                  ],
+                ),
               ),
               const SizedBox(height: AppSpacing.sm),
               Text.rich(

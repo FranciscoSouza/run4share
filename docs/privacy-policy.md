@@ -26,9 +26,10 @@ Everything below is stored only on your phone, inside the app.
   duration, pace or speed, heart rate, calories and elevation, and, for
   the charts, how heart rate, pace and altitude changed during the
   activity.
-- **Your images (My Creations).** The images you save or share, and the
-  settings used to make them (which photo, how it was cropped, the
-  sticker theme, position and colours), so you can edit them again.
+- **Your images and videos (My Creations).** The images and videos you
+  save or share and, for images, the settings used to make them (which
+  photo, how it was cropped, the sticker theme, position and colours),
+  so you can edit them again.
 - **Settings.** Units, language, which format and theme you used last,
   and similar preferences.
 - **Strava sign-in.** If you connect Strava, the access tokens Strava
@@ -64,7 +65,7 @@ If you allow it, run4share uses **Google Firebase Analytics** and
 
 These reports **never include** your workouts or their figures
 (distance, time, pace, heart rate, calories, route or elevation), data
-from Health Connect or Apple Health, your photos or images, your name,
+from Health Connect or Apple Health, your photos, images or videos, your name,
 or your Strava account. run4share does not use the advertising ID (IDFA
 or Android advertising ID), does not personalise ads (it has none) and
 does not combine these reports with other data to track you across apps.
@@ -73,7 +74,7 @@ Google processes the reports for run4share as a data processor and keeps
 them for at most 14 months (Analytics) and 90 days (Crashlytics). Legal
 basis in the EU/UK: your consent, which you can withdraw in Settings.
 
-## Photos
+## Photos and videos
 
 You choose a photo in your phone's own photo picker (on Android and on
 iPhone): run4share gets only the photo you pick and has no access to the
@@ -84,6 +85,23 @@ is never uploaded. When you save an image, run4share adds it to your
 Photos: on Android in a "run4share" album; on iPhone it asks once for
 permission to add photos, which lets it add images but not see your
 library.
+
+Videos work the same way: run4share gets only the video you pick, adds
+your stats to it on your phone and never uploads it. The finished video
+is kept in My Creations until you delete it. run4share works on a
+temporary copy of the video you picked, deleted when you pick another
+one or the next time the app starts.
+
+**Depth** puts your stats behind you in a photo. Your phone finds who or
+what stands out in the picture; the photo and the cut-out are never
+uploaded. If you touch up the cut-out, your brush strokes are kept with
+the image so you can edit it again. On iPhone this is part of iOS. On
+Android it uses Google's ML Kit: Google Play services downloads its model
+once, and ML Kit sends Google technical data for diagnostics and usage
+statistics (phone model and system version, app version, device or
+installation identifiers, the size of the picture, how long it took and
+error codes), never the picture itself. ML Kit does this on its own,
+whatever you answered under *Usage and crash reports*.
 
 ## Strava
 
@@ -166,7 +184,7 @@ digital services in your country).
 
 ## Deleting your data
 
-- Delete an image: My Creations, open it, delete. Copies saved to Photos
+- Delete an image or video: My Creations, open it, delete. Copies saved to Photos
   stay in Photos until you delete them there.
 - Delete an activity you added: its menu on the Activities tab.
 - Delete everything Strava-related: Settings, Strava, Disconnect.
@@ -177,7 +195,7 @@ digital services in your country).
   a random ID that isn't linked to you; email us to ask for their
   deletion.
 - Delete everything: uninstall run4share. This removes all its data from
-  your phone. Images you saved to Photos stay in Photos.
+  your phone. Images and videos you saved to Photos stay in Photos.
 
 ## Changes
 

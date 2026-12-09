@@ -30,8 +30,27 @@ class MainActivity : FlutterFragmentActivity() {
         super.onCreate(savedInstanceState)
     }
 
+    private var videoExporter: VideoExporter? = null
+    private var subjectFinder: SubjectFinder? = null
+
+    override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
+        videoExporter?.close()
+        videoExporter = null
+        subjectFinder?.close()
+        subjectFinder = null
+        super.cleanUpFlutterEngine(flutterEngine)
+    }
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        videoExporter = VideoExporter(
+            applicationContext,
+            flutterEngine.dartExecutor.binaryMessenger,
+        )
+        subjectFinder = SubjectFinder(
+            applicationContext,
+            flutterEngine.dartExecutor.binaryMessenger,
+        )
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, CHANNEL)
             .setMethodCallHandler { call, result ->
                 when (call.method) {

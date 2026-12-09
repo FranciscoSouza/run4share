@@ -1,11 +1,14 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:run4share/app/material.dart';
+import 'package:run4share/features/editor/sticker_theme.dart';
 import 'package:run4share/features/home/featured_templates.dart';
 import 'package:run4share/features/pro/pro.dart';
 import 'package:run4share/features/pro/pro_screen.dart';
 import 'package:run4share/features/templates/template_activity_screen.dart';
 import 'package:run4share/features/templates/template_preview_screen.dart';
+import 'package:run4share/features/video/video_preview_screen.dart';
+import 'package:run4share/features/video/video_template_view.dart';
 
 import '../helpers/pump_app.dart';
 
@@ -56,23 +59,78 @@ void main() {
 
   testWidgets('featured templates in order; swiping follows', (tester) async {
     await launch(tester);
-    showing('Sunrise Half', 'Run · Pace');
-    await swipe(tester);
-    showing('Gym Hour', 'Workout · Calories as food');
-    await swipe(tester);
-    showing('Summit Day', 'Hike · Elevation · Pro');
-    await swipe(tester);
-    showing('Mountain Climb', 'Ride · Route · Pro');
-    await swipe(tester);
-    showing('Studio Flow', 'Workout · Heart rate · Pro');
-    await swipe(tester);
-    showing('Night Run', 'Run · Heart rate · Pro');
+    for (final (name, what) in const [
+      ('Above the Clouds', 'Run · Video'),
+      ('Sunrise Half', 'Run · Pace'),
+      ('Gym Hour', 'Workout · Calories as food'),
+      ('Open Road', 'Ride · Video · Pro'),
+      ('Summit Day', 'Hike · Elevation · Pro'),
+      ('Mountain Climb', 'Ride · Route · Pro'),
+      ('Lift Off', 'Workout · Video'),
+      ('Studio Flow', 'Workout · Heart rate · Pro'),
+      ('Night Run', 'Run · Heart rate · Pro'),
+      ('Road to the Summit', 'Hike · Video · Pro'),
+    ]) {
+      showing(name, what);
+      await swipe(tester);
+    }
+  });
+
+  test('every featured template, and videos never side by side', () {
+    expect(
+      featuredCards.whereType<FeaturedPhoto>().map((c) => c.template),
+      featuredTemplates,
+    );
+    final videos = featuredCards.whereType<FeaturedVideo>().toList();
+    expect(videos, hasLength(featuredVideos.length));
+    expect(videos.map((c) => c.template.sport).toSet(), hasLength(5));
+    for (final (i, card) in featuredCards.indexed) {
+      final next = featuredCards[(i + 1) % featuredCards.length];
+      expect(card is FeaturedVideo && next is FeaturedVideo, isFalse);
+    }
+  });
+
+  testWidgets('a video card opens the video template', (tester) async {
+    await launch(tester);
+    await tester.tap(
+      find.bySemanticsLabel(RegExp('^Above the Clouds, ')).first,
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(VideoPreviewScreen), findsOneWidget);
+  });
+
+  testWidgets('only the centred video plays', (tester) async {
+    // Not settled: that would wait until the carousel moves on to a photo.
+    await tester.pumpApp(
+      overrides: baseOverrides(scenesMove: true),
+      settle: false,
+    );
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    Iterable<bool> playing() => tester
+        .widgetList<VideoTemplateView>(find.byType(VideoTemplateView))
+        .map((v) => v.playing);
+    expect(playing().where((p) => p), hasLength(1));
+    expect(tester.hasRunningAnimations, isTrue);
+    // Two cards on, no video is in the centre.
+    for (var i = 0; i < 2; i++) {
+      await tester.timedDrag(
+        carousel(),
+        const Offset(-145, 0),
+        const Duration(milliseconds: 400),
+      );
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pump(const Duration(seconds: 1));
+    }
+    expect(playing().where((p) => p), isEmpty);
   });
 
   testWidgets('with Pro the what line drops "Pro"', (tester) async {
     await launch(tester, pro: true);
-    await swipe(tester);
-    await swipe(tester);
+    for (var i = 0; i < 4; i++) {
+      await swipe(tester);
+    }
     showing('Summit Day', 'Hike · Elevation');
   });
 
@@ -81,10 +139,10 @@ void main() {
   ) async {
     await launch(tester);
     await tapNext(tester);
-    showing('Gym Hour', 'Workout · Calories as food');
+    showing('Sunrise Half', 'Run · Pace');
     expect(find.byType(TemplatePreviewScreen), findsNothing);
 
-    await tester.tap(find.bySemanticsLabel(RegExp('^Gym Hour, ')).first);
+    await tester.tap(find.bySemanticsLabel(RegExp('^Sunrise Half, ')).first);
     await tester.pumpAndSettle();
     expect(find.byType(TemplatePreviewScreen), findsOneWidget);
   });
@@ -100,6 +158,7 @@ void main() {
       ),
       findsNothing,
     );
+    await swipe(tester);
     await tester.tap(find.bySemanticsLabel(RegExp('^Sunrise Half, ')).first);
     await tester.pumpAndSettle();
     expect(find.byType(TemplatePreviewScreen), findsOneWidget);
@@ -116,8 +175,9 @@ void main() {
     tester,
   ) async {
     await launch(tester);
-    await swipe(tester);
-    await swipe(tester);
+    for (var i = 0; i < 4; i++) {
+      await swipe(tester);
+    }
     await tester.tap(find.bySemanticsLabel(RegExp('^Summit Day, ')).first);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Use this template'));
@@ -125,8 +185,16 @@ void main() {
     expect(find.byType(ProScreen), findsOneWidget);
   });
 
-  testWidgets('advances by itself every 5 s', (tester) async {
+  testWidgets('advances by itself: 7 s on a video, 5 s on a photo', (
+    tester,
+  ) async {
     await launch(tester);
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+    showing('Above the Clouds', 'Run · Video');
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pumpAndSettle();
+    showing('Sunrise Half', 'Run · Pace');
     await tester.pump(const Duration(seconds: 5));
     await tester.pumpAndSettle();
     showing('Gym Hour', 'Workout · Calories as food');
@@ -137,12 +205,14 @@ void main() {
     // A small drag that springs back: touched, no page change.
     await tester.drag(carousel(), const Offset(20, 0));
     await tester.pumpAndSettle();
-    await tester.pump(const Duration(seconds: 6));
+    await tester.pump(const Duration(seconds: 8));
+    await tester.pumpAndSettle();
+    showing('Above the Clouds', 'Run · Video');
+    // The 10 quiet seconds end, then the video's own 7.
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pump(const Duration(seconds: 7));
     await tester.pumpAndSettle();
     showing('Sunrise Half', 'Run · Pace');
-    await tester.pump(const Duration(seconds: 10));
-    await tester.pumpAndSettle();
-    showing('Gym Hour', 'Workout · Calories as food');
   });
 
   for (final (name, features) in const [
@@ -157,7 +227,7 @@ void main() {
       await launch(tester);
       await tester.pump(const Duration(seconds: 11));
       await tester.pumpAndSettle();
-      showing('Sunrise Half', 'Run · Pace');
+      showing('Above the Clouds', 'Run · Video');
     });
   }
 

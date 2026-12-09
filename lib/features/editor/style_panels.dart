@@ -3,7 +3,9 @@ import 'package:run4share/app/material.dart';
 import 'package:run4share/app/theme/app_colors.dart';
 import 'package:run4share/app/theme/app_spacing.dart';
 import 'package:run4share/features/create/creation_draft.dart';
+import 'package:run4share/features/news/new_items.dart';
 import 'package:run4share/l10n/l10n.dart';
+import 'package:run4share/shared/widgets/new_badge.dart';
 
 String colourName(AppLocalizations l10n, StickerColour colour) =>
     switch (colour) {
@@ -142,66 +144,189 @@ class TextColourPanel extends StatelessWidget {
   }
 }
 
-/// White ← transparent → black, as one slider.
-class BackgroundPanel extends StatelessWidget {
-  const BackgroundPanel({
-    required this.value,
-    required this.onChanged,
+String surfaceName(AppLocalizations l10n, SurfaceLook look) => switch (look) {
+      SurfaceLook.sticker => l10n.surfaceSticker,
+      SurfaceLook.painted => l10n.surfacePainted,
+      SurfaceLook.light => l10n.surfaceLight,
+    };
+
+/// "Surface": a sticker on top or paint on a wall, and the angles that lay
+/// it along one. A sticker with a backing keeps that slider here.
+class SurfacePanel extends StatelessWidget {
+  const SurfacePanel({
+    required this.surface,
+    required this.isPro,
+    required this.onLook,
+    required this.onAngles,
+    required this.onAnglesDone,
     required this.onClose,
+    this.background,
+    this.onBackground,
     super.key,
   });
 
-  final double value;
-  final ValueChanged<double> onChanged;
+  final StickerSurface surface;
+  final bool isPro;
+  final ValueChanged<SurfaceLook> onLook;
+
+  /// While an angle is dragged, then once when it's let go.
+  final ValueChanged<StickerSurface> onAngles;
+  final VoidCallback onAnglesDone;
   final VoidCallback onClose;
+
+  /// The theme sticker's backing; null for stickers without one.
+  final double? background;
+  final ValueChanged<double>? onBackground;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final theme = Theme.of(context);
-    final muted = theme.textTheme.bodyMedium?.copyWith(
-      color: theme.colorScheme.onSurfaceVariant,
-    );
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        _PanelHeader(
-          title: l10n.editorBackground,
-          value: backgroundName(l10n, value),
-        ),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
-          child: BackgroundSlider(
-            value: value,
-            onChanged: onChanged,
-            semanticLabel: l10n.editorBackground,
-            semanticValue: backgroundName(l10n, value),
-            describe: (v) => backgroundName(l10n, v),
-          ),
-        ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(
-            AppSpacing.page,
-            AppSpacing.sm,
-            AppSpacing.page,
-            0,
-          ),
-          child: Row(
+    final text = Theme.of(context).textTheme;
+    final backing = surface.look == SurfaceLook.sticker ? background : null;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.xl,
+        AppSpacing.lg,
+        AppSpacing.xl,
+        AppSpacing.lg,
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
             children: [
-              Text(l10n.colourWhite, style: muted),
-              Expanded(
-                child: Text(
-                  l10n.backgroundTransparent,
-                  style: muted,
-                  textAlign: TextAlign.center,
-                ),
+              Semantics(
+                header: true,
+                child: Text(l10n.surfaceTitle, style: text.headlineSmall),
               ),
-              Text(l10n.colourBlack, style: muted),
+              const SizedBox(width: AppSpacing.sm),
+              ItemBadge(itemId: surfaceNewId, pro: !isPro, both: true),
+              const Spacer(),
+              _CloseButton(onClose: onClose),
             ],
           ),
+          const SizedBox(height: AppSpacing.sm),
+          SegmentedButton<SurfaceLook>(
+            showSelectedIcon: false,
+            segments: [
+              for (final look in SurfaceLook.values)
+                ButtonSegment(
+                  value: look,
+                  label: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(surfaceName(l10n, look)),
+                  ),
+                ),
+            ],
+            selected: {surface.look},
+            onSelectionChanged: (s) => onLook(s.single),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          Text(
+            switch (surface.look) {
+              SurfaceLook.sticker => l10n.surfaceStickerHint,
+              SurfaceLook.painted => l10n.surfacePaintedHint,
+              SurfaceLook.light => l10n.surfaceLightHint,
+            },
+            style: text.bodySmall,
+          ),
+          _AngleSlider(
+            label: l10n.surfaceTilt,
+            value: surface.tilt,
+            max: StickerSurface.maxTilt,
+            onChanged: (v) => onAngles(surface.copyWith(tilt: v)),
+            onDone: onAnglesDone,
+          ),
+          _AngleSlider(
+            label: l10n.surfaceTurn,
+            value: surface.turn,
+            max: StickerSurface.maxTurn,
+            onChanged: (v) => onAngles(surface.copyWith(turn: v)),
+            onDone: onAnglesDone,
+          ),
+          if (backing != null) ...[
+            const SizedBox(height: AppSpacing.xs),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(l10n.editorBackground, style: text.bodyMedium),
+                ),
+                Text(backgroundName(l10n, backing), style: text.bodySmall),
+              ],
+            ),
+            BackgroundSlider(
+              value: backing,
+              onChanged: (v) => onBackground?.call(v),
+              semanticLabel: l10n.editorBackground,
+              semanticValue: backgroundName(l10n, backing),
+              describe: (v) => backgroundName(l10n, v),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// A name, a slider in whole degrees either way, and the angle.
+class _AngleSlider extends StatelessWidget {
+  const _AngleSlider({
+    required this.label,
+    required this.value,
+    required this.max,
+    required this.onChanged,
+    required this.onDone,
+  });
+
+  final String label;
+  final int value;
+  final int max;
+  final ValueChanged<int> onChanged;
+  final VoidCallback onDone;
+
+  static String _degrees(num v) => '${v < 0 ? '−' : ''}${v.abs().round()}°';
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    return Row(
+      children: [
+        SizedBox(
+          width: 72,
+          child: ExcludeSemantics(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: Text(label, style: text.bodyMedium),
+            ),
+          ),
         ),
-        const SizedBox(height: AppSpacing.md),
-        _CloseButton(onClose: onClose),
+        Expanded(
+          child: MergeSemantics(
+            child: Semantics(
+              label: label,
+              child: Slider(
+                value: value.toDouble(),
+                min: -max.toDouble(),
+                max: max.toDouble(),
+                semanticFormatterCallback: _degrees,
+                onChanged: (v) => onChanged(v.round()),
+                onChangeEnd: (_) => onDone(),
+              ),
+            ),
+          ),
+        ),
+        SizedBox(
+          width: 44,
+          child: ExcludeSemantics(
+            child: Text(
+              _degrees(value),
+              style: text.bodySmall,
+              textAlign: TextAlign.end,
+            ),
+          ),
+        ),
       ],
     );
   }

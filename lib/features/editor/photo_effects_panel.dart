@@ -23,6 +23,7 @@ class PhotoEffectsPanel extends StatelessWidget {
     required this.onChoose,
     required this.onClose,
     required this.onReplace,
+    this.title,
     super.key,
   });
 
@@ -34,7 +35,11 @@ class PhotoEffectsPanel extends StatelessWidget {
   final VoidCallback onClose;
 
   /// "Choose from my photos": swap the picture, keep the stickers.
-  final VoidCallback onReplace;
+  /// Null on a video template: no such button.
+  final VoidCallback? onReplace;
+
+  /// Null: "Photo".
+  final String? title;
 
   static const _tile = 92.0;
 
@@ -62,13 +67,17 @@ class PhotoEffectsPanel extends StatelessWidget {
           ),
           child: Row(
             children: [
-              Text(l10n.editorPhoto, style: theme.textTheme.headlineSmall),
-              const Spacer(),
-              TextButton.icon(
-                icon: const Icon(AppIcons.image, size: 20),
-                label: Text(l10n.templateUseMyPhoto),
-                onPressed: onReplace,
+              Text(
+                title ?? l10n.editorPhoto,
+                style: theme.textTheme.headlineSmall,
               ),
+              const Spacer(),
+              if (onReplace != null)
+                TextButton.icon(
+                  icon: const Icon(AppIcons.image, size: 20),
+                  label: Text(l10n.templateUseMyPhoto),
+                  onPressed: onReplace,
+                ),
               IconButton(
                 icon: const Icon(AppIcons.down),
                 tooltip: MaterialLocalizations.of(context).closeButtonTooltip,

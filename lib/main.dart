@@ -18,10 +18,12 @@ import 'package:run4share/features/pro/pro.dart';
 import 'package:run4share/features/settings/language.dart';
 import 'package:run4share/features/settings/units.dart';
 import 'package:run4share/features/strava/strava_session_store.dart';
+import 'package:run4share/features/video/leftover_clips.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   installErrorHandlers();
+  useAndroidPhotoPicker();
   // Portrait only (Francisco, 18 Nov 2026); also set natively, so the
   // splash doesn't rotate either.
   await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
@@ -40,6 +42,7 @@ Future<void> main() async {
     CreationRepository(db, appCreationsFolder, appPhotosFolder)
         .forgetUnusedPhotos(),
   );
+  await forgetPickedClips();
   final consent = parseConsent(
     await db.readPreference(analyticsConsentPreference),
   );

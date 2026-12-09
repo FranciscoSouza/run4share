@@ -2,5 +2,5 @@
 abstract final class AppInfo {
   /// Shown at the foot of Settings. Keep in step with `version:` in
   /// pubspec.yaml until a package reads it at run time.
-  static const version = '1.0.1';
+  static const version = '2.0.0';
 }

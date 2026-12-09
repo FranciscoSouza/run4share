@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:run4share/app/app_icons.dart';
@@ -20,45 +21,53 @@ class AppShell extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final scroll = ref.watch(tabScrollProvider);
-    return PrimaryScrollController(
-      controller: scroll.of(shell.currentIndex),
-      child: Scaffold(
-        // The tabs' lists use their own controllers; nothing inside should
-        // pick up the one above (both tabs stay built).
-        body: PrimaryScrollController.none(child: shell),
-        bottomNavigationBar: DecoratedBox(
-          decoration: BoxDecoration(
-            border: Border(
-              top: BorderSide(
-                color: Theme.of(context).colorScheme.outlineVariant,
+    // The tabs have no AppBar to set this, so coming back from a dark
+    // screen left white status-bar icons on the light page.
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: const SystemUiOverlayStyle(
+        statusBarIconBrightness: Brightness.dark,
+        statusBarBrightness: Brightness.light,
+      ),
+      child: PrimaryScrollController(
+        controller: scroll.of(shell.currentIndex),
+        child: Scaffold(
+          // The tabs' lists use their own controllers; nothing inside should
+          // pick up the one above (both tabs stay built).
+          body: PrimaryScrollController.none(child: shell),
+          bottomNavigationBar: DecoratedBox(
+            decoration: BoxDecoration(
+              border: Border(
+                top: BorderSide(
+                  color: Theme.of(context).colorScheme.outlineVariant,
+                ),
               ),
             ),
-          ),
-          child: NavigationBar(
-            selectedIndex: shell.currentIndex,
-            onDestinationSelected: (index) {
-              if (index == shell.currentIndex &&
-                  scroll.toTop(
-                    index,
-                    animate: !MediaQuery.disableAnimationsOf(context),
-                  )) {
-                ref.track(AnalyticsEvent.scrollToTop, {'tab': index});
-              }
-              shell.goBranch(
-                index,
-                initialLocation: index == shell.currentIndex,
-              );
-            },
-            destinations: [
-              NavigationDestination(
-                icon: const Icon(AppIcons.pulse),
-                label: l10n.navActivities,
-              ),
-              NavigationDestination(
-                icon: const Icon(AppIcons.grid),
-                label: l10n.navCreations,
-              ),
-            ],
+            child: NavigationBar(
+              selectedIndex: shell.currentIndex,
+              onDestinationSelected: (index) {
+                if (index == shell.currentIndex &&
+                    scroll.toTop(
+                      index,
+                      animate: !MediaQuery.disableAnimationsOf(context),
+                    )) {
+                  ref.track(AnalyticsEvent.scrollToTop, {'tab': index});
+                }
+                shell.goBranch(
+                  index,
+                  initialLocation: index == shell.currentIndex,
+                );
+              },
+              destinations: [
+                NavigationDestination(
+                  icon: const Icon(AppIcons.pulse),
+                  label: l10n.navActivities,
+                ),
+                NavigationDestination(
+                  icon: const Icon(AppIcons.grid),
+                  label: l10n.navCreations,
+                ),
+              ],
+            ),
           ),
         ),
       ),

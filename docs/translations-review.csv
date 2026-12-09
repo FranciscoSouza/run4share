@@ -7,7 +7,6 @@ settingsTooltip,Settings,,Settings,Configurações,Ajustes,Réglages,Einstellung
 actionConnect,Buttons used in several places,,Connect,Conectar,Conectar,Connecter,Verbinden
 actionDisconnect,Buttons used in several places,,Disconnect,Desconectar,Desconectar,Déconnecter,Trennen
 actionUnlock,Buttons used in several places,,Unlock,Desbloquear,Desbloquear,Débloquer,Freischalten
-homeConnectStrava,Activities tab (Home),,Connect Strava,Conectar Strava,Conectar Strava,Connecter Strava,Strava verbinden
 homeBringWorkouts,Activities tab (Home),,Bring in your workouts,Traga seus treinos,Trae tus entrenamientos,Importez vos séances,Hol dir deine Workouts
 homeAddManually,Activities tab (Home),,Add activity manually,Adicionar atividade manualmente,Añadir actividad manualmente,Ajouter une activité manuellement,Aktivität manuell hinzufügen
 sourceStravaSubtitle,Home: Bring in your workouts,,"Runs, rides and more","Corridas, pedais e mais","Carreras, salidas en bici y más","Courses, sorties vélo et plus","Läufe, Radtouren und mehr"
@@ -18,9 +17,9 @@ statTime,Activity cards and stickers: figure labels,,Time,Tempo,Tiempo,Durée,Ze
 statPace,Activity cards and stickers: figure labels,,Pace,Ritmo,Ritmo,Allure,Tempo
 statSpeed,Activity cards and stickers: figure labels,,Speed,Velocidade,Velocidad,Vitesse,Geschw.
 creationsTitle,My Creations tab,,My Creations,Minhas criações,Mis creaciones,Mes créations,Meine Kreationen
-creationsCount,My Creations tab,Keep {count} as is.,"{count, plural, =0{No images} =1{1 image} other{{count} images}}","{count, plural, =0{Nenhuma imagem} =1{1 imagem} other{{count} imagens}}","{count, plural, =0{Ninguna imagen} =1{1 imagen} other{{count} imágenes}}","{count, plural, =0{Aucune image} =1{1 image} other{{count} images}}","{count, plural, =0{Keine Bilder} =1{1 Bild} other{{count} Bilder}}"
+creationsCount,My Creations tab,Keep {count} as is.,"{count, plural, =0{No creations} =1{1 creation} other{{count} creations}}","{count, plural, =0{Nenhuma criação} =1{1 criação} other{{count} criações}}","{count, plural, =0{Ninguna creación} =1{1 creación} other{{count} creaciones}}","{count, plural, =0{Aucune création} =1{1 création} other{{count} créations}}","{count, plural, =0{Keine Kreationen} =1{1 Kreation} other{{count} Kreationen}}"
 creationsEmptyTitle,My Creations tab,,Nothing here yet,Nada por aqui ainda,Aún no hay nada,Rien pour l’instant,Noch nichts hier
-creationsEmptyBody,My Creations tab,,Images you save or share will appear here.,As imagens que você salvar ou compartilhar vão aparecer aqui.,Las imágenes que guardes o compartas aparecerán aquí.,Les images que vous enregistrez ou partagez apparaîtront ici.,"Bilder, die du speicherst oder teilst, erscheinen hier."
+creationsEmptyBody,My Creations tab,,Images and videos you save or share will appear here.,As imagens e os vídeos que você salvar ou compartilhar vão aparecer aqui.,Las imágenes y los vídeos que guardes o compartas aparecerán aquí.,Les images et vidéos que vous enregistrez ou partagez apparaîtront ici.,"Bilder und Videos, die du speicherst oder teilst, erscheinen hier."
 creationsEmptyAction,My Creations tab,,Create your first image,Criar sua primeira imagem,Crea tu primera imagen,Créer votre première image,Erstes Bild erstellen
 settingsTitle,Settings,,Settings,Configurações,Ajustes,Réglages,Einstellungen
 settingsSectionSources,Settings,,Workout sources,Fontes de treino,Fuentes de entrenamientos,Sources d’entraînement,Workout-Quellen
@@ -36,7 +35,8 @@ unitMi,Settings: units,,mi,mi,mi,mi,mi
 settingsLanguage,Settings,,Language,Idioma,Idioma,Langue,Sprache
 settingsLanguageSubtitle,Settings,Keep {language} as is.,Follows your phone · {language},Segue o celular · {language},Sigue a tu teléfono · {language},Suit votre téléphone · {language},Folgt deinem Handy · {language}
 settingsRate,Settings,,Rate run4share,Avaliar o run4share,Valora run4share,Noter run4share,run4share bewerten
-settingsRateSubtitle,Settings,,On the App Store or Google Play,Na App Store ou no Google Play,En App Store o Google Play,Sur l’App Store ou Google Play,Im App Store oder bei Google Play
+settingsRateSubtitleApple,Settings,,On the App Store,Na App Store,En App Store,Sur l’App Store,Im App Store
+settingsRateSubtitlePlay,Settings,,On Google Play,No Google Play,En Google Play,Sur Google Play,Bei Google Play
 settingsInvite,Settings,,Invite a friend,Convidar um amigo,Invita a un amigo,Inviter un ami,Freund einladen
 settingsInviteSubtitle,Settings,,Send your invite link,Envie seu link de convite,Envía tu enlace de invitación,Envoyez votre lien d’invitation,Sende deinen Einladungslink
 settingsPrivacy,Settings,,Privacy policy,Política de privacidade,Política de privacidad,Politique de confidentialité,Datenschutzerklärung
@@ -285,7 +285,7 @@ templatesTitle,Popular templates flow,,Templates,Modelos,Plantillas,Modèles,Vor
 templateExtraMissing,Popular templates flow,Keep {thing} as is.,"{thing} isn't in this activity, so it was left out.","{thing} não está nesta atividade, então ficou de fora.","{thing} no está en esta actividad, así que se quitó.","{thing} n’est pas dans cette activité, donc il a été retiré.",{thing} ist in dieser Aktivität nicht vorhanden und wurde weggelassen.
 stickerRoute,,,Route,Percurso,Ruta,Tracé,Strecke
 editorProStickersTitle,Editor,,Pro on this image,Pro nesta imagem,Pro en esta imagen,Pro sur cette image,Pro auf diesem Bild
-editorProStickersBody,Editor,,"Charts, routes, labels and photo effects are Pro. Unlock Pro to share this image, or remove them to share it free.","Gráficos, percursos, etiquetas e efeitos de foto são Pro. Desbloqueie o Pro para compartilhar esta imagem, ou remova-os para compartilhar de graça.","Los gráficos, rutas, etiquetas y efectos de foto son Pro. Desbloquea Pro para compartir esta imagen, o quítalos para compartirla gratis.","Les graphiques, tracés, étiquettes et effets photo sont Pro. Débloque Pro pour partager cette image, ou retire-les pour la partager gratuitement.","Diagramme, Strecken, Labels und Fotoeffekte sind Pro. Schalte Pro frei, um dieses Bild zu teilen, oder entferne sie, um es kostenlos zu teilen."
+editorProStickersBody,Editor,,"Charts, routes, labels, surfaces, depth and photo effects are Pro. Unlock Pro to share this image, or remove them to share it free.","Gráficos, percursos, etiquetas, superfícies, profundidade e efeitos de foto são Pro. Desbloqueie o Pro para compartilhar esta imagem, ou remova-os para compartilhar de graça.","Los gráficos, rutas, etiquetas, superficies, profundidad y efectos de foto son Pro. Desbloquea Pro para compartir esta imagen, o quítalos para compartirla gratis.","Les graphiques, tracés, étiquettes, surfaces, profondeur et effets photo sont Pro. Débloque Pro pour partager cette image, ou retire-les pour la partager gratuitement.","Diagramme, Strecken, Labels, Oberflächen, Tiefe und Fotoeffekte sind Pro. Schalte Pro frei, um dieses Bild zu teilen, oder entferne sie, um es kostenlos zu teilen."
 editorProStickersSeePro,Editor,,See Pro,Ver o Pro,Ver Pro,Voir Pro,Pro ansehen
 editorPhoto,Editor,,Photo,Foto,Foto,Photo,Foto
 effectNone,,,None,Nenhum,Ninguno,Aucun,Keiner
@@ -297,3 +297,148 @@ shareCopyFailed,Share screen,,Couldn't copy the sticker.,Não foi possível copi
 stravaPhotoLoading,Strava connection messages,,Getting the photo from Strava…,Buscando a foto no Strava…,Trayendo la foto de Strava…,Récupération de la photo sur Strava…,Foto wird von Strava geladen…
 stravaPhotoFailed,Strava connection messages,,Couldn't get this photo from Strava.,Não foi possível buscar esta foto no Strava.,No se pudo traer esta foto de Strava.,Impossible de récupérer cette photo sur Strava.,Dieses Foto konnte nicht von Strava geladen werden.
 stravaPhotoLabel,Strava connection messages,Keep {index} as is.,Strava photo {index},Foto do Strava {index},Foto de Strava {index},Photo Strava {index},Strava-Foto {index}
+settingsAnalytics,Settings,Settings switch for analytics.,Help improve run4share,Ajudar a melhorar o run4share,Ayudar a mejorar run4share,Aider à améliorer run4share,"Hilf, run4share zu verbessern"
+settingsAnalyticsSubtitle,Settings,Subtitle of the analytics switch.,"Usage and crash reports, not linked to you","Dados de uso e de falhas, sem ligação com você","Datos de uso y de fallos, no vinculados a ti","Données d'utilisation et de plantage, non liées à vous","Nutzungs- und Absturzdaten, nicht mit dir verknüpft"
+newBadge,,"Small tag on themes, stickers, templates and photo styles added in this version, until used.",NEW,NOVO,NUEVO,NOUVEAU,NEU
+statElevation,Activity cards and stickers: figure labels,,Elevation,Elevação,Desnivel,Dénivelé,Höhenmeter
+statEffort,Activity cards and stickers: figure labels,"Strava's Relative Effort score, on the Pills and Logbook stickers.",Effort,Esforço,Esfuerzo,Effort,Anstrengung
+metricElevation,Template preview: what a template shows (lower case),,elevation,elevação,desnivel,dénivelé,Höhenmeter
+metricEffort,Template preview: what a template shows (lower case),,effort,esforço,esfuerzo,effort,Anstrengung
+chartSplitBars,,"Your data sticker: one horizontal bar per km or mile, time at the right.",Split bars,Parciais em barras,Parciales en barras,Splits en barres,Split-Balken
+foodBanana,,"Calories as food sticker. count: 0 means half, 1 exactly one, 2 more; amount is written like 1½ or 14. Keep {count}, {amount} as is.","{count, plural, =0{half a banana} =1{1 banana} other{{amount} bananas}}","{count, plural, =0{meia banana} =1{1 banana} other{{amount} bananas}}","{count, plural, =0{medio plátano} =1{1 plátano} other{{amount} plátanos}}","{count, plural, =0{une demi-banane} =1{1 banane} other{{amount} bananes}}","{count, plural, =0{eine halbe Banane} =1{1 Banane} other{{amount} Bananen}}"
+foodNameBanana,,,Banana,Banana,Plátano,Banane,Banane
+foodBurger,,"Calories as food sticker. count: 0 means half, 1 exactly one, 2 more; amount is written like 1½ or 14. Keep {count}, {amount} as is.","{count, plural, =0{half a burger} =1{1 burger} other{{amount} burgers}}","{count, plural, =0{meio hambúrguer} =1{1 hambúrguer} other{{amount} hambúrgueres}}","{count, plural, =0{media hamburguesa} =1{1 hamburguesa} other{{amount} hamburguesas}}","{count, plural, =0{un demi-burger} =1{1 burger} other{{amount} burgers}}","{count, plural, =0{ein halber Burger} =1{1 Burger} other{{amount} Burger}}"
+foodNameBurger,,,Burger,Hambúrguer,Hamburguesa,Burger,Burger
+foodMilkshake,,"Calories as food sticker. count: 0 means half, 1 exactly one, 2 more; amount is written like 1½ or 14. Keep {count}, {amount} as is.","{count, plural, =0{half a milkshake} =1{1 milkshake} other{{amount} milkshakes}}","{count, plural, =0{meio milk-shake} =1{1 milk-shake} other{{amount} milk-shakes}}","{count, plural, =0{medio batido} =1{1 batido} other{{amount} batidos}}","{count, plural, =0{un demi-milk-shake} =1{1 milk-shake} other{{amount} milk-shakes}}","{count, plural, =0{ein halber Milchshake} =1{1 Milchshake} other{{amount} Milchshakes}}"
+foodNameMilkshake,,,Milkshake,Milk-shake,Batido,Milk-shake,Milchshake
+foodSoda,,"Calories as food sticker. count: 0 means half, 1 exactly one, 2 more; amount is written like 1½ or 14. Keep {count}, {amount} as is.","{count, plural, =0{half a can of soda} =1{1 can of soda} other{{amount} cans of soda}}","{count, plural, =0{meia lata de refrigerante} =1{1 lata de refrigerante} other{{amount} latas de refrigerante}}","{count, plural, =0{media lata de refresco} =1{1 lata de refresco} other{{amount} latas de refresco}}","{count, plural, =0{une demi-canette de soda} =1{1 canette de soda} other{{amount} canettes de soda}}","{count, plural, =0{eine halbe Dose Limo} =1{1 Dose Limo} other{{amount} Dosen Limo}}"
+foodNameSoda,,,Can of soda,Lata de refrigerante,Lata de refresco,Canette de soda,Dose Limo
+foodLatte,,"Calories as food sticker. count: 0 means half, 1 exactly one, 2 more; amount is written like 1½ or 14. Keep {count}, {amount} as is.","{count, plural, =0{half a latte} =1{1 latte} other{{amount} lattes}}","{count, plural, =0{meio café com leite} =1{1 café com leite} other{{amount} cafés com leite}}","{count, plural, =0{medio café con leche} =1{1 café con leche} other{{amount} cafés con leche}}","{count, plural, =0{un demi-latte} =1{1 latte} other{{amount} lattes}}","{count, plural, =0{ein halber Latte macchiato} =1{1 Latte macchiato} other{{amount} Latte macchiato}}"
+foodNameLatte,,,Latte,Café com leite,Café con leche,Latte,Latte macchiato
+foodCupcake,,"Calories as food sticker. count: 0 means half, 1 exactly one, 2 more; amount is written like 1½ or 14. Keep {count}, {amount} as is.","{count, plural, =0{half a cupcake} =1{1 cupcake} other{{amount} cupcakes}}","{count, plural, =0{meio cupcake} =1{1 cupcake} other{{amount} cupcakes}}","{count, plural, =0{medio cupcake} =1{1 cupcake} other{{amount} cupcakes}}","{count, plural, =0{un demi-cupcake} =1{1 cupcake} other{{amount} cupcakes}}","{count, plural, =0{ein halber Cupcake} =1{1 Cupcake} other{{amount} Cupcakes}}"
+foodNameCupcake,,,Cupcake,Cupcake,Cupcake,Cupcake,Cupcake
+foodPizza,,"Calories as food sticker. count: 0 means half, 1 exactly one, 2 more; amount is written like 1½ or 14. Keep {count}, {amount} as is.","{count, plural, =0{half a slice of pizza} =1{1 slice of pizza} other{{amount} slices of pizza}}","{count, plural, =0{meia fatia de pizza} =1{1 fatia de pizza} other{{amount} fatias de pizza}}","{count, plural, =0{media porción de pizza} =1{1 porción de pizza} other{{amount} porciones de pizza}}","{count, plural, =0{une demi-part de pizza} =1{1 part de pizza} other{{amount} parts de pizza}}","{count, plural, =0{ein halbes Stück Pizza} =1{1 Stück Pizza} other{{amount} Stück Pizza}}"
+foodNamePizza,,,Slice of pizza,Fatia de pizza,Porción de pizza,Part de pizza,Stück Pizza
+foodDoughnut,,"Calories as food sticker. count: 0 means half, 1 exactly one, 2 more; amount is written like 1½ or 14. Keep {count}, {amount} as is.","{count, plural, =0{half a doughnut} =1{1 doughnut} other{{amount} doughnuts}}","{count, plural, =0{meia rosquinha} =1{1 rosquinha} other{{amount} rosquinhas}}","{count, plural, =0{media dona} =1{1 dona} other{{amount} donas}}","{count, plural, =0{un demi-beignet} =1{1 beignet} other{{amount} beignets}}","{count, plural, =0{ein halber Donut} =1{1 Donut} other{{amount} Donuts}}"
+foodNameDoughnut,,,Doughnut,Rosquinha,Dona,Beignet,Donut
+foodKcalBurned,,Keep {kcal} as is.,{kcal} kcal burned,{kcal} kcal queimadas,{kcal} kcal quemadas,{kcal} kcal brûlées,{kcal} kcal verbrannt
+foodSection,,,Calories as food,Calorias em comida,Calorías en comida,Calories en nourriture,Kalorien als Essen
+foodSurprise,,,Surprise me,Me surpreenda,Sorpréndeme,Surprends-moi,Überrasch mich
+effectFilm,,,Film,Filme,Película,Pellicule,Film
+effectDuotone,,,Duotone,Duotone,Duotono,Duotone,Duoton
+shareHashtagCopied,Share screen,"Shown as Instagram Stories opens; tag is #run4share, already on the clipboard. Keep {tag} as is.",{tag} copied: paste it into your story,{tag} copiado: cole no seu story,{tag} copiado: pégalo en tu historia,{tag} copié : colle-le dans ta story,{tag} kopiert: füg es in deine Story ein
+analyticsAskTitle,,"Sheet after the first image saved to Photos, asking once for analytics consent (v2).",Help improve run4share?,Ajudar a melhorar o run4share?,¿Ayudar a mejorar run4share?,Aider à améliorer run4share ?,"Hilf, run4share zu verbessern?"
+analyticsAskBody,,Body of the analytics consent sheet.,"Send usage and crash reports, not linked to you: which screens and tools you use. Never your workouts, photos or name. You can change this in Settings.","Envie dados de uso e de falhas, sem ligação com você: quais telas e ferramentas você usa. Nunca seus treinos, fotos ou nome. Dá para mudar isso nas Configurações.","Envía datos de uso y de fallos, no vinculados a ti: qué pantallas y herramientas usas. Nunca tus entrenamientos, fotos ni tu nombre. Puedes cambiarlo en Ajustes.","Envoyez des données d'utilisation et de plantage, non liées à vous : les écrans et outils que vous utilisez. Jamais vos entraînements, photos ou votre nom. Modifiable dans les Réglages.","Sende Nutzungs- und Absturzdaten, nicht mit dir verknüpft: welche Bildschirme und Werkzeuge du nutzt. Nie deine Trainings, Fotos oder deinen Namen. Du kannst das in den Einstellungen ändern."
+analyticsAllow,,Button: allow analytics.,Allow,Permitir,Permitir,Autoriser,Erlauben
+analyticsDecline,,Button: decline analytics.,No thanks,"Não, obrigado","No, gracias",Non merci,Nein danke
+templatePictures,Popular templates flow,Template preview: heading over the template's picture choices.,Pictures,Imagens,Imágenes,Images,Bilder
+templatePictureNumber,Popular templates flow,Screen-reader label of one picture choice. Keep {number} as is.,Picture {number},Imagem {number},Imagen {number},Image {number},Bild {number}
+templateWhichPicture,Popular templates flow,Sheet title after Use this template: the template's picture or one of the user's photos.,Which picture?,Qual imagem?,¿Qué imagen?,Quelle image ?,Welches Bild?
+templateUseItsPicture,Popular templates flow,Sheet option: keep the template's illustration as the background.,Use the template's picture,Usar a imagem do modelo,Usar la imagen de la plantilla,Utiliser l'image du modèle,Bild der Vorlage verwenden
+templateUseItsPictureHint,Popular templates flow,Under the option above: no photo picking or cropping.,Straight to the editor,Direto para o editor,Directo al editor,Directement dans l'éditeur,Direkt in den Editor
+templateUseMyPhoto,Popular templates flow,Sheet option and editor Photo-panel button: pick a photo from the phone's gallery.,Choose from my photos,Escolher das minhas fotos,Elegir de mis fotos,Choisir dans mes photos,Aus meinen Fotos wählen
+templateUseMyPhotoHint,Popular templates flow,"Under the option above: the gallery, then the crop step.","Pick a photo, then frame it",Escolha uma foto e enquadre,Elige una foto y encuádrala,"Choisissez une photo, puis cadrez-la",Wähle ein Foto und schneide es zu
+filterAll,,Sport filter on Home and See all: every sport. Feminine in pt/es (atividades).,All,Todas,Todas,Tous,Alle
+filterBySport,,Screen-reader label of the sport filter row.,Filter by sport,Filtrar por esporte,Filtrar por deporte,Filtrer par sport,Nach Sportart filtern
+routeBackgroundTitle,,Route on a background (activity card's route tile).,Choose a background,Escolha um fundo,Elige un fondo,Choisis un fond,Hintergrund wählen
+routeBackgroundNumber,,Screen-reader label of a background choice. Keep {number} as is.,Background {number},Fundo {number},Fondo {number},Fond {number},Hintergrund {number}
+routeThumbnailLabel,,Route on a background (activity card's route tile).,Route: put it on a background,Percurso: coloque num fundo,Ruta: ponla sobre un fondo,Parcours : le mettre sur un fond,Route: auf einen Hintergrund legen
+templatesPhotos,Popular templates flow,,Photos,Fotos,Fotos,Photos,Fotos
+templatesVideos,Popular templates flow,,Videos,Vídeos,Vídeos,Vidéos,Videos
+videoLabel,,,Video,Vídeo,Vídeo,Vidéo,Video
+videoSample,,Keep {seconds} as is.,Sample data · 9:16 · {seconds} seconds,Dados de exemplo · 9:16 · {seconds} segundos,Datos de ejemplo · 9:16 · {seconds} segundos,Données d’exemple · 9:16 · {seconds} secondes,Beispieldaten · 9:16 · {seconds} Sekunden
+videoStep2,,,"Add stickers if you like, then share","Adicione stickers, se quiser, e compartilhe",Añade stickers si quieres y comparte,"Ajoutez des stickers si vous voulez, puis partagez","Auf Wunsch Sticker hinzufügen, dann teilen"
+videoReady,,"Keep {height}, {seconds} as is.","1080 × {height}, {seconds} seconds. Keep run4share open while the video is made. It's made on your phone.","1080 × {height}, {seconds} segundos. Deixe o run4share aberto enquanto o vídeo é criado. Ele é feito no seu celular.","1080 × {height}, {seconds} segundos. Deja run4share abierto mientras se crea el vídeo. Se hace en tu teléfono.","1080 × {height}, {seconds} secondes. Gardez run4share ouvert pendant la création de la vidéo. Elle est faite sur votre téléphone.","1080 × {height}, {seconds} Sekunden. Lass run4share geöffnet, während das Video entsteht. Es wird auf deinem Handy erstellt."
+videoFailed,,,Couldn't make the video. Try again.,Não foi possível criar o vídeo. Tente de novo.,No se pudo crear el vídeo. Inténtalo de nuevo.,Impossible de créer la vidéo. Réessayez.,Das Video konnte nicht erstellt werden. Versuch es noch einmal.
+videoMaking,,Keep {percent} as is.,Making the video… {percent}%,Criando o vídeo… {percent}%,Creando el vídeo… {percent} %,Création de la vidéo… {percent} %,Video wird erstellt … {percent} %
+videoNeedsClimb,,,No elevation in this activity,Esta atividade não tem elevação,Esta actividad no tiene desnivel,Pas de dénivelé dans cette activité,Keine Höhenmeter in dieser Aktivität
+sceneDistance,,Keep {unit} as is.,"{unit, select, mi{MILES} other{KILOMETRES}}","{unit, select, mi{MILHAS} other{QUILÔMETROS}}","{unit, select, mi{MILLAS} other{KILÓMETROS}}","{unit, select, mi{MILES} other{KILOMÈTRES}}","{unit, select, mi{MEILEN} other{KILOMETER}}"
+sceneWalked,,Keep {unit} as is.,"{unit, select, mi{MILES WALKED} other{KILOMETRES WALKED}}","{unit, select, mi{MILHAS CAMINHADAS} other{QUILÔMETROS CAMINHADOS}}","{unit, select, mi{MILLAS CAMINADAS} other{KILÓMETROS CAMINADOS}}","{unit, select, mi{MILES DE MARCHE} other{KILOMÈTRES DE MARCHE}}","{unit, select, mi{MEILEN GEGANGEN} other{KILOMETER GEGANGEN}}"
+sceneRidden,,Keep {unit} as is.,"{unit, select, mi{MILES RIDDEN} other{KILOMETRES RIDDEN}}","{unit, select, mi{MILHAS PEDALADAS} other{QUILÔMETROS PEDALADOS}}","{unit, select, mi{MILLAS EN BICI} other{KILÓMETROS EN BICI}}","{unit, select, mi{MILES À VÉLO} other{KILOMÈTRES À VÉLO}}","{unit, select, mi{MEILEN GEFAHREN} other{KILOMETER GEFAHREN}}"
+sceneBySea,,Keep {unit} as is.,"{unit, select, mi{MILES BY THE SEA} other{KILOMETRES BY THE SEA}}","{unit, select, mi{MILHAS À BEIRA-MAR} other{QUILÔMETROS À BEIRA-MAR}}","{unit, select, mi{MILLAS JUNTO AL MAR} other{KILÓMETROS JUNTO AL MAR}}","{unit, select, mi{MILES AU BORD DE LA MER} other{KILOMÈTRES AU BORD DE LA MER}}","{unit, select, mi{MEILEN AM MEER} other{KILOMETER AM MEER}}"
+sceneClimbed,,Keep {unit} as is.,"{unit, select, mi{FEET CLIMBED} other{METRES CLIMBED}}","{unit, select, mi{PÉS DE SUBIDA} other{METROS DE SUBIDA}}","{unit, select, mi{PIES DE SUBIDA} other{METROS DE SUBIDA}}","{unit, select, mi{PIEDS DE MONTÉE} other{MÈTRES DE MONTÉE}}","{unit, select, mi{FUSS BERGAUF} other{METER BERGAUF}}"
+sceneWorkoutTime,,,WORKOUT TIME,TEMPO DE TREINO,TIEMPO DE ENTRENO,DURÉE DE LA SÉANCE,TRAININGSZEIT
+ownVideoTitle,,,Your own video,Seu próprio vídeo,Tu propio vídeo,Ta propre vidéo,Dein eigenes Video
+ownVideoUse,,,Use your own video,Usar seu próprio vídeo,Usar tu propio vídeo,Utiliser ta propre vidéo,Eigenes Video verwenden
+ownVideoUseHint,,,Pick a clip and choose the stats on it,Escolha um vídeo e os dados que aparecem nele,Elige un vídeo y los datos que aparecen en él,Choisis une vidéo et les stats à y afficher,Wähle ein Video und die Werte darauf
+ownVideoMoment,,,Choose the moment,Escolha o momento,Elige el momento,Choisis le moment,Wähle den Moment
+ownVideoRange,,"Keep {from}, {to} as is.",{from} to {to},{from} a {to},{from} a {to},{from} à {to},{from} bis {to}
+ownVideoSeconds,,Keep {count} as is.,"{count, plural, =1{1 second} other{{count} seconds}}","{count, plural, =1{1 segundo} other{{count} segundos}}","{count, plural, =1{1 segundo} other{{count} segundos}}","{count, plural, =1{1 seconde} other{{count} secondes}}","{count, plural, =1{1 Sekunde} other{{count} Sekunden}}"
+ownVideoCropHint,,,Drag or pinch the video to crop it.,Arraste ou use dois dedos no vídeo para enquadrar.,Arrastra o pellizca el vídeo para encuadrarlo.,Fais glisser ou pince la vidéo pour la recadrer.,"Ziehe oder zoome das Video, um es zuzuschneiden."
+ownVideoSoundOn,,,Sound on,Som ligado,Sonido activado,Son activé,Ton an
+ownVideoSoundOff,,,Sound off,Som desligado,Sonido desactivado,Son désactivé,Ton aus
+ownVideoPlace,,,Place in the video,Posição no vídeo,Posición en el vídeo,Position dans la vidéo,Stelle im Video
+ownVideoStart,,,Start,Início,Inicio,Début,Anfang
+ownVideoEnd,,,End,Fim,Fin,Fin,Ende
+ownVideoStats,,,Your stats,Seus dados,Tus datos,Tes stats,Deine Werte
+ownVideoHeartChart,,,HR chart,Gráfico de FC,Gráfico de FC,Courbe FC,HF-Kurve
+ownVideoMaking,,,Making your video,Criando seu vídeo,Creando tu vídeo,Création de ta vidéo,Dein Video wird erstellt
+ownVideoAdding,,,Adding your stats to the video,Colocando seus dados no vídeo,Añadiendo tus datos al vídeo,Ajout de tes stats à la vidéo,Deine Werte kommen ins Video
+ownVideoKeepOpen,,,Keep run4share open until it's done. Your video never leaves your phone.,Deixe o run4share aberto até terminar. Seu vídeo nunca sai do seu celular.,Deja run4share abierto hasta que termine. Tu vídeo nunca sale de tu teléfono.,Garde run4share ouvert jusqu'à la fin. Ta vidéo ne quitte jamais ton téléphone.,"Lass run4share offen, bis es fertig ist. Dein Video verlässt nie dein Handy."
+ownVideoDone,,,Your video,Seu vídeo,Tu vídeo,Ta vidéo,Dein Video
+ownVideoReady,,Keep {length} as is.,Ready: {length},Pronto: {length},Listo: {length},Prête : {length},Fertig: {length}
+ownVideoReadySound,,Keep {length} as is.,"Ready: {length}, with sound","Pronto: {length}, com som","Listo: {length}, con sonido","Prête : {length}, avec le son","Fertig: {length}, mit Ton"
+ownVideoAnother,,,Use another video,Usar outro vídeo,Usar otro vídeo,Utiliser une autre vidéo,Anderes Video verwenden
+videoMotion,,,Motion,Movimento,Movimiento,Animation,Bewegung
+videoMotionCountUp,,,Count up,Contagem,Conteo,Compteur,Hochzählen
+videoMotionFadeIn,,,Fade in,Surgir,Aparecer,Fondu,Einblenden
+videoMotionStill,,,Still,Parado,Fijo,Fixe,Fest
+videoMotionAppear,,Keep {time} as is.,Stats appear at {time},Os dados surgem em {time},Los datos aparecen en {time},Les stats arrivent à {time},Werte erscheinen bei {time}
+videoMotionClouds,,,Behind bright areas,Atrás das áreas claras,Detrás de las zonas claras,Derrière les zones claires,Hinter hellen Bereichen
+videoMotionCloudsHint,,,"Clouds, snow or white water pass in front of your stats","Nuvens, neve ou espuma da água passam na frente dos seus dados","Las nubes, la nieve o la espuma pasan por delante de tus datos","Les nuages, la neige ou l’écume passent devant vos données","Wolken, Schnee oder Gischt ziehen vor deinen Werten vorbei"
+videoMotionCloudsTip,,,"How to use it: drag your stats over a bright part of the video. It works best next to something darker, like blue sky or trees.","Como usar: arraste seus dados para cima de uma parte clara do vídeo. Funciona melhor ao lado de algo mais escuro, como céu azul ou árvores.","Cómo usarlo: arrastra tus datos sobre una parte clara del vídeo. Funciona mejor junto a algo más oscuro, como el cielo azul o los árboles.","Mode d’emploi : faites glisser vos données sur une partie claire de la vidéo. L’effet est meilleur à côté d’une zone plus sombre, comme un ciel bleu ou des arbres.","So geht’s: Zieh deine Werte auf einen hellen Teil des Videos. Am besten wirkt es neben etwas Dunklerem, etwa blauem Himmel oder Bäumen."
+editorSceneFigures,Editor,,In the scene,Na cena,En la escena,Dans la scène,In der Szene
+editorMotionPhoto,Editor,Keep {seconds} as is.,Your photo becomes a {seconds}-second video.,Sua foto vira um vídeo de {seconds} segundos.,Tu foto se convierte en un vídeo de {seconds} segundos.,Votre photo devient une vidéo de {seconds} secondes.,Dein Foto wird zu einem Video von {seconds} Sekunden.
+editorMotionScene,Editor,,For the themes and stickers you add. The scene already moves.,Para os temas e stickers que você adicionar. A cena já se move.,Para los temas y stickers que añadas. La escena ya se mueve.,Pour les thèmes et stickers que vous ajoutez. La scène bouge déjà.,"Für Designs und Sticker, die du hinzufügst. Die Szene bewegt sich schon."
+editorProVideoTitle,Editor,,Pro on this video,Pro neste vídeo,Pro en este vídeo,Pro sur cette vidéo,Pro in diesem Video
+editorProVideoBody,Editor,,"Some of what's on this video is Pro: a theme, sticker, effect, surface, depth or motion. Unlock Pro to share it, or remove them to share it free.","Parte deste vídeo é Pro: um tema, sticker, efeito, superfície, profundidade ou movimento. Desbloqueie o Pro para compartilhar, ou remova para compartilhar de graça.","Parte de este vídeo es Pro: un tema, sticker, efecto, superficie, profundidad o movimiento. Desbloquea Pro para compartirlo, o quítalo para compartirlo gratis.","Une partie de cette vidéo est Pro : un thème, un sticker, un effet, une surface, de la profondeur ou une animation. Débloquez Pro pour la partager, ou retirez-la pour partager gratuitement.","Ein Teil dieses Videos ist Pro: ein Design, Sticker, Effekt, eine Oberfläche, Tiefe oder eine Bewegung. Schalte Pro frei, um es zu teilen, oder entferne es, um kostenlos zu teilen."
+videoMotionProTitle,,,Motion is Pro,Movimento é Pro,El movimiento es Pro,L'animation est Pro,Bewegung ist Pro
+videoMotionProBody,,,"Unlock Pro to share this video, or share it without motion.","Desbloqueie o Pro para compartilhar este vídeo, ou compartilhe sem movimento.","Desbloquea Pro para compartir este vídeo, o compártelo sin movimiento.","Débloque Pro pour partager cette vidéo, ou partage-la sans animation.","Schalte Pro frei, um dieses Video zu teilen, oder teile es ohne Bewegung."
+videoMotionWithout,,,Without motion,Sem movimento,Sin movimiento,Sans animation,Ohne Bewegung
+ownVideoUnreadable,,,This video can't be opened. Choose another one.,Não foi possível abrir este vídeo. Escolha outro.,No se puede abrir este vídeo. Elige otro.,Impossible d'ouvrir cette vidéo. Choisis-en une autre.,Dieses Video lässt sich nicht öffnen. Wähle ein anderes.
+actionTryAgain,Buttons used in several places,,Try again,Tentar de novo,Reintentar,Réessayer,Erneut versuchen
+surfaceTitle,,,Surface,Superfície,Superficie,Surface,Oberfläche
+surfaceSticker,,,Sticker,Sticker,Sticker,Sticker,Sticker
+surfacePainted,,,Painted,Pintado,Pintado,Peint,Gemalt
+surfaceLight,,,Light,Claro,Claro,Clair,Hell
+surfaceTilt,,,Tilt,Inclinar,Inclinar,Incliner,Neigen
+surfaceTurn,,,Turn,Girar,Girar,Tourner,Drehen
+surfaceStickerHint,,,Tilt and turn it to follow a wall or a road.,Incline e gire para acompanhar uma parede ou a rua.,Inclínalo y gíralo para seguir una pared o la carretera.,À incliner et tourner pour suivre un mur ou une route.,Neige und drehe ihn passend zu einer Wand oder Straße.
+surfacePaintedHint,,,Dark paint: the surface shows through. Best on a light wall.,Tinta escura: a superfície aparece por baixo. Melhor em uma parede clara.,Pintura oscura: la superficie se ve a través. Mejor en una pared clara.,Peinture sombre : la surface se voit au travers. Idéal sur un mur clair.,Dunkle Farbe: Die Oberfläche scheint durch. Am besten auf einer hellen Wand.
+surfaceLightHint,,,Light paint: the surface shows through. Best on a dark wall or a road.,Tinta clara: a superfície aparece por baixo. Melhor em uma parede escura ou no asfalto.,Pintura clara: la superficie se ve a través. Mejor en una pared oscura o en el asfalto.,Peinture claire : la surface se voit au travers. Idéal sur un mur sombre ou une route.,Helle Farbe: Die Oberfläche scheint durch. Am besten auf einer dunklen Wand oder Straße.
+surfaceProTitle,,,Surface is Pro,Superfície é Pro,Superficie es Pro,Surface est Pro,Oberfläche ist Pro
+surfaceProBody,,,"Unlock Pro to share this video, or share it with plain stickers.","Desbloqueie o Pro para compartilhar este vídeo, ou compartilhe com stickers simples.","Desbloquea Pro para compartir este vídeo, o compártelo con stickers normales.","Débloque Pro pour partager cette vidéo, ou partage-la avec des stickers simples.","Schalte Pro frei, um dieses Video zu teilen, oder teile es mit einfachen Stickern."
+surfaceWithout,,,Plain stickers,Stickers simples,Stickers normales,Stickers simples,Einfache Sticker
+statMaxHeartRate,Activity cards and stickers: figure labels,,Max HR,FC máx.,FC máx.,FC max,Max. HF
+statBestPace,Activity cards and stickers: figure labels,,Best pace,Melhor ritmo,Mejor ritmo,Meill. allure,Bestes Tempo
+statTopSpeed,Activity cards and stickers: figure labels,,Top speed,Vel. máx.,Vel. máx.,Vit. max,Max. Geschw.
+ownVideoPaceChart,,,Pace chart,Gráf. de ritmo,Gráf. de ritmo,Courbe allure,Tempokurve
+ownVideoElevationChart,,,Elev. chart,Altimetria,Perfil,Profil,Höhenprofil
+depthTitle,,,Depth,Profundidade,Profundidad,Profondeur,Tiefe
+depthFlat,,,Flat,Plano,Plano,À plat,Flach
+depthBehind,,,Behind you,Atrás de você,Detrás de ti,Derrière vous,Hinter dir
+depthWeave,,,Weave,Entrelaçar,Entrelazar,Entrelacer,Verweben
+depthColourPop,,,Colour pop,Cor em destaque,Toque de color,Touche de couleur,Farbakzent
+depthColourPopHint,,,"Photo in black and white, you in colour","Foto em preto e branco, você em cores","Foto en blanco y negro, tú en color","Photo en noir et blanc, vous en couleur","Foto in Schwarz-Weiß, du in Farbe"
+depthColourPopEffect,,Keep {effect} as is.,"{effect} on the photo, not on you","{effect} na foto, não em você","{effect} en la foto, no en ti","{effect} sur la photo, pas sur vous","{effect} auf dem Foto, nicht auf dir"
+depthFinding,,,Finding you in the photo…,Procurando você na foto…,Buscándote en la foto…,Recherche de votre silhouette…,Du wirst im Foto gesucht …
+depthNotFound,,,We couldn’t find a person or object in this photo.,Não encontramos uma pessoa ou objeto nesta foto.,No encontramos ninguna persona ni objeto en esta foto.,Aucune personne ni aucun objet trouvé sur cette photo.,In diesem Foto wurde keine Person und kein Objekt gefunden.
+depthPaint,,,Paint the subject yourself,Pintar você mesmo,Pintarlo a mano,Peindre le sujet vous-même,Motiv selbst malen
+depthOtherPhoto,,,Choose another photo,Escolher outra foto,Elegir otra foto,Choisir une autre photo,Anderes Foto wählen
+depthUnavailable,,,Depth needs a small download the first time. Check your connection.,"Na primeira vez, a Profundidade precisa de um pequeno download. Verifique sua conexão.","La primera vez, Profundidad necesita una pequeña descarga. Revisa tu conexión.","La première fois, Profondeur a besoin d’un petit téléchargement. Vérifiez votre connexion.",Beim ersten Mal braucht Tiefe einen kleinen Download. Prüfe deine Verbindung.
+depthFailed,,,Something went wrong while looking for you in the photo.,Algo deu errado ao procurar você na foto.,Algo salió mal al buscarte en la foto.,Un problème est survenu pendant la recherche sur la photo.,Bei der Suche im Foto ist etwas schiefgegangen.
+depthTouchUp,,,Touch up,Retocar,Retocar,Retoucher,Ausbessern
+layerTitle,,,Layer,Camada,Capa,Calque,Ebene
+layerFront,,,In front,Na frente,Delante,Devant,Davor
+layerThrough,,,Through,Através,A través,À travers,Hindurch
+layerBehind,,,Behind,Atrás,Detrás,Derrière,Dahinter
+layerFrontHint,,,The sticker sits on top of everything.,O sticker fica por cima de tudo.,El sticker queda encima de todo.,Le sticker est au-dessus de tout.,Der Sticker liegt über allem.
+layerThroughHint,,,"One side passes in front, the other behind.","Um lado passa na frente, o outro atrás.",Un lado pasa por delante y el otro por detrás.,"Un côté passe devant, l’autre derrière.","Eine Seite liegt davor, die andere dahinter."
+layerRouteHint,,,"The lower half passes in front, the upper half behind.","A metade de baixo passa na frente, a de cima atrás.",La mitad inferior pasa por delante y la superior por detrás.,"La moitié basse passe devant, la moitié haute derrière.","Die untere Hälfte liegt davor, die obere dahinter."
+layerBehindHint,,,The person in the photo stands in front of the sticker.,A pessoa na foto fica na frente do sticker.,La persona de la foto queda delante del sticker.,La personne sur la photo se tient devant le sticker.,Die Person im Foto steht vor dem Sticker.
+layerNote,,,Each sticker keeps its own layer. Finding the subject runs on your phone.,Cada sticker mantém sua camada. A busca é feita no seu celular.,Cada sticker conserva su capa. La búsqueda se hace en tu teléfono.,Chaque sticker garde son calque. La recherche se fait sur votre téléphone.,Jeder Sticker behält seine Ebene. Die Suche läuft auf deinem Handy.
+touchUpAdd,,,Add,Adicionar,Añadir,Ajouter,Hinzufügen
+touchUpRemove,,,Remove,Remover,Quitar,Retirer,Entfernen
+touchUpUndo,,,Undo,Desfazer,Deshacer,Annuler,Rückgängig
+touchUpBrush,,,Brush,Pincel,Pincel,Pinceau,Pinsel
+touchUpHint,,,Paint over anything that should stand in front of your stats. Pinch to zoom in.,Pinte o que deve ficar na frente dos seus números. Use dois dedos para ampliar.,Pinta lo que deba quedar delante de tus datos. Pellizca para ampliar.,Peignez ce qui doit passer devant vos stats. Pincez pour zoomer.,"Male über alles, was vor deinen Werten stehen soll. Zum Vergrößern aufziehen."

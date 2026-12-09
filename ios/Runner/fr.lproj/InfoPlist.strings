@@ -1,4 +1,4 @@
 "NSPhotoLibraryUsageDescription" = "run4share enregistre les images que tu crées dans tes Photos. Il ne lit jamais ta photothèque : tu choisis les photos dans le sélecteur du système.";
-"NSPhotoLibraryAddUsageDescription" = "run4share enregistre dans Photos les images que vous créez.";
+"NSPhotoLibraryAddUsageDescription" = "run4share enregistre dans Photos les images et vidéos que vous créez.";
 "NSHealthShareUsageDescription" = "run4share lit vos séances (distance, temps, fréquence cardiaque, calories et tracé) pour en faire des images. Rien ne quitte votre iPhone.";
 "NSHealthUpdateUsageDescription" = "run4share n’écrit jamais dans l’app Santé.";

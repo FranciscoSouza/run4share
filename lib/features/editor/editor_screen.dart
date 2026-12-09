@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:typed_data';
+import 'dart:ui' as ui;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -17,6 +18,10 @@ import 'package:run4share/features/analytics/analytics.dart';
 import 'package:run4share/features/create/creation_draft.dart';
 import 'package:run4share/features/create/crop_screen.dart';
 import 'package:run4share/features/create/cropped_photo.dart';
+import 'package:run4share/features/depth/cut_out.dart';
+import 'package:run4share/features/depth/depth.dart';
+import 'package:run4share/features/depth/depth_panels.dart';
+import 'package:run4share/features/editor/photo_effect.dart';
 import 'package:run4share/features/editor/photo_effects_panel.dart';
 import 'package:run4share/features/editor/sticker_data.dart';
 import 'package:run4share/features/editor/sticker_theme.dart';
@@ -33,6 +38,13 @@ import 'package:run4share/features/stickers/sticker_catalogue.dart';
 import 'package:run4share/features/stickers/sticker_facts.dart';
 import 'package:run4share/features/stickers/stickers_panel.dart';
 import 'package:run4share/features/templates/template_info.dart';
+import 'package:run4share/features/video/loop_clock.dart';
+import 'package:run4share/features/video/motion_panel.dart';
+import 'package:run4share/features/video/moving_canvas.dart';
+import 'package:run4share/features/video/scene_stats.dart';
+import 'package:run4share/features/video/video_motion.dart';
+import 'package:run4share/features/video/video_template_view.dart';
+import 'package:run4share/features/video/video_templates.dart';
 import 'package:run4share/l10n/l10n.dart';
 import 'package:run4share/shared/widgets/new_badge.dart';
 import 'package:run4share/shared/widgets/pills.dart';
@@ -49,8 +61,8 @@ class EditorScreen extends ConsumerStatefulWidget {
 class _EditorScreenState extends ConsumerState<EditorScreen> {
   Future<Uint8List?>? _photo;
 
-  /// Opens on the toolbar (Theme, Stickers, Your data, Photo), so every
-  /// tool is in sight; the crop step has already placed a theme.
+  /// Opens on the toolbar (Theme, Stickers, Your data, Photo, Motion), so
+  /// every tool is in sight; the crop step has already placed a theme.
   _Panel? _panel;
 
   /// The selected item: [themeItemId], an extra sticker's ID, or null.
@@ -58,10 +70,14 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
 
   StickerTool? get _tool => switch (_panel) {
         _Panel.textColour => StickerTool.textColour,
-        _Panel.background => StickerTool.background,
+        _Panel.surface => StickerTool.surface,
+        _Panel.layer => StickerTool.layer,
         _ => null,
       };
   bool _detailsRequested = false;
+
+  /// Counts up to play the motion again after a change.
+  int _replay = 0;
 
   @override
   void initState() {
@@ -78,8 +94,8 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
     }
   }
 
-  /// Which toolbar tools hold a NEW item: themes, stickers, data, photo.
-  ({bool themes, bool stickers, bool data, bool photo}) _toolNews() {
+  /// Which toolbar tools hold a NEW item.
+  _ToolNews _toolNews() {
     ref.watch(newItemsProvider);
     final news = ref.read(newItemsProvider.notifier);
     bool sticker(String id, {required bool data}) =>
@@ -95,6 +111,8 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
       stickers: news.anyNew((id) => sticker(id, data: false)),
       data: news.anyNew((id) => sticker(id, data: true)),
       photo: news.anyNew((id) => id.startsWith('effect:')),
+      motion: news.anyNew((id) => id == editorMotionNewId),
+      depth: news.anyNew((id) => id == depthNewId),
     );
   }
 
@@ -150,6 +168,23 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
     );
   }
 
+  void _chooseSceneFigures() {
+    ref.read(creationDraftProvider.notifier).showSceneFigures();
+    ref.track(AnalyticsEvent.themeChosen, {'theme_id': 'scene', 'pro': false});
+  }
+
+  /// Anyone can try motion; Share asks for Pro while it's on.
+  void _chooseMotion(VideoMotion motion) {
+    ref.read(creationDraftProvider.notifier).setMotion(motion);
+    ref.track(AnalyticsEvent.videoMotion, {
+      'what': 'motion',
+      'value': motion.name,
+      'from': 'editor',
+    });
+    ref.read(newItemsProvider.notifier).used(editorMotionNewId);
+    setState(() => _replay++);
+  }
+
   void _select(Object? id) => setState(() {
         _selected = id;
         // Selecting hides the pickers; leaving a sticker closes its panels.
@@ -157,7 +192,9 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
             (_panel == _Panel.themes ||
                 _panel == _Panel.stickers ||
                 _panel == _Panel.data ||
-                _panel == _Panel.photo)) {
+                _panel == _Panel.photo ||
+                _panel == _Panel.motion ||
+                _panel == _Panel.depth)) {
           _panel = null;
         }
         if (id == null && _tool != null) _panel = null;
@@ -183,7 +220,10 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
   Future<void> _share(CreationDraft draft) async {
     if (ref.read(isProProvider) || !draftNeedsPro(draft)) {
       ref.track(AnalyticsEvent.shareOpen);
-      await context.push(AppRoutes.share);
+      setState(() => _selected = null);
+      await context.push(
+        draft.isVideo ? AppRoutes.videoShare : AppRoutes.share,
+      );
       return;
     }
     ref.track(AnalyticsEvent.proGate, {'feature': 'share'});
@@ -191,8 +231,14 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
     final seePro = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text(l10n.editorProStickersTitle),
-        content: Text(l10n.editorProStickersBody),
+        title: Text(
+          draft.isVideo
+              ? l10n.editorProVideoTitle
+              : l10n.editorProStickersTitle,
+        ),
+        content: Text(
+          draft.isVideo ? l10n.editorProVideoBody : l10n.editorProStickersBody,
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
@@ -222,9 +268,80 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
         StickerColour.white;
   }
 
+  void _place(Object id, StickerPlacement placement) {
+    final drafts = ref.read(creationDraftProvider.notifier);
+    if (id case final int extra) {
+      drafts.placeExtra(extra, placement);
+    } else {
+      drafts.place(placement);
+    }
+  }
+
+  StickerPlacement? _selectedPlacement(CreationDraft draft) =>
+      switch (_selected) {
+        final int id =>
+          draft.extras.where((e) => e.id == id).firstOrNull?.placement,
+        themeItemId => draft.sticker,
+        _ => null,
+      };
+
+  /// Anyone can try a surface; Share asks for Pro while there's one.
+  void _setSurface(StickerSurface surface) {
+    final draft = ref.read(creationDraftProvider);
+    final placement = draft == null ? null : _selectedPlacement(draft);
+    if (placement == null) return;
+    _place(_selected!, placement.copyWith(surface: surface));
+  }
+
+  void _chooseLook(SurfaceLook look) {
+    final draft = ref.read(creationDraftProvider);
+    final placement = draft == null ? null : _selectedPlacement(draft);
+    if (placement == null) return;
+    _setSurface(placement.surface.copyWith(look: look));
+    _surfaceUsed(look.name);
+  }
+
+  void _surfaceUsed(String value) {
+    ref
+      ..track(AnalyticsEvent.stickerStyle, {'what': 'surface', 'value': value})
+      ..read(newItemsProvider.notifier).used(surfaceNewId);
+  }
+
+  /// Anyone can try Depth; Share asks for Pro for more than Behind you.
+  void _depthUsed(String what, String value) {
+    ref
+      ..track(AnalyticsEvent.depth, {'what': what, 'value': value})
+      ..read(newItemsProvider.notifier).used(depthNewId);
+  }
+
+  void _chooseDepth(DepthMode mode) {
+    ref.read(creationDraftProvider.notifier).setDepthMode(mode);
+    _depthUsed('mode', mode.name);
+  }
+
+  void _setColourPop(bool on) {
+    ref.read(creationDraftProvider.notifier).setColourPop(on: on);
+    _depthUsed('colour_pop', on ? 'on' : 'off');
+  }
+
+  void _chooseLayer(StickerLayer layer) {
+    final draft = ref.read(creationDraftProvider);
+    final placement = draft == null ? null : _selectedPlacement(draft);
+    if (placement == null) return;
+    _place(_selected!, placement.copyWith(layer: layer));
+    _depthUsed('layer', layer.name);
+  }
+
+  void _touchUp() => unawaited(context.push(AppRoutes.touchUp));
+
+  void _findAgain(CreationDraft draft) =>
+      ref.invalidate(subjectProvider(draft.photoCrop));
+
   /// Makes sure the draft's theme can be drawn; else takes the first that
   /// can (e.g. a template theme the activity has no data for).
   void _ensureUsableTheme(CreationDraft draft, StickerData data) {
+    // A scene has no theme on it until one is chosen.
+    if (draft.sceneId != null && draft.sticker == null) return;
     final current = themeById(draft.themeId);
     if (current != null && data.supports(current)) return;
     for (final theme in stickerThemes) {
@@ -254,11 +371,20 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
       unawaited(ref.read(stravaSyncProvider.notifier).fetchDetails(activity));
     }
 
-    final data = activity == null ? null : stickerDataFor(activity, _format());
+    final format = _format();
+    final data = activity == null ? null : stickerDataFor(activity, format);
     final facts = draft == null
         ? null
         : ref.watch(stickerFactsProvider(draft.activityId));
     if (draft != null && data != null) _ensureUsableTheme(draft, data);
+    // Looked for only once it's needed.
+    final cutOut = draft != null &&
+            draft.canHaveDepth &&
+            (draft.usesDepth ||
+                _panel == _Panel.depth ||
+                _panel == _Panel.layer)
+        ? watchCutOut(ref, draft)
+        : const AsyncValue<ui.Image?>.data(null);
 
     return Theme(
       data: AppTheme.dark,
@@ -293,195 +419,325 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
                       if (bytes == null) {
                         return const Center(child: CircularProgressIndicator());
                       }
-                      final background = CroppedPhoto(
-                        bytes: bytes,
-                        crop: draft.crop,
-                        aspectRatio: draft.format.ratio,
-                      );
-                      return Column(
-                        children: [
-                          Expanded(
-                            child: Padding(
-                              padding: const EdgeInsets.fromLTRB(
-                                AppSpacing.xl,
-                                AppSpacing.sm,
-                                AppSpacing.xl,
-                                AppSpacing.lg,
-                              ),
-                              child: Center(
-                                child: StoryCanvas(
-                                  watermark: !ref.watch(isProProvider),
-                                  format: draft.format,
-                                  background: background,
-                                  theme: themeById(draft.themeId),
-                                  data: data,
-                                  placement: draft.sticker,
-                                  style: draft.style,
-                                  effect: draft.effect,
-                                  extras: facts == null
-                                      ? const []
-                                      : extraItems(draft, facts),
-                                  editable: true,
-                                  selected: _selected,
-                                  activeTool: _tool,
-                                  handleLabels: HandleLabels(
-                                    rotate: l10n.editorRotate,
-                                    resize: l10n.editorResize,
-                                    remove: l10n.editorRemove,
-                                    textColour: l10n.editorTextColour,
-                                    background: l10n.editorBackground,
+                      final isPro = ref.watch(isProProvider);
+                      final scene = videoTemplateById(draft.sceneId);
+                      final stats = SceneStats.of(activity!, format);
+                      return LoopClock(
+                        playing: draft.isVideo,
+                        replay: _replay,
+                        builder: (context, moment) => Column(
+                          children: [
+                            Expanded(
+                              child: Padding(
+                                padding: const EdgeInsets.fromLTRB(
+                                  AppSpacing.xl,
+                                  AppSpacing.sm,
+                                  AppSpacing.xl,
+                                  AppSpacing.lg,
+                                ),
+                                child: Center(
+                                  child: LookBuilder(
+                                    // All there while one is being worked on.
+                                    timing:
+                                        _selected == null ? draft.timing : null,
+                                    moment: moment,
+                                    builder: (context, look) {
+                                      final shown = stickersAt(
+                                        draft,
+                                        activity,
+                                        format,
+                                        facts,
+                                        look,
+                                      );
+                                      return StoryCanvas(
+                                        watermark: !isPro && scene == null,
+                                        foreground:
+                                            sceneMark(draft, watermark: !isPro),
+                                        format: draft.format,
+                                        background: DraftBackground(
+                                          draft: draft,
+                                          bytes: bytes,
+                                          stats: stats,
+                                          moment: moment,
+                                        ),
+                                        theme: themeById(draft.themeId),
+                                        data: shown.data,
+                                        themeOpacity: shown.theme,
+                                        placement: draft.sticker,
+                                        style: draft.style,
+                                        effect: draft.effect,
+                                        cutOut: cutOut.value,
+                                        colourPop: draft.depth.colourPop,
+                                        layers: draft.canHaveDepth,
+                                        extras: shown.extras,
+                                        editable: true,
+                                        selected: _selected,
+                                        activeTool: _tool,
+                                        handleLabels: HandleLabels(
+                                          rotate: l10n.editorRotate,
+                                          resize: l10n.editorResize,
+                                          remove: l10n.editorRemove,
+                                          textColour: l10n.editorTextColour,
+                                          surface: l10n.surfaceTitle,
+                                          layer: l10n.layerTitle,
+                                        ),
+                                        onSelect: _select,
+                                        onTool: (id, tool) => setState(() {
+                                          final panel = switch (tool) {
+                                            StickerTool.textColour =>
+                                              _Panel.textColour,
+                                            StickerTool.surface =>
+                                              _Panel.surface,
+                                            StickerTool.layer => _Panel.layer,
+                                          };
+                                          _panel =
+                                              _panel == panel ? null : panel;
+                                        }),
+                                        onPlacement: _place,
+                                        onRemove: (id) {
+                                          setState(() {
+                                            _selected = null;
+                                            _panel = null;
+                                          });
+                                          final drafts = ref.read(
+                                            creationDraftProvider.notifier,
+                                          );
+                                          if (id case final int extra) {
+                                            drafts.removeExtra(extra);
+                                          } else {
+                                            drafts.removeSticker();
+                                          }
+                                          ref.track(
+                                              AnalyticsEvent.stickerRemoved, {
+                                            'which':
+                                                id is int ? 'extra' : 'theme',
+                                          });
+                                        },
+                                      );
+                                    },
                                   ),
-                                  onSelect: _select,
-                                  onTool: (id, tool) => setState(() {
-                                    final panel = switch (tool) {
-                                      StickerTool.textColour =>
-                                        _Panel.textColour,
-                                      StickerTool.background =>
-                                        _Panel.background,
-                                    };
-                                    _panel = _panel == panel ? null : panel;
-                                  }),
-                                  onPlacement: (id, placement) {
-                                    final drafts = ref.read(
-                                      creationDraftProvider.notifier,
-                                    );
-                                    if (id case final int extra) {
-                                      drafts.placeExtra(extra, placement);
-                                    } else {
-                                      drafts.place(placement);
-                                    }
-                                  },
-                                  onRemove: (id) {
-                                    setState(() {
-                                      _selected = null;
-                                      _panel = null;
-                                    });
-                                    final drafts = ref.read(
-                                      creationDraftProvider.notifier,
-                                    );
-                                    if (id case final int extra) {
-                                      drafts.removeExtra(extra);
-                                    } else {
-                                      drafts.removeSticker();
-                                    }
-                                    ref.track(AnalyticsEvent.stickerRemoved, {
-                                      'which': id is int ? 'extra' : 'theme',
-                                    });
-                                  },
                                 ),
                               ),
                             ),
-                          ),
-                          _BottomPanel(
-                            child: switch (_panel) {
-                              _Panel.themes => _ThemeCarousel(
-                                  isPro: ref.watch(isProProvider),
-                                  draft: draft,
-                                  data: data,
-                                  bytes: bytes,
-                                  onChoose: (t) => _chooseTheme(t, data),
-                                  onClose: () => setState(() => _panel = null),
-                                ),
-                              _Panel.stickers => StickersPanel(
-                                  facts: facts!,
-                                  canReadGear: ref.watch(canReadGearProvider),
-                                  onReconnect: () =>
-                                      context.push(AppRoutes.connectStrava),
-                                  history:
-                                      ref.watch(activitiesProvider).value ??
-                                          const [],
-                                  isPro: ref.watch(isProProvider),
-                                  onAdd: _addExtra,
-                                  onClose: () => setState(() => _panel = null),
-                                ),
-                              _Panel.data => StickersPanel(
-                                  data: true,
-                                  facts: facts!,
-                                  canReadGear: ref.watch(canReadGearProvider),
-                                  onReconnect: () =>
-                                      context.push(AppRoutes.connectStrava),
-                                  history: const [],
-                                  isPro: ref.watch(isProProvider),
-                                  onAdd: _addExtra,
-                                  onClose: () => setState(() => _panel = null),
-                                ),
-                              _Panel.photo => PhotoEffectsPanel(
-                                  bytes: bytes,
-                                  crop: draft.crop,
-                                  selected: draft.effect,
-                                  isPro: ref.watch(isProProvider),
-                                  onChoose: (effect) {
-                                    ref
+                            _BottomPanel(
+                              child: switch (_panel) {
+                                _Panel.themes => _ThemeCarousel(
+                                    isPro: ref.watch(isProProvider),
+                                    draft: draft,
+                                    data: data,
+                                    bytes: bytes,
+                                    scene: scene,
+                                    stats: stats,
+                                    onScene: _chooseSceneFigures,
+                                    onChoose: (t) => _chooseTheme(t, data),
+                                    onClose: () =>
+                                        setState(() => _panel = null),
+                                  ),
+                                _Panel.stickers => StickersPanel(
+                                    facts: facts!,
+                                    canReadGear: ref.watch(canReadGearProvider),
+                                    onReconnect: () =>
+                                        context.push(AppRoutes.connectStrava),
+                                    history:
+                                        ref.watch(activitiesProvider).value ??
+                                            const [],
+                                    isPro: ref.watch(isProProvider),
+                                    onAdd: _addExtra,
+                                    onClose: () =>
+                                        setState(() => _panel = null),
+                                  ),
+                                _Panel.data => StickersPanel(
+                                    data: true,
+                                    facts: facts!,
+                                    canReadGear: ref.watch(canReadGearProvider),
+                                    onReconnect: () =>
+                                        context.push(AppRoutes.connectStrava),
+                                    history: const [],
+                                    isPro: ref.watch(isProProvider),
+                                    onAdd: _addExtra,
+                                    onClose: () =>
+                                        setState(() => _panel = null),
+                                  ),
+                                _Panel.photo => PhotoEffectsPanel(
+                                    bytes: bytes,
+                                    crop: draft.crop,
+                                    selected: draft.effect,
+                                    isPro: ref.watch(isProProvider),
+                                    onChoose: (effect) {
+                                      ref
+                                          .read(creationDraftProvider.notifier)
+                                          .setEffect(effect);
+                                      ref.track(AnalyticsEvent.photoEffect, {
+                                        'effect': effect.name,
+                                      });
+                                      ref
+                                          .read(newItemsProvider.notifier)
+                                          .used(effectNewId(effect));
+                                    },
+                                    onClose: () =>
+                                        setState(() => _panel = null),
+                                    title:
+                                        scene == null ? null : l10n.videoLabel,
+                                    onReplace:
+                                        scene == null ? _replacePhoto : null,
+                                  ),
+                                _Panel.motion => MotionPanel(
+                                    timing: MotionTiming(
+                                      draft.motion,
+                                      draft.appear,
+                                      draftVideoLength,
+                                    ),
+                                    length: draftVideoLength,
+                                    head: moment,
+                                    newId: editorMotionNewId,
+                                    isPro: isPro,
+                                    note: scene != null
+                                        ? l10n.editorMotionScene
+                                        : draft.motion == VideoMotion.still
+                                            ? null
+                                            : l10n.editorMotionPhoto(
+                                                draftVideoLength.inSeconds,
+                                              ),
+                                    onMotion: _chooseMotion,
+                                    onAppear: ref
                                         .read(creationDraftProvider.notifier)
-                                        .setEffect(effect);
-                                    ref.track(AnalyticsEvent.photoEffect, {
-                                      'effect': effect.name,
-                                    });
-                                    ref
-                                        .read(newItemsProvider.notifier)
-                                        .used(effectNewId(effect));
-                                  },
-                                  onClose: () => setState(() => _panel = null),
-                                  onReplace: _replacePhoto,
-                                ),
-                              _Panel.textColour => TextColourPanel(
-                                  selected: _selectedColour(draft),
-                                  onChoose: (colour) {
-                                    final drafts = ref.read(
-                                      creationDraftProvider.notifier,
-                                    );
-                                    if (_selected case final int extra) {
-                                      drafts.setExtraColour(extra, colour);
-                                    } else {
-                                      drafts.setColour(colour);
-                                    }
-                                    ref.track(AnalyticsEvent.stickerStyle, {
-                                      'what': 'colour',
-                                      'value': colour.name,
-                                    });
-                                  },
-                                  onClose: () => setState(() => _panel = null),
-                                ),
-                              _Panel.background => BackgroundPanel(
-                                  value: draft.style.background,
-                                  onChanged: ref
-                                      .read(creationDraftProvider.notifier)
-                                      .setBackground,
-                                  onClose: () => setState(() => _panel = null),
-                                ),
-                              null => _Toolbar(
-                                  news: _toolNews(),
-                                  onThemes: () => setState(() {
-                                    _panel = _Panel.themes;
-                                    _selected = null;
-                                  }),
-                                  onStickers: () => setState(() {
-                                    _panel = _Panel.stickers;
-                                    _selected = null;
-                                  }),
-                                  onData: () => setState(() {
-                                    _panel = _Panel.data;
-                                    _selected = null;
-                                  }),
-                                  onPhoto: () => setState(() {
-                                    _panel = _Panel.photo;
-                                    _selected = null;
-                                  }),
-                                ),
-                            },
-                          ),
-                          if (draft.sticker == null)
-                            Container(
-                              color: theme.colorScheme.surfaceContainer,
-                              padding: const EdgeInsets.only(
-                                bottom: AppSpacing.sm,
-                              ),
-                              child: Text(
-                                l10n.editorAddSticker,
-                                style: theme.textTheme.bodySmall,
-                              ),
+                                        .setAppear,
+                                    onAppearDone: () =>
+                                        setState(() => _replay++),
+                                    onClose: () =>
+                                        setState(() => _panel = null),
+                                  ),
+                                _Panel.depth => DepthPanel(
+                                    draft: draft,
+                                    cutOut: cutOut,
+                                    isPro: isPro,
+                                    preview: (draft) => StoryCanvas(
+                                      format: draft.format,
+                                      background: CroppedPhoto(
+                                        bytes: bytes,
+                                        crop: draft.crop,
+                                        aspectRatio: draft.format.ratio,
+                                      ),
+                                      theme: themeById(draft.themeId),
+                                      data: data,
+                                      placement: draft.sticker,
+                                      style: draft.style,
+                                      effect: draft.effect,
+                                      cutOut: cutOut.value,
+                                      colourPop: draft.depth.colourPop,
+                                      extras: extraItems(draft, facts!),
+                                      watermark: false,
+                                    ),
+                                    onMode: _chooseDepth,
+                                    onColourPop: _setColourPop,
+                                    onTouchUp: _touchUp,
+                                    onOtherPhoto: _replacePhoto,
+                                    onRetry: () => _findAgain(draft),
+                                    onClose: () =>
+                                        setState(() => _panel = null),
+                                  ),
+                                _Panel.layer => LayerPanel(
+                                    layer: _selectedPlacement(draft)?.layer ??
+                                        StickerLayer.front,
+                                    isRoute: draft.extras.any(
+                                      (e) =>
+                                          e.id == _selected &&
+                                          e.kind == ExtraKind.route,
+                                    ),
+                                    cutOut: cutOut,
+                                    isPro: isPro,
+                                    onLayer: _chooseLayer,
+                                    onPaint: _touchUp,
+                                    onOtherPhoto: _replacePhoto,
+                                    onRetry: () => _findAgain(draft),
+                                    onClose: () =>
+                                        setState(() => _panel = null),
+                                  ),
+                                _Panel.textColour => TextColourPanel(
+                                    selected: _selectedColour(draft),
+                                    onChoose: (colour) {
+                                      final drafts = ref.read(
+                                        creationDraftProvider.notifier,
+                                      );
+                                      if (_selected case final int extra) {
+                                        drafts.setExtraColour(extra, colour);
+                                      } else {
+                                        drafts.setColour(colour);
+                                      }
+                                      ref.track(AnalyticsEvent.stickerStyle, {
+                                        'what': 'colour',
+                                        'value': colour.name,
+                                      });
+                                    },
+                                    onClose: () =>
+                                        setState(() => _panel = null),
+                                  ),
+                                _Panel.surface => SurfacePanel(
+                                    surface:
+                                        _selectedPlacement(draft)?.surface ??
+                                            StickerSurface.flat,
+                                    isPro: isPro,
+                                    onLook: _chooseLook,
+                                    onAngles: _setSurface,
+                                    onAnglesDone: () => _surfaceUsed('angles'),
+                                    background: _selected == themeItemId
+                                        ? draft.style.background
+                                        : null,
+                                    onBackground: ref
+                                        .read(creationDraftProvider.notifier)
+                                        .setBackground,
+                                    onClose: () =>
+                                        setState(() => _panel = null),
+                                  ),
+                                null => _Toolbar(
+                                    news: _toolNews(),
+                                    onThemes: () => setState(() {
+                                      _panel = _Panel.themes;
+                                      _selected = null;
+                                    }),
+                                    onStickers: () => setState(() {
+                                      _panel = _Panel.stickers;
+                                      _selected = null;
+                                    }),
+                                    onData: () => setState(() {
+                                      _panel = _Panel.data;
+                                      _selected = null;
+                                    }),
+                                    photoLabel: scene == null
+                                        ? l10n.editorPhoto
+                                        : l10n.videoLabel,
+                                    onPhoto: () => setState(() {
+                                      _panel = _Panel.photo;
+                                      _selected = null;
+                                    }),
+                                    onMotion: () => setState(() {
+                                      _panel = _Panel.motion;
+                                      _selected = null;
+                                      _replay++;
+                                    }),
+                                    onDepth: draft.canHaveDepth
+                                        ? () => setState(() {
+                                              _panel = _Panel.depth;
+                                              _selected = null;
+                                            })
+                                        : null,
+                                  ),
+                              },
                             ),
-                        ],
+                            if (draft.sticker == null &&
+                                (scene == null || !draft.sceneFigures))
+                              Container(
+                                color: theme.colorScheme.surfaceContainer,
+                                padding: const EdgeInsets.only(
+                                  bottom: AppSpacing.sm,
+                                ),
+                                child: Text(
+                                  l10n.editorAddSticker,
+                                  style: theme.textTheme.bodySmall,
+                                ),
+                              ),
+                          ],
+                        ),
                       );
                     },
                   ),
@@ -493,7 +749,26 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
 }
 
 /// What the bottom of the editor shows; null is the toolbar.
-enum _Panel { themes, stickers, data, photo, textColour, background }
+enum _Panel {
+  themes,
+  stickers,
+  data,
+  photo,
+  motion,
+  depth,
+  textColour,
+  surface,
+  layer,
+}
+
+typedef _ToolNews = ({
+  bool themes,
+  bool stickers,
+  bool data,
+  bool photo,
+  bool motion,
+  bool depth,
+});
 
 class _BottomPanel extends StatelessWidget {
   const _BottomPanel({required this.child});
@@ -518,30 +793,43 @@ class _BottomPanel extends StatelessWidget {
   }
 }
 
-/// The editor's four tools. Stickers, Your data and Photo each hold free
-/// items too (phase 23), so they carry no PRO mark; their tiles do. A
-/// tool holding a NEW item shows NEW.
+/// The editor's tools; Depth only on the user's own photos. Stickers,
+/// Your data, Photo and Depth each hold free items too (phase 23), so they
+/// carry no PRO mark; their tiles do. A tool holding a NEW item shows NEW.
 class _Toolbar extends StatelessWidget {
   const _Toolbar({
     required this.news,
     required this.onThemes,
     required this.onStickers,
     required this.onData,
+    required this.photoLabel,
     required this.onPhoto,
+    required this.onMotion,
+    required this.onDepth,
   });
 
-  final ({bool themes, bool stickers, bool data, bool photo}) news;
+  final _ToolNews news;
   final VoidCallback onThemes;
   final VoidCallback onStickers;
   final VoidCallback onData;
+
+  /// "Video" on a video template.
+  final String photoLabel;
   final VoidCallback onPhoto;
+  final VoidCallback onMotion;
+
+  /// Null: not on this picture.
+  final VoidCallback? onDepth;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: AppSpacing.xl),
-      // Four tools share the width, so none overflows on a small phone.
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.sm,
+        vertical: AppSpacing.xl,
+      ),
+      // They share the width, so none overflows on a small phone.
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -572,9 +860,26 @@ class _Toolbar extends StatelessWidget {
           Expanded(
             child: _Tool(
               icon: AppIcons.image,
-              label: l10n.editorPhoto,
+              label: photoLabel,
               isNew: news.photo,
               onTap: onPhoto,
+            ),
+          ),
+          if (onDepth case final onDepth?)
+            Expanded(
+              child: _Tool(
+                icon: AppIcons.depth,
+                label: l10n.depthTitle,
+                isNew: news.depth,
+                onTap: onDepth,
+              ),
+            ),
+          Expanded(
+            child: _Tool(
+              icon: AppIcons.motion,
+              label: l10n.videoMotion,
+              isNew: news.motion,
+              onTap: onMotion,
             ),
           ),
         ],
@@ -605,38 +910,48 @@ class _Tool extends StatelessWidget {
       onTap: onTap,
       borderRadius: BorderRadius.circular(AppRadius.thumb),
       child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.sm),
+        padding: const EdgeInsets.symmetric(
+          horizontal: 2,
+          vertical: AppSpacing.sm,
+        ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             Stack(
               clipBehavior: Clip.none,
               children: [
-                Container(
-                  width: 56,
-                  height: 56,
-                  decoration: BoxDecoration(
-                    color: theme.colorScheme.surfaceContainerHigh,
-                    borderRadius: BorderRadius.circular(AppRadius.thumb),
+                // Narrower when six share a small phone.
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 52),
+                  child: AspectRatio(
+                    aspectRatio: 1,
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: theme.colorScheme.surfaceContainerHigh,
+                        borderRadius: BorderRadius.circular(AppRadius.thumb),
+                      ),
+                      child: Icon(icon),
+                    ),
                   ),
-                  child: Icon(icon),
                 ),
                 if (isNew)
                   const Positioned(
-                    right: -8,
+                    right: -4,
                     top: -6,
                     child: NewBadge(small: true),
                   ),
               ],
             ),
             const SizedBox(height: AppSpacing.sm),
-            Text(
-              label,
-              textAlign: TextAlign.center,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                fontWeight: FontWeight.w600,
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                label,
+                maxLines: 1,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ),
           ],
@@ -652,6 +967,9 @@ class _ThemeCarousel extends StatelessWidget {
     required this.draft,
     required this.data,
     required this.bytes,
+    required this.scene,
+    required this.stats,
+    required this.onScene,
     required this.onChoose,
     required this.onClose,
   });
@@ -661,10 +979,14 @@ class _ThemeCarousel extends StatelessWidget {
   final CreationDraft draft;
   final StickerData data;
   final Uint8List bytes;
+
+  /// A video template's scene, with [stats] in it: its own figures are the
+  /// first choice. Null on a photo.
+  final VideoTemplate? scene;
+  final SceneStats stats;
+  final VoidCallback onScene;
   final ValueChanged<StickerTheme> onChoose;
   final VoidCallback onClose;
-
-  static const _tile = 100.0;
 
   @override
   Widget build(BuildContext context) {
@@ -710,102 +1032,59 @@ class _ThemeCarousel extends StatelessWidget {
           ),
         ),
         SizedBox(
-          height: _tile + 40,
+          height: _ThemeTile.side + 40,
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
-            itemCount: stickerThemes.length,
+            itemCount: stickerThemes.length + (scene == null ? 0 : 1),
             separatorBuilder: (context, index) =>
                 const SizedBox(width: AppSpacing.md),
             itemBuilder: (context, index) {
-              final t = stickerThemes[index];
-              final usable = data.supports(t);
-              final selected = t.id == draft.themeId && draft.sticker != null;
-              return Semantics(
-                button: true,
-                selected: selected,
-                enabled: usable,
-                label: t.name,
-                excludeSemantics: true,
-                child: GestureDetector(
-                  onTap: () => onChoose(t),
-                  child: SizedBox(
-                    width: _tile + 8,
-                    child: Column(
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.all(3),
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(
-                              AppRadius.thumb + 3,
-                            ),
-                            border: Border.all(
-                              color: selected
-                                  ? AppColors.primary60
-                                  : Colors.transparent,
-                              width: 3,
-                            ),
-                          ),
-                          child: Stack(
-                            children: [
-                              Opacity(
-                                opacity: usable ? 1 : 0.35,
-                                child: ClipRRect(
-                                  borderRadius: BorderRadius.circular(
-                                    AppRadius.thumb - 2,
-                                  ),
-                                  child: SizedBox.square(
-                                    dimension: _tile - 4,
-                                    child: ExcludeSemantics(
-                                      child: StoryCanvas(
-                                        format: ShareFormat.square,
-                                        background: CroppedPhoto(
-                                          bytes: bytes,
-                                          crop: thumbCrop,
-                                          aspectRatio: 1,
-                                        ),
-                                        theme: usable ? t : null,
-                                        data: data,
-                                        placement: StickerPlacement(
-                                          center: t.position,
-                                          scale: 1.25,
-                                        ),
-                                        style: draft.style,
-                                        effect: draft.effect,
-                                        watermark: false,
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                              Positioned(
-                                top: 4,
-                                right: 4,
-                                child: ItemBadge(
-                                  itemId: themeNewId(t.id),
-                                  pro: themeLocked(t, isPro: isPro),
-                                ),
-                              ),
-                            ],
-                          ),
+              if (scene case final scene? when index == 0) {
+                return _ThemeTile(
+                  name: l10n.editorSceneFigures,
+                  selected: draft.sceneFigures,
+                  onTap: onScene,
+                  child: withPhotoEffect(
+                    draft.effect,
+                    CropBox(
+                      crop: thumbCrop,
+                      child: CustomPaint(
+                        painter: SceneViewPainter(
+                          template: scene,
+                          stats: stats,
+                          watermark: false,
+                          moment: const AlwaysStoppedAnimation(stillMoment),
                         ),
-                        const SizedBox(height: AppSpacing.xs),
-                        Text(
-                          t.name,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            fontSize: 14,
-                            fontWeight:
-                                selected ? FontWeight.w600 : FontWeight.w400,
-                            color: selected
-                                ? theme.colorScheme.onSurface
-                                : theme.colorScheme.onSurfaceVariant,
-                          ),
-                        ),
-                      ],
+                      ),
                     ),
                   ),
+                );
+              }
+              final t = stickerThemes[index - (scene == null ? 0 : 1)];
+              final usable = data.supports(t);
+              return _ThemeTile(
+                name: t.name,
+                selected: t.id == draft.themeId && draft.sticker != null,
+                usable: usable,
+                onTap: () => onChoose(t),
+                badge: ItemBadge(
+                  itemId: themeNewId(t.id),
+                  pro: themeLocked(t, isPro: isPro),
+                ),
+                child: StoryCanvas(
+                  format: ShareFormat.square,
+                  background: CroppedPhoto(
+                    bytes: bytes,
+                    crop: thumbCrop,
+                    aspectRatio: 1,
+                  ),
+                  theme: usable ? t : null,
+                  data: data,
+                  placement: StickerPlacement(center: t.position, scale: 1.25),
+                  style: draft.style,
+                  effect: draft.effect,
+                  watermark: false,
                 ),
               );
             },
@@ -817,6 +1096,92 @@ class _ThemeCarousel extends StatelessWidget {
           onPressed: onClose,
         ),
       ],
+    );
+  }
+}
+
+/// A square picture with its name under it; blue round the chosen one.
+class _ThemeTile extends StatelessWidget {
+  const _ThemeTile({
+    required this.name,
+    required this.selected,
+    required this.onTap,
+    required this.child,
+    this.usable = true,
+    this.badge,
+  });
+
+  static const side = 100.0;
+
+  final String name;
+  final bool selected;
+
+  /// False: greyed; the activity lacks something it shows.
+  final bool usable;
+  final VoidCallback onTap;
+  final Widget? badge;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Semantics(
+      button: true,
+      selected: selected,
+      enabled: usable,
+      label: name,
+      excludeSemantics: true,
+      child: GestureDetector(
+        onTap: onTap,
+        child: SizedBox(
+          width: side + 8,
+          child: Column(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(3),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(AppRadius.thumb + 3),
+                  border: Border.all(
+                    color: selected ? AppColors.primary60 : Colors.transparent,
+                    width: 3,
+                  ),
+                ),
+                child: Stack(
+                  children: [
+                    Opacity(
+                      opacity: usable ? 1 : 0.35,
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(
+                          AppRadius.thumb - 2,
+                        ),
+                        child: SizedBox.square(
+                          dimension: side - 4,
+                          child: ExcludeSemantics(child: child),
+                        ),
+                      ),
+                    ),
+                    if (badge case final badge?)
+                      Positioned(top: 4, right: 4, child: badge),
+                  ],
+                ),
+              ),
+              const SizedBox(height: AppSpacing.xs),
+              Text(
+                name,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  fontSize: 14,
+                  fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
+                  color: selected
+                      ? theme.colorScheme.onSurface
+                      : theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

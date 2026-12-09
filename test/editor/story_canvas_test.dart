@@ -10,6 +10,7 @@ import 'package:run4share/features/editor/sticker_data.dart';
 import 'package:run4share/features/editor/sticker_theme.dart';
 import 'package:run4share/features/editor/sticker_view.dart';
 import 'package:run4share/features/editor/story_canvas.dart';
+import 'package:run4share/features/editor/surface.dart';
 import 'package:run4share/features/settings/units.dart';
 import 'package:run4share/l10n/app_localizations.dart';
 
@@ -25,10 +26,26 @@ void main() {
     expect(snapRotation(math.pi / 2 + 0.01), math.pi / 2);
   });
 
-  test('rotating a vector a quarter turn', () {
-    final v = rotateVector(const Offset(1, 0), math.pi / 2);
-    expect(v.dx, closeTo(0, 1e-9));
-    expect(v.dy, closeTo(1, 1e-9));
+  test('a placement turns, then lies along its surface', () {
+    Offset at(StickerPlacement p, Offset v) =>
+        MatrixUtils.transformPoint(placementMatrix(p), v);
+    const centre = Offset(0.5, 0.5);
+    final turned = at(
+      const StickerPlacement(center: centre, rotation: math.pi / 2),
+      const Offset(1, 0),
+    );
+    expect(turned.dx, closeTo(0, 1e-9));
+    expect(turned.dy, closeTo(1, 1e-9));
+
+    const wall = StickerPlacement(
+      center: centre,
+      surface: StickerSurface(tilt: -6, turn: 8),
+    );
+    final right = at(wall, const Offset(100, 0));
+    expect(right.dx, closeTo(100, 1e-9));
+    expect(right.dy, closeTo(-10.51, 0.01), reason: 'the line climbs');
+    final down = at(wall, const Offset(0, 100));
+    expect(down.dx, closeTo(-14.05, 0.01), reason: 'the uprights lean');
   });
 
   // Every theme, in every language, with full sample data: no overflow

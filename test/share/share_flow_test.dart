@@ -243,7 +243,7 @@ void main() {
     await settle(tester);
 
     expect(find.byType(CreationsScreen), findsOneWidget);
-    expect(find.text('1 image'), findsOneWidget);
+    expect(find.text('1 creation'), findsOneWidget);
     await tester.tap(find.bySemanticsLabel('Lunch Run, Today'));
     await settle(tester);
     expect(find.byType(CreationDetailScreen), findsOneWidget);

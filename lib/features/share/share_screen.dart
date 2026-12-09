@@ -19,6 +19,7 @@ import 'package:run4share/features/activities/activity_format.dart';
 import 'package:run4share/features/analytics/analytics.dart';
 import 'package:run4share/features/create/creation_draft.dart';
 import 'package:run4share/features/create/cropped_photo.dart';
+import 'package:run4share/features/depth/cut_out.dart';
 import 'package:run4share/features/editor/sticker_data.dart';
 import 'package:run4share/features/editor/sticker_theme.dart';
 import 'package:run4share/features/editor/sticker_view.dart';
@@ -27,6 +28,7 @@ import 'package:run4share/features/photos/photo_library.dart';
 import 'package:run4share/features/pro/pro.dart';
 import 'package:run4share/features/rate/rate_prompt.dart';
 import 'package:run4share/features/settings/units.dart';
+import 'package:run4share/features/share/share_action_button.dart';
 import 'package:run4share/features/share/share_actions.dart';
 import 'package:run4share/features/stickers/extra_sticker_view.dart';
 import 'package:run4share/features/stickers/sticker_facts.dart';
@@ -226,6 +228,8 @@ class _ShareScreenState extends ConsumerState<ShareScreen> {
     final facts = draft == null
         ? null
         : ref.watch(stickerFactsProvider(draft.activityId));
+    final cutOut =
+        draft != null && draft.usesDepth ? watchCutOut(ref, draft) : null;
 
     return Theme(
       data: AppTheme.dark,
@@ -248,7 +252,9 @@ class _ShareScreenState extends ConsumerState<ShareScreen> {
                       final bytes = snapshot.data;
                       final ready =
                           snapshot.connectionState == ConnectionState.done &&
-                              bytes != null;
+                              bytes != null &&
+                              // Not without the person in front.
+                              !(cutOut?.isLoading ?? false);
                       return SafeArea(
                         top: false,
                         child: Column(
@@ -278,6 +284,7 @@ class _ShareScreenState extends ConsumerState<ShareScreen> {
                                               data: data,
                                               watermark: !isPro,
                                               facts: facts!,
+                                              cutOut: cutOut?.value,
                                             ),
                                 ),
                               ),
@@ -300,7 +307,7 @@ class _ShareScreenState extends ConsumerState<ShareScreen> {
                                     MainAxisAlignment.spaceEvenly,
                                 children: [
                                   Expanded(
-                                    child: _ActionButton(
+                                    child: ShareActionButton(
                                       icon: AppIcons.download,
                                       label: l10n.shareSave,
                                       primary: true,
@@ -315,7 +322,7 @@ class _ShareScreenState extends ConsumerState<ShareScreen> {
                                     ),
                                   ),
                                   Expanded(
-                                    child: _ActionButton(
+                                    child: ShareActionButton(
                                       icon: AppIcons.story,
                                       label: l10n.shareInstagram,
                                       busy: _busy == _Action.instagram,
@@ -332,7 +339,7 @@ class _ShareScreenState extends ConsumerState<ShareScreen> {
                                   // into a story.
                                   if (_stickerOnly)
                                     Expanded(
-                                      child: _ActionButton(
+                                      child: ShareActionButton(
                                         icon: AppIcons.copy,
                                         label: l10n.shareCopy,
                                         busy: _busy == _Action.copy,
@@ -346,7 +353,7 @@ class _ShareScreenState extends ConsumerState<ShareScreen> {
                                       ),
                                     ),
                                   Expanded(
-                                    child: _ActionButton(
+                                    child: ShareActionButton(
                                       icon: AppIcons.moreHorizontal,
                                       label: l10n.shareMore,
                                       busy: _busy == _Action.more,
@@ -384,12 +391,16 @@ class _ImagePreview extends StatelessWidget {
     required this.data,
     required this.watermark,
     required this.facts,
+    required this.cutOut,
   });
 
   final bool watermark;
 
   /// What the extra stickers draw from.
   final StickerFacts facts;
+
+  /// The person in the photo, when a sticker stands behind them.
+  final ui.Image? cutOut;
 
   final GlobalKey boundary;
   final CreationDraft draft;
@@ -422,6 +433,8 @@ class _ImagePreview extends StatelessWidget {
             placement: draft.sticker,
             style: draft.style,
             effect: draft.effect,
+            cutOut: cutOut,
+            colourPop: draft.depth.colourPop,
             extras: extraItems(draft, facts),
             watermark: watermark,
           ),
@@ -579,70 +592,6 @@ class _ProBadge extends StatelessWidget {
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _ActionButton extends StatelessWidget {
-  const _ActionButton({
-    required this.icon,
-    required this.label,
-    required this.onTap,
-    this.primary = false,
-    this.busy = false,
-  });
-
-  final IconData icon;
-  final String label;
-  final VoidCallback? onTap;
-  final bool primary;
-  final bool busy;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Semantics(
-      button: true,
-      enabled: onTap != null,
-      label: label,
-      excludeSemantics: true,
-      child: GestureDetector(
-        onTap: onTap,
-        child: SizedBox(
-          width: double.infinity,
-          child: Column(
-            children: [
-              Container(
-                width: 60,
-                height: 60,
-                decoration: BoxDecoration(
-                  color: primary
-                      ? theme.colorScheme.primary
-                      : theme.colorScheme.surfaceContainerHigh,
-                  borderRadius: BorderRadius.circular(AppRadius.thumb + 4),
-                ),
-                child: busy
-                    ? const Padding(
-                        padding: EdgeInsets.all(18),
-                        child: CircularProgressIndicator(strokeWidth: 2.5),
-                      )
-                    : Icon(icon, size: 26),
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              Text(
-                label,
-                textAlign: TextAlign.center,
-                maxLines: 2,
-                style: theme.textTheme.bodySmall?.copyWith(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                  color: theme.colorScheme.onSurface,
-                ),
-              ),
-            ],
-          ),
-        ),
       ),
     );
   }

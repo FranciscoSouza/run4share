@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -15,8 +16,84 @@ import 'package:run4share/features/news/new_items.dart';
 import 'package:run4share/features/pro/pro.dart';
 import 'package:run4share/features/templates/template_canvas.dart';
 import 'package:run4share/features/templates/template_info.dart';
+import 'package:run4share/features/video/video_template_view.dart';
+import 'package:run4share/features/video/video_templates.dart';
 import 'package:run4share/l10n/l10n.dart';
 import 'package:run4share/shared/widgets/new_badge.dart';
+import 'package:run4share/shared/widgets/play_mark.dart';
+
+/// One card of the carousel: a photo template or a video one.
+sealed class FeaturedCard {
+  const FeaturedCard();
+
+  String get id;
+  String get name;
+  String get itemId;
+  String get route;
+  String what(AppLocalizations l10n, {required bool isPro});
+  bool locked({required bool isPro});
+}
+
+class FeaturedPhoto extends FeaturedCard {
+  const FeaturedPhoto(this.template);
+
+  final StoryTemplate template;
+
+  @override
+  String get id => template.id;
+  @override
+  String get name => template.name;
+  @override
+  String get itemId => templateNewId(id);
+  @override
+  String get route => AppRoutes.template(id);
+  @override
+  String what(AppLocalizations l10n, {required bool isPro}) =>
+      templateWhat(l10n, template, isPro: isPro);
+  @override
+  bool locked({required bool isPro}) => templateLocked(template, isPro: isPro);
+}
+
+class FeaturedVideo extends FeaturedCard {
+  const FeaturedVideo(this.template);
+
+  final VideoTemplate template;
+
+  @override
+  String get id => template.id;
+  @override
+  String get name => template.name;
+  @override
+  String get itemId => videoNewId(id);
+  @override
+  String get route => AppRoutes.video(id);
+  @override
+  String what(AppLocalizations l10n, {required bool isPro}) =>
+      videoWhat(l10n, template, isPro: isPro);
+  @override
+  bool locked({required bool isPro}) => template.pro && !isPro;
+}
+
+/// Videos on Home and the photo template each comes before. One per sport,
+/// plus City Lights (Francisco, 8 Dec 2026: "add one more template"); all
+/// the videos are in See all.
+const featuredVideos = {
+  0: 'above-the-clouds',
+  2: 'open-road',
+  4: 'lift-off',
+  6: 'road-to-the-summit',
+  7: 'city-lights',
+  8: 'tide-line',
+};
+
+/// The carousel's order: a video first, and never two in a row, not even
+/// where it loops.
+final List<FeaturedCard> featuredCards = [
+  for (final (i, template) in featuredTemplates.indexed) ...[
+    if (featuredVideos[i] case final id?) FeaturedVideo(videoTemplateById(id)!),
+    FeaturedPhoto(template),
+  ],
+];
 
 /// Home's featured templates: one card centred, its neighbours peeking,
 /// looping, advancing by itself every 5 s; under it page dots and the
@@ -28,6 +105,9 @@ class FeaturedTemplates extends ConsumerStatefulWidget {
 
   /// Time between automatic advances.
   static const advanceEvery = Duration(seconds: 5);
+
+  /// A video plays once through before the next card.
+  static const advanceAfterVideo = Duration(seconds: 7);
 
   /// Quiet time after the user touches the carousel.
   static const pauseAfterTouch = Duration(seconds: 10);
@@ -44,10 +124,10 @@ class _FeaturedTemplatesState extends ConsumerState<FeaturedTemplates>
   /// Far enough from 0 that it never runs out either way.
   static const _loops = 1000;
 
-  final List<StoryTemplate> _templates = featuredTemplates;
+  final List<FeaturedCard> _cards = featuredCards;
   PageController? _pages;
   double _fraction = 0;
-  late int _index = _templates.length * _loops;
+  late int _index = _cards.length * _loops;
 
   /// The centred page, for the dots and text under the cards. Changing it
   /// rebuilds only those, not the cards: a full rebuild halfway through a
@@ -71,7 +151,12 @@ class _FeaturedTemplatesState extends ConsumerState<FeaturedTemplates>
 
   void _startAdvancing() {
     _timer?.cancel();
-    _timer = Timer.periodic(FeaturedTemplates.advanceEvery, (_) => _tick());
+    _timer = Timer(
+      _cards[_index % _cards.length] is FeaturedVideo
+          ? FeaturedTemplates.advanceAfterVideo
+          : FeaturedTemplates.advanceEvery,
+      _tick,
+    );
   }
 
   /// Card photos are decoded at the card's size (at most [_maxCard] wide),
@@ -85,7 +170,7 @@ class _FeaturedTemplatesState extends ConsumerState<FeaturedTemplates>
     super.didChangeDependencies();
     // The first photos, so the carousel doesn't flash on first swipe. Same
     // size as the cards ask for, so it's the same cache entry.
-    for (final t in _templates.take(3)) {
+    for (final t in featuredTemplates.take(3)) {
       if (t.photo case final photo?) {
         unawaited(
           precacheImage(
@@ -123,16 +208,23 @@ class _FeaturedTemplatesState extends ConsumerState<FeaturedTemplates>
 
   void _tick() {
     final pages = _pages;
-    if (pages == null || !pages.hasClients || !_mayAdvance) return;
+    if (pages == null || !pages.hasClients || !_mayAdvance) {
+      if (mounted) _startAdvancing();
+      return;
+    }
     _auto = true;
     unawaited(
       pages
           .animateToPage(
-            _index + 1,
-            duration: const Duration(milliseconds: 450),
-            curve: Curves.easeInOutCubic,
-          )
-          .whenComplete(() => _auto = false),
+        _index + 1,
+        duration: const Duration(milliseconds: 450),
+        curve: Curves.easeInOutCubic,
+      )
+          .whenComplete(() {
+        _auto = false;
+        // A touch meanwhile starts it again itself.
+        if (mounted && !(_quiet?.isActive ?? false)) _startAdvancing();
+      }),
     );
   }
 
@@ -154,8 +246,8 @@ class _FeaturedTemplatesState extends ConsumerState<FeaturedTemplates>
         SemanticsService.sendAnnouncement(
           View.of(context),
           l10n.homeTemplateOf(
-            index % _templates.length + 1,
-            _templates.length,
+            index % _cards.length + 1,
+            _cards.length,
           ),
           Directionality.of(context),
         ),
@@ -238,24 +330,20 @@ class _FeaturedTemplatesState extends ConsumerState<FeaturedTemplates>
                     // Painted once, then only moved and scaled.
                     child: RepaintBoundary(
                       child: _Card(
-                        template: _templates[i % _templates.length],
+                        card: _cards[i % _cards.length],
+                        index: i,
+                        shown: _shown,
                         width: card,
                         decodeWidth: decodeWidth,
                         isPro: isPro,
                         onTap: () {
                           if (i == _index) {
+                            final card = _cards[i % _cards.length];
                             ref.track(AnalyticsEvent.templateOpen, {
-                              'template_id':
-                                  _templates[i % _templates.length].id,
+                              'template_id': card.id,
                               'from': 'home',
                             });
-                            unawaited(
-                              context.push(
-                                AppRoutes.template(
-                                  _templates[i % _templates.length].id,
-                                ),
-                              ),
-                            );
+                            unawaited(context.push(card.route));
                           } else {
                             pages.animateToPage(
                               i,
@@ -273,15 +361,15 @@ class _FeaturedTemplatesState extends ConsumerState<FeaturedTemplates>
             ValueListenableBuilder<int>(
               valueListenable: _shown,
               builder: (context, index, _) {
-                final current = _templates[index % _templates.length];
+                final current = _cards[index % _cards.length];
                 return Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     const SizedBox(height: AppSpacing.sm),
                     Center(
                       child: _Dots(
-                        count: _templates.length,
-                        active: index % _templates.length,
+                        count: _cards.length,
+                        active: index % _cards.length,
                       ),
                     ),
                     const SizedBox(height: AppSpacing.sm),
@@ -302,7 +390,7 @@ class _FeaturedTemplatesState extends ConsumerState<FeaturedTemplates>
                             ),
                           ),
                           Text(
-                            templateWhat(l10n, current, isPro: isPro),
+                            current.what(l10n, isPro: isPro),
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                             style: AppText.body.copyWith(
@@ -326,14 +414,20 @@ class _FeaturedTemplatesState extends ConsumerState<FeaturedTemplates>
 
 class _Card extends StatelessWidget {
   const _Card({
-    required this.template,
+    required this.card,
+    required this.index,
+    required this.shown,
     required this.width,
     required this.decodeWidth,
     required this.isPro,
     required this.onTap,
   });
 
-  final StoryTemplate template;
+  final FeaturedCard card;
+  final int index;
+
+  /// The centred page: only the video there plays.
+  final ValueListenable<int> shown;
   final double width;
   final int decodeWidth;
   final bool isPro;
@@ -344,7 +438,7 @@ class _Card extends StatelessWidget {
     final l10n = context.l10n;
     return Semantics(
       button: true,
-      label: '${template.name}, ${templateWhat(l10n, template, isPro: isPro)}',
+      label: '${card.name}, ${card.what(l10n, isPro: isPro)}',
       excludeSemantics: true,
       child: GestureDetector(
         onTap: onTap,
@@ -366,17 +460,29 @@ class _Card extends StatelessWidget {
             child: Stack(
               fit: StackFit.expand,
               children: [
-                TemplateCanvas(
-                  template: template,
-                  watermark: false,
-                  decodeWidth: decodeWidth,
-                ),
+                switch (card) {
+                  FeaturedPhoto(:final template) => TemplateCanvas(
+                      template: template,
+                      watermark: false,
+                      decodeWidth: decodeWidth,
+                    ),
+                  FeaturedVideo(:final template) => ValueListenableBuilder<int>(
+                      valueListenable: shown,
+                      builder: (context, centred, _) => VideoTemplateView(
+                        template: template,
+                        watermark: false,
+                        playing: centred == index,
+                      ),
+                    ),
+                },
+                if (card is FeaturedVideo)
+                  const Positioned(top: 10, left: 10, child: PlayMark()),
                 Positioned(
                   top: 10,
                   right: 10,
                   child: ItemBadge(
-                    itemId: templateNewId(template.id),
-                    pro: templateLocked(template, isPro: isPro),
+                    itemId: card.itemId,
+                    pro: card.locked(isPro: isPro),
                   ),
                 ),
               ],

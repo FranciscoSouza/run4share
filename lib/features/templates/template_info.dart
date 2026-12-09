@@ -14,6 +14,7 @@ import 'package:run4share/features/pro/free_items.dart';
 import 'package:run4share/features/stickers/activity_labels.dart';
 import 'package:run4share/features/stickers/extra_sticker_view.dart';
 import 'package:run4share/features/stickers/sticker_catalogue.dart';
+import 'package:run4share/features/video/video_templates.dart';
 import 'package:run4share/l10n/l10n.dart';
 
 /// "Run", "Ride"... as the activity forms name them.
@@ -134,9 +135,18 @@ void useTemplate(
 }
 
 /// Whether the draft has something only Pro may export: a Pro theme, an
-/// extra sticker that isn't free, or a photo effect other than Black &
-/// White (`free_items.dart`).
+/// extra sticker that isn't free, a photo effect other than Black &
+/// White (`free_items.dart`), a surface, motion, more depth than Behind
+/// you, or a Pro video template.
 bool draftNeedsPro(CreationDraft draft) =>
-    (themeById(draft.themeId)?.pro ?? false) ||
+    // An image can be shared as its theme sticker alone, even off the
+    // picture; a video can't.
+    ((draft.sticker != null || !draft.isVideo) &&
+        (themeById(draft.themeId)?.pro ?? false)) ||
+    draft.moves ||
+    draft.depthNeedsPro ||
+    (draft.sticker?.surface ?? StickerSurface.flat) != StickerSurface.flat ||
+    draft.extras.any((e) => e.placement.surface != StickerSurface.flat) ||
+    (videoTemplateById(draft.sceneId)?.pro ?? false) ||
     draft.extras.any((e) => !extraIsFree(e.kind, e.value)) ||
     !effectIsFree(draft.effect);

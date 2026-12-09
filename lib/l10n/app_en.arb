@@ -24,7 +24,7 @@
   "statPace": "Pace",
   "statSpeed": "Speed",
   "creationsTitle": "My Creations",
-  "creationsCount": "{count, plural, =0{No images} =1{1 image} other{{count} images}}",
+  "creationsCount": "{count, plural, =0{No creations} =1{1 creation} other{{count} creations}}",
   "@creationsCount": {
     "placeholders": {
       "count": {
@@ -33,7 +33,7 @@
     }
   },
   "creationsEmptyTitle": "Nothing here yet",
-  "creationsEmptyBody": "Images you save or share will appear here.",
+  "creationsEmptyBody": "Images and videos you save or share will appear here.",
   "creationsEmptyAction": "Create your first image",
   "settingsTitle": "Settings",
   "settingsSectionSources": "Workout sources",
@@ -494,7 +494,7 @@
   "templateExtraMissing": "{thing} isn't in this activity, so it was left out.",
   "stickerRoute": "Route",
   "editorProStickersTitle": "Pro on this image",
-  "editorProStickersBody": "Charts, routes, labels and photo effects are Pro. Unlock Pro to share this image, or remove them to share it free.",
+  "editorProStickersBody": "Charts, routes, labels, surfaces, depth and photo effects are Pro. Unlock Pro to share this image, or remove them to share it free.",
   "editorProStickersSeePro": "See Pro",
   "@homeTemplateOf": {
     "placeholders": {
@@ -751,5 +751,203 @@
   "routeThumbnailLabel": "Route: put it on a background",
   "@routeThumbnailLabel": {
     "description": "Route on a background (activity card's route tile)."
-  }
+  },
+  "templatesPhotos": "Photos",
+  "templatesVideos": "Videos",
+  "videoLabel": "Video",
+  "videoSample": "Sample data · 9:16 · {seconds} seconds",
+  "videoStep2": "Add stickers if you like, then share",
+  "videoReady": "1080 × {height}, {seconds} seconds. Keep run4share open while the video is made. It's made on your phone.",
+  "videoFailed": "Couldn't make the video. Try again.",
+  "videoMaking": "Making the video… {percent}%",
+  "videoNeedsClimb": "No elevation in this activity",
+  "sceneDistance": "{unit, select, mi{MILES} other{KILOMETRES}}",
+  "sceneWalked": "{unit, select, mi{MILES WALKED} other{KILOMETRES WALKED}}",
+  "sceneRidden": "{unit, select, mi{MILES RIDDEN} other{KILOMETRES RIDDEN}}",
+  "sceneBySea": "{unit, select, mi{MILES BY THE SEA} other{KILOMETRES BY THE SEA}}",
+  "sceneClimbed": "{unit, select, mi{FEET CLIMBED} other{METRES CLIMBED}}",
+  "sceneWorkoutTime": "WORKOUT TIME",
+  "@videoSample": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "@videoReady": {
+    "placeholders": {
+      "height": {
+        "type": "int"
+      },
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "@videoMaking": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "@sceneDistance": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "@sceneWalked": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "@sceneRidden": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "@sceneBySea": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "@sceneClimbed": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "ownVideoTitle": "Your own video",
+  "ownVideoUse": "Use your own video",
+  "ownVideoUseHint": "Pick a clip and choose the stats on it",
+  "ownVideoMoment": "Choose the moment",
+  "ownVideoRange": "{from} to {to}",
+  "ownVideoSeconds": "{count, plural, =1{1 second} other{{count} seconds}}",
+  "ownVideoCropHint": "Drag or pinch the video to crop it.",
+  "ownVideoSoundOn": "Sound on",
+  "ownVideoSoundOff": "Sound off",
+  "ownVideoPlace": "Place in the video",
+  "ownVideoStart": "Start",
+  "ownVideoEnd": "End",
+  "ownVideoStats": "Your stats",
+  "ownVideoHeartChart": "HR chart",
+  "ownVideoMaking": "Making your video",
+  "ownVideoAdding": "Adding your stats to the video",
+  "ownVideoKeepOpen": "Keep run4share open until it's done. Your video never leaves your phone.",
+  "ownVideoDone": "Your video",
+  "ownVideoReady": "Ready: {length}",
+  "ownVideoReadySound": "Ready: {length}, with sound",
+  "ownVideoAnother": "Use another video",
+  "videoMotion": "Motion",
+  "videoMotionCountUp": "Count up",
+  "videoMotionFadeIn": "Fade in",
+  "videoMotionStill": "Still",
+  "videoMotionAppear": "Stats appear at {time}",
+  "videoMotionClouds": "Behind bright areas",
+  "videoMotionCloudsHint": "Clouds, snow or white water pass in front of your stats",
+  "videoMotionCloudsTip": "How to use it: drag your stats over a bright part of the video. It works best next to something darker, like blue sky or trees.",
+  "editorSceneFigures": "In the scene",
+  "editorMotionPhoto": "Your photo becomes a {seconds}-second video.",
+  "@editorMotionPhoto": {"placeholders": {"seconds": {"type": "int"}}},
+  "editorMotionScene": "For the themes and stickers you add. The scene already moves.",
+  "editorProVideoTitle": "Pro on this video",
+  "editorProVideoBody": "Some of what's on this video is Pro: a theme, sticker, effect, surface, depth or motion. Unlock Pro to share it, or remove them to share it free.",
+  "videoMotionProTitle": "Motion is Pro",
+  "videoMotionProBody": "Unlock Pro to share this video, or share it without motion.",
+  "videoMotionWithout": "Without motion",
+  "ownVideoUnreadable": "This video can't be opened. Choose another one.",
+  "actionTryAgain": "Try again",
+  "@ownVideoRange": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "@ownVideoSeconds": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@ownVideoReady": {
+    "placeholders": {
+      "length": {
+        "type": "String"
+      }
+    }
+  },
+  "@ownVideoReadySound": {
+    "placeholders": {
+      "length": {
+        "type": "String"
+      }
+    }
+  },
+  "@videoMotionAppear": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "surfaceTitle": "Surface",
+  "surfaceSticker": "Sticker",
+  "surfacePainted": "Painted",
+  "surfaceLight": "Light",
+  "surfaceTilt": "Tilt",
+  "surfaceTurn": "Turn",
+  "surfaceStickerHint": "Tilt and turn it to follow a wall or a road.",
+  "surfacePaintedHint": "Dark paint: the surface shows through. Best on a light wall.",
+  "surfaceLightHint": "Light paint: the surface shows through. Best on a dark wall or a road.",
+  "surfaceProTitle": "Surface is Pro",
+  "surfaceProBody": "Unlock Pro to share this video, or share it with plain stickers.",
+  "surfaceWithout": "Plain stickers",
+  "statMaxHeartRate": "Max HR",
+  "statBestPace": "Best pace",
+  "statTopSpeed": "Top speed",
+  "ownVideoPaceChart": "Pace chart",
+  "ownVideoElevationChart": "Elev. chart",
+  "depthTitle": "Depth",
+  "depthFlat": "Flat",
+  "depthBehind": "Behind you",
+  "depthWeave": "Weave",
+  "depthColourPop": "Colour pop",
+  "depthColourPopHint": "Photo in black and white, you in colour",
+  "depthColourPopEffect": "{effect} on the photo, not on you",
+  "@depthColourPopEffect": {"placeholders": {"effect": {"type": "String"}}},
+  "depthFinding": "Finding you in the photo…",
+  "depthNotFound": "We couldn’t find a person or object in this photo.",
+  "depthPaint": "Paint the subject yourself",
+  "depthOtherPhoto": "Choose another photo",
+  "depthUnavailable": "Depth needs a small download the first time. Check your connection.",
+  "depthFailed": "Something went wrong while looking for you in the photo.",
+  "depthTouchUp": "Touch up",
+  "layerTitle": "Layer",
+  "layerFront": "In front",
+  "layerThrough": "Through",
+  "layerBehind": "Behind",
+  "layerFrontHint": "The sticker sits on top of everything.",
+  "layerThroughHint": "One side passes in front, the other behind.",
+  "layerRouteHint": "The lower half passes in front, the upper half behind.",
+  "layerBehindHint": "The person in the photo stands in front of the sticker.",
+  "layerNote": "Each sticker keeps its own layer. Finding the subject runs on your phone.",
+  "touchUpAdd": "Add",
+  "touchUpRemove": "Remove",
+  "touchUpUndo": "Undo",
+  "touchUpBrush": "Brush",
+  "touchUpHint": "Paint over anything that should stand in front of your stats. Pinch to zoom in."
 }

@@ -76,3 +76,15 @@ kotlin {
 flutter {
     source = "../.."
 }
+
+dependencies {
+    // Video export (VideoExporter.kt).
+    val media3 = "1.11.1"
+    implementation("androidx.media3:media3-common:$media3")
+    implementation("androidx.media3:media3-effect:$media3")
+    implementation("androidx.media3:media3-transformer:$media3")
+    // Depth's cut-outs (SubjectFinder.kt). Google Play services brings the
+    // model, so the app doesn't grow.
+    implementation("com.google.android.gms:play-services-mlkit-subject-segmentation:16.0.0-beta1")
+    implementation("com.google.android.gms:play-services-base:18.5.0")
+}

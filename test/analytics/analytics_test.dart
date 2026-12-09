@@ -116,10 +116,11 @@ void main() {
   testWidgets('a tapped template is counted with its ID', (tester) async {
     final analytics = FakeAnalytics();
     await tester.pumpApp(overrides: baseOverrides(analytics: analytics));
-    await tester.tap(find.bySemanticsLabel(RegExp('^Sunrise Half, ')).first);
+    await tester
+        .tap(find.bySemanticsLabel(RegExp('^Above the Clouds, ')).first);
     await settle(tester);
     expect(analytics.last(AnalyticsEvent.templateOpen), {
-      'template_id': 'sunrise-half',
+      'template_id': 'above-the-clouds',
       'from': 'home',
     });
   });

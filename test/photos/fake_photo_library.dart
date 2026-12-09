@@ -16,12 +16,16 @@ class FakePhotoLibrary implements PhotoLibrary {
   String? next;
   int picks = 0;
 
+  /// Whether the last [pick] offered videos too.
+  bool offeredVideos = false;
+
   /// Photos that are gone (a deleted copy, an old asset ID).
   final missing = <String>{};
 
   @override
-  Future<String?> pick() async {
+  Future<String?> pick({bool videos = false}) async {
     picks++;
+    offeredVideos = videos;
     return next;
   }
 

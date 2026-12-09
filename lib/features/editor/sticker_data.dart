@@ -48,6 +48,17 @@ class StickerData {
   /// The day alone, "12 NOV 2026".
   final String day;
 
+  /// The same activity with [more] figures, or others in their place.
+  StickerData withStats(Map<Metric, StickerStat> more) => StickerData(
+        stats: {...stats, ...more},
+        sport: sport,
+        weekday: weekday,
+        sportKind: sportKind,
+        name: name,
+        date: date,
+        day: day,
+      );
+
   bool has(Metric metric) => stats.containsKey(metric);
 
   /// Whether [theme] can be drawn for this activity.

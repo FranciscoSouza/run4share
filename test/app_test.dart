@@ -61,7 +61,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(CreationsScreen), findsOneWidget);
-      expect(find.text('No images'), findsOneWidget);
+      expect(find.text('No creations'), findsOneWidget);
       expect(find.text('Nothing here yet'), findsOneWidget);
 
       await tester.tap(find.text('Create your first image'));
@@ -111,7 +111,7 @@ void main() {
         expect(find.text(text), findsOneWidget, reason: text);
       }
 
-      await tester.scrollUntilVisible(find.text('run4share 1.0.1'), 200);
+      await tester.scrollUntilVisible(find.text('run4share 2.0.0'), 200);
       expect(find.text('ABOUT'), findsOneWidget);
       expect(find.text('Privacy policy'), findsOneWidget);
     });

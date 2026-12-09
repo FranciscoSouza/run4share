@@ -32,7 +32,10 @@ abstract interface class ShareActions {
   /// in Recents on iPhone.
   Future<void> saveToPhotos(Uint8List png, {required String name});
 
-  /// Opens the system share sheet with the file at [path].
+  /// Adds the MP4 at [path] to the phone's photos, where images go.
+  Future<void> saveVideo(String path);
+
+  /// Opens the system share sheet with the file at [path] (PNG or MP4).
   Future<void> shareFile(String path);
 
   /// Opens the system share sheet with [text] (the invite).
@@ -56,14 +59,21 @@ class DeviceShareActions implements ShareActions {
   static bool get useAlbum => defaultTargetPlatform == TargetPlatform.android;
 
   @override
-  Future<void> saveToPhotos(Uint8List png, {required String name}) async {
+  Future<void> saveToPhotos(Uint8List png, {required String name}) =>
+      _save((album) => Gal.putImageBytes(png, album: album, name: name));
+
+  @override
+  Future<void> saveVideo(String path) =>
+      _save((album) => Gal.putVideo(path, album: album));
+
+  Future<void> _save(Future<void> Function(String? album) put) async {
     final toAlbum = useAlbum;
     try {
       if (!await Gal.hasPermission(toAlbum: toAlbum) &&
           !await Gal.requestPermission(toAlbum: toAlbum)) {
         throw const SaveException(SaveFailure.noAccess);
       }
-      await Gal.putImageBytes(png, album: toAlbum ? album : null, name: name);
+      await put(toAlbum ? album : null);
     } on GalException catch (e) {
       throw SaveException(
         e.type == GalExceptionType.permissionDenied
@@ -82,7 +92,14 @@ class DeviceShareActions implements ShareActions {
   @override
   Future<void> shareFile(String path) async {
     await SharePlus.instance.share(
-      ShareParams(files: [XFile(path, mimeType: 'image/png')]),
+      ShareParams(
+        files: [
+          XFile(
+            path,
+            mimeType: path.endsWith('.mp4') ? 'video/mp4' : 'image/png',
+          ),
+        ],
+      ),
     );
   }
 

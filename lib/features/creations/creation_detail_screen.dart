@@ -15,6 +15,7 @@ import 'package:run4share/features/create/creation_draft.dart';
 import 'package:run4share/features/creations/creation_image.dart';
 import 'package:run4share/features/photos/photo_library.dart';
 import 'package:run4share/features/share/share_actions.dart';
+import 'package:run4share/features/video/clip_view.dart';
 import 'package:run4share/l10n/l10n.dart';
 import 'package:run4share/shared/widgets/buttons.dart';
 
@@ -160,7 +161,9 @@ class CreationDetailScreen extends ConsumerWidget {
                             borderRadius: BorderRadius.circular(
                               AppRadius.card + 8,
                             ),
-                            child: CreationImage(creation: creation),
+                            child: creation.isVideo
+                                ? _Video(creation: creation)
+                                : CreationImage(creation: creation),
                           ),
                         ),
                       ),
@@ -177,14 +180,21 @@ class CreationDetailScreen extends ConsumerWidget {
                             onPressed: () => _share(ref, creation),
                           ),
                         ),
-                        const SizedBox(width: AppSpacing.md),
-                        Expanded(
-                          child: AppButton(
-                            label: l10n.actionEdit,
-                            variant: AppButtonVariant.secondary,
-                            onPressed: () => _edit(context, ref, creation),
+                        // The user's own clips can't be edited again yet.
+                        if (!creation.isVideo ||
+                            ref
+                                    .read(creationRepositoryProvider)
+                                    .settingsOf(creation) !=
+                                null) ...[
+                          const SizedBox(width: AppSpacing.md),
+                          Expanded(
+                            child: AppButton(
+                              label: l10n.actionEdit,
+                              variant: AppButtonVariant.secondary,
+                              onPressed: () => _edit(context, ref, creation),
+                            ),
                           ),
-                        ),
+                        ],
                       ],
                     ),
                   ),
@@ -193,4 +203,23 @@ class CreationDetailScreen extends ConsumerWidget {
             ),
     );
   }
+}
+
+/// A video creation, playing in a loop.
+class _Video extends ConsumerWidget {
+  const _Video({required this.creation});
+
+  final Creation creation;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => AspectRatio(
+        aspectRatio: creation.width / creation.height,
+        child: FutureBuilder(
+          future: ref.watch(creationRepositoryProvider).file(creation),
+          builder: (context, snapshot) => switch (snapshot.data) {
+            final file? => ref.watch(clipViewProvider)(VideoClip(file.path)),
+            null => const SizedBox.expand(),
+          },
+        ),
+      );
 }

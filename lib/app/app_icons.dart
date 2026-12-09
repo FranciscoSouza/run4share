@@ -15,6 +15,10 @@ abstract final class AppIcons {
   static const IconData textColour = LucideIcons.aLargeSmall;
   static const IconData contrast = LucideIcons.contrast;
   static const IconData layers = LucideIcons.layers;
+  static const IconData depth = LucideIcons.squareUserRound;
+  static const IconData brush = LucideIcons.brush;
+  static const IconData eraser = LucideIcons.eraser;
+  static const IconData undo = LucideIcons.undo2;
   static const IconData share = LucideIcons.share;
   static const IconData download = LucideIcons.download;
   static const IconData copy = LucideIcons.copy;
@@ -22,6 +26,11 @@ abstract final class AppIcons {
   static const IconData sticker = LucideIcons.sticker;
   static const IconData chart = LucideIcons.chartSpline;
   static const IconData trophy = LucideIcons.trophy;
+  static const IconData video = LucideIcons.video;
+  static const IconData motion = LucideIcons.wandSparkles;
+  static const IconData play = LucideIcons.play;
+  static const IconData soundOn = LucideIcons.volume2;
+  static const IconData soundOff = LucideIcons.volumeX;
   static const IconData route = LucideIcons.route;
   static const IconData flag = LucideIcons.flag;
   static const IconData timer = LucideIcons.timer;

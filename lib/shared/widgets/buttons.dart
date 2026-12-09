@@ -82,16 +82,18 @@ class AppButton extends StatelessWidget {
     }
   }
 
-  Widget _content() {
-    final text = Text(label, maxLines: 1, overflow: TextOverflow.ellipsis);
-    if (icon == null) return text;
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Icon(icon, size: 22),
-        const SizedBox(width: AppSpacing.sm),
-        Flexible(child: text),
-      ],
-    );
-  }
+  /// A label too long for the button is drawn smaller, not cut off.
+  Widget _content() => FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (icon != null) ...[
+              Icon(icon, size: 22),
+              const SizedBox(width: AppSpacing.sm),
+            ],
+            Text(label, maxLines: 1),
+          ],
+        ),
+      );
 }

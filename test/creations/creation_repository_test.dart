@@ -14,8 +14,12 @@ const draft = CreationDraft(
   format: ShareFormat.feed,
   crop: Rect.fromLTWH(0.1, 0.05, 0.8, 0.9),
   themeId: 'poster',
-  sticker:
-      StickerPlacement(center: Offset(0.4, 0.6), scale: 1.3, rotation: 0.2),
+  sticker: StickerPlacement(
+    center: Offset(0.4, 0.6),
+    scale: 1.3,
+    rotation: 0.2,
+    surface: StickerSurface(look: SurfaceLook.painted, tilt: -6, turn: 8),
+  ),
   style: StickerStyle(colour: StickerColour.blue, background: -0.4),
 );
 
@@ -43,6 +47,17 @@ void main() {
     )!;
     expect(plain.sticker, isNull);
     expect(plain.style, const StickerStyle());
+  });
+
+  test('stickers saved before surfaces are flat', () {
+    final json = draft.toJson();
+    (json['sticker']! as Map<String, Object?>)
+      ..remove('look')
+      ..remove('tilt')
+      ..remove('turn');
+    final back = CreationDraft.fromJson(json)!;
+    expect(back.sticker!.surface, StickerSurface.flat);
+    expect(back.sticker!.scale, 1.3);
   });
 
   test('broken settings give null, not a crash', () {

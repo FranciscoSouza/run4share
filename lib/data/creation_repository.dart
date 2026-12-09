@@ -20,6 +20,11 @@ Future<Directory> appCreationsFolder() async {
   ).create(recursive: true);
 }
 
+extension CreationKind on Creation {
+  /// An MP4, with a still picture of it beside the file.
+  bool get isVideo => fileName.endsWith('.mp4');
+}
+
 /// My Creations: image files plus their settings in the database.
 class CreationRepository {
   CreationRepository(this._db, this._folder, [this._photos]);
@@ -44,6 +49,45 @@ class CreationRepository {
 
   Future<File> file(Creation creation) async =>
       File(p.join((await _folder()).path, creation.fileName));
+
+  /// What to show for it in a list: the image, or a video's still.
+  Future<File> picture(Creation creation) async {
+    final f = await file(creation);
+    return creation.isVideo ? File(p.setExtension(f.path, '.jpg')) : f;
+  }
+
+  /// Keeps a copy of the MP4 at [path] with [still] (a JPEG) to show for
+  /// it; returns the new creation's ID. [settings] is the
+  /// draft's JSON when it was made in the editor, so it can be edited
+  /// again; for the user's own clips it only says what was used.
+  Future<int> addVideo({
+    required String path,
+    required Uint8List still,
+    required int width,
+    required int height,
+    required int activityId,
+    required String activityName,
+    required String format,
+    required Map<String, Object?> settings,
+    required DateTime now,
+  }) async {
+    final name = 'creation-${now.microsecondsSinceEpoch}.mp4';
+    final kept = p.join((await _folder()).path, name);
+    await File(path).copy(kept);
+    await File(p.setExtension(kept, '.jpg')).writeAsBytes(still);
+    return await _db.into(_db.creations).insert(
+          CreationsCompanion.insert(
+            activityId: Value(activityId),
+            activityName: activityName,
+            createdAt: now,
+            format: format,
+            fileName: name,
+            width: width,
+            height: height,
+            settings: jsonEncode(settings),
+          ),
+        );
+  }
 
   /// Stores [png] and its settings; returns the new creation's ID.
   Future<int> add({
@@ -74,8 +118,9 @@ class CreationRepository {
 
   /// Removes it from My Creations; copies saved to Photos stay there.
   Future<void> delete(Creation creation) async {
-    final f = await file(creation);
-    if (f.existsSync()) await f.delete();
+    for (final f in {await file(creation), await picture(creation)}) {
+      if (f.existsSync()) await f.delete();
+    }
     await (_db.delete(
       _db.creations,
     )..where((c) => c.id.equals(creation.id)))

@@ -21,6 +21,10 @@ ColorFilter? photoEffectFilter(PhotoEffect effect) => switch (effect) {
       PhotoEffect.duotone => ColorFilter.matrix(_duotone),
     };
 
+/// What Colour pop does to the photo round the person.
+PhotoEffect popEffect(PhotoEffect effect) =>
+    effect == PhotoEffect.none ? PhotoEffect.blackWhite : effect;
+
 /// Applies [effect] to [child] (the photo); nothing for none.
 Widget withPhotoEffect(PhotoEffect effect, Widget child) =>
     switch (photoEffectFilter(effect)) {

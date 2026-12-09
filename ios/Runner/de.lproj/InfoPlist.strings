@@ -1,4 +1,4 @@
 "NSPhotoLibraryUsageDescription" = "run4share sichert deine Bilder in deinen Fotos. Es liest nie deine Mediathek: Du wählst Fotos in der Systemauswahl.";
-"NSPhotoLibraryAddUsageDescription" = "run4share sichert die Bilder, die du erstellst, in Fotos.";
+"NSPhotoLibraryAddUsageDescription" = "run4share sichert die Bilder und Videos, die du erstellst, in Fotos.";
 "NSHealthShareUsageDescription" = "run4share liest deine Workouts (Distanz, Zeit, Herzfrequenz, Kalorien und Strecke), um daraus Bilder zu machen. Nichts verlässt dein iPhone.";
 "NSHealthUpdateUsageDescription" = "run4share schreibt nie in die Health-App.";

@@ -5,7 +5,19 @@ import 'package:run4share/features/create/creation_draft.dart';
 
 /// What a sticker can show. [rate] is pace on foot and speed on wheels;
 /// [effort] is Strava's Relative Effort.
-enum Metric { distance, time, rate, heartRate, calories, elevation, effort }
+enum Metric {
+  distance,
+  time,
+  rate,
+  heartRate,
+  calories,
+  elevation,
+  effort,
+
+  /// From the recording, on the user's own videos only: no theme has them.
+  maxHeartRate,
+  bestRate,
+}
 
 /// How a sticker arranges its metrics. Each layout is drawn by
 /// `StickerView`; new themes reuse layouts with other metrics or styles.

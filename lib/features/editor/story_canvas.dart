@@ -1,14 +1,18 @@
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 
 import 'package:flutter/rendering.dart';
 import 'package:run4share/app/app_icons.dart';
 import 'package:run4share/app/material.dart';
 import 'package:run4share/app/theme/app_colors.dart';
 import 'package:run4share/features/create/creation_draft.dart';
+import 'package:run4share/features/depth/cut_out.dart';
+import 'package:run4share/features/depth/depth.dart';
 import 'package:run4share/features/editor/photo_effect.dart';
 import 'package:run4share/features/editor/sticker_data.dart';
 import 'package:run4share/features/editor/sticker_theme.dart';
 import 'package:run4share/features/editor/sticker_view.dart';
+import 'package:run4share/features/editor/surface.dart';
 import 'package:run4share/shared/widgets/logo.dart';
 
 /// Rotations this close to straight snap to straight.
@@ -20,35 +24,40 @@ double snapRotation(double radians) {
   return (radians - nearest).abs() < _snapAngle ? nearest : radians;
 }
 
-Offset rotateVector(Offset v, double radians) {
-  final c = math.cos(radians);
-  final s = math.sin(radians);
-  return Offset(v.dx * c - v.dy * s, v.dx * s + v.dy * c);
-}
-
 /// ID of the theme sticker among the canvas items.
 const themeItemId = 'theme';
 
 /// The sticker's style tools, opened from its handles.
-enum StickerTool { textColour, background }
+enum StickerTool { textColour, surface, layer }
 
 /// One movable thing on the canvas: the theme sticker or an extra one.
-/// [child] is drawn at canvas units.
+/// [child] is drawn at canvas units, in `surfaceColour`.
 @immutable
 class CanvasItem {
   const CanvasItem({
     required this.id,
     required this.child,
     required this.placement,
-    this.tools = const {StickerTool.textColour},
+    this.loops = false,
   });
 
   final Object id;
   final Widget child;
   final StickerPlacement placement;
 
-  /// Style handles shown when selected (rotate, remove and resize always).
-  final Set<StickerTool> tools;
+  /// A route: passing through, its lower half comes in front, so it goes
+  /// round the person. Others bring their left half.
+  final bool loops;
+
+  /// The part of the canvas where the person stands in front of it, as
+  /// fractions; null: nowhere.
+  Rect? get behind => switch (placement.layer) {
+        StickerLayer.front => null,
+        StickerLayer.behind => Masked.whole,
+        StickerLayer.through => loops
+            ? Rect.fromLTRB(0, 0, 1, placement.center.dy)
+            : Rect.fromLTRB(placement.center.dx, 0, 1, 1),
+      };
 }
 
 /// Accessibility labels for the sticker handles.
@@ -59,14 +68,16 @@ class HandleLabels {
     this.resize = 'Resize',
     this.remove = 'Remove',
     this.textColour = 'Text colour',
-    this.background = 'Background',
+    this.surface = 'Surface',
+    this.layer = 'Layer',
   });
 
   final String rotate;
   final String resize;
   final String remove;
   final String textColour;
-  final String background;
+  final String surface;
+  final String layer;
 }
 
 /// The image being made: background, the theme sticker, extra stickers and
@@ -81,8 +92,13 @@ class StoryCanvas extends StatefulWidget {
     this.data,
     this.placement,
     this.style = const StickerStyle(),
+    this.themeOpacity = 1,
     this.extras = const [],
+    this.foreground,
     this.effect = PhotoEffect.none,
+    this.cutOut,
+    this.colourPop = false,
+    this.layers = false,
     this.watermark = true,
     this.editable = false,
     this.selected,
@@ -100,6 +116,17 @@ class StoryCanvas extends StatefulWidget {
 
   /// Applied to [background] only; stickers keep their colours.
   final PhotoEffect effect;
+
+  /// The person in the photo, for stickers that stand behind them and for
+  /// [colourPop]; null: every sticker is in front.
+  final ui.Image? cutOut;
+
+  /// The person keeps their colours; the rest takes [effect], or black
+  /// and white without one.
+  final bool colourPop;
+
+  /// The selected sticker has a Layer handle.
+  final bool layers;
   final StickerTheme? theme;
   final StickerData? data;
 
@@ -107,8 +134,14 @@ class StoryCanvas extends StatefulWidget {
   final StickerPlacement? placement;
   final StickerStyle style;
 
+  /// Below 1 while the theme sticker is still appearing (Motion).
+  final double themeOpacity;
+
   /// Extra stickers, above the theme sticker.
   final List<CanvasItem> extras;
+
+  /// Drawn over the stickers, under the watermark; never touched.
+  final Widget? foreground;
   final bool watermark;
 
   /// Gestures and handles (the editor); off for thumbnails and export.
@@ -149,9 +182,18 @@ class _StoryCanvasState extends State<StoryCanvas> {
       if (theme != null && data != null && placement != null)
         CanvasItem(
           id: themeItemId,
-          child: StickerView(theme: theme, data: data, style: widget.style),
+          child: Opacity(
+            opacity: widget.themeOpacity,
+            child: StickerView(
+              theme: theme,
+              data: data,
+              // Paint has one colour and no backing.
+              style: placement.surface.look == SurfaceLook.sticker
+                  ? widget.style
+                  : const StickerStyle(colour: StickerColour.white),
+            ),
+          ),
           placement: placement,
-          tools: const {StickerTool.textColour, StickerTool.background},
         ),
       ...widget.extras,
     ];
@@ -252,7 +294,7 @@ class _StoryCanvasState extends State<StoryCanvas> {
           setState(() => _sizes[item.id] = s);
         }
       },
-      child: item.child,
+      child: onSurface(item.placement.surface.look, item.child),
     );
     if (widget.editable) {
       child = GestureDetector(
@@ -264,20 +306,45 @@ class _StoryCanvasState extends State<StoryCanvas> {
       );
     }
     final center = _centerOf(item, size);
-    return Positioned(
-      key: ValueKey(item.id),
+    final behind = widget.cutOut == null ? null : item.behind;
+    final placed = Positioned(
+      key: behind == null ? ValueKey(item.id) : null,
       left: center.dx,
       top: center.dy,
       child: FractionalTranslation(
         translation: const Offset(-0.5, -0.5),
-        child: Transform.rotate(
-          angle: item.placement.rotation,
+        child: Transform(
+          alignment: Alignment.center,
+          transform: placementMatrix(item.placement),
           child: Transform.scale(
             scale: k * item.placement.scale,
             child: child,
           ),
         ),
       ),
+    );
+    if (behind == null) return placed;
+    return Positioned.fill(
+      key: ValueKey(item.id),
+      child: Masked(
+        mask: widget.cutOut!,
+        region: behind,
+        child: Stack(children: [placed]),
+      ),
+    );
+  }
+
+  Widget _background() {
+    final mask = widget.cutOut;
+    if (mask == null || !widget.colourPop) {
+      return withPhotoEffect(widget.effect, widget.background);
+    }
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        withPhotoEffect(popEffect(widget.effect), widget.background),
+        Masked(mask: mask, keep: true, child: widget.background),
+      ],
     );
   }
 
@@ -291,8 +358,9 @@ class _StoryCanvasState extends State<StoryCanvas> {
       measured.height * k * placement.scale / 2,
     );
     const pad = 10.0;
+    final matrix = placementMatrix(placement);
     Offset at(double x, double y) =>
-        center + rotateVector(Offset(x, y), placement.rotation);
+        center + MatrixUtils.transformPoint(matrix, Offset(x, y));
     final labels = widget.handleLabels;
     return [
       Positioned(
@@ -301,8 +369,9 @@ class _StoryCanvasState extends State<StoryCanvas> {
         child: IgnorePointer(
           child: FractionalTranslation(
             translation: const Offset(-0.5, -0.5),
-            child: Transform.rotate(
-              angle: placement.rotation,
+            child: Transform(
+              alignment: Alignment.center,
+              transform: matrix,
               child: CustomPaint(
                 size: Size(half.dx * 2 + pad * 2, half.dy * 2 + pad * 2),
                 painter: const _DashedFrame(stem: 44),
@@ -324,7 +393,8 @@ class _StoryCanvasState extends State<StoryCanvas> {
         label: labels.remove,
         onTap: () => widget.onRemove?.call(item.id),
       ),
-      if (item.tools.contains(StickerTool.textColour))
+      // Paint is dark or light; it has no colour to choose.
+      if (placement.surface.look == SurfaceLook.sticker)
         _Handle(
           at: at(-half.dx - pad, -half.dy - pad),
           icon: AppIcons.textColour,
@@ -332,13 +402,21 @@ class _StoryCanvasState extends State<StoryCanvas> {
           active: widget.activeTool == StickerTool.textColour,
           onTap: () => widget.onTool?.call(item.id, StickerTool.textColour),
         ),
-      if (item.tools.contains(StickerTool.background))
+      _Handle(
+        at: at(-half.dx - pad, half.dy + pad),
+        icon: AppIcons.contrast,
+        label: labels.surface,
+        active: widget.activeTool == StickerTool.surface,
+        onTap: () => widget.onTool?.call(item.id, StickerTool.surface),
+      ),
+      if (widget.layers)
         _Handle(
-          at: at(-half.dx - pad, half.dy + pad),
-          icon: AppIcons.contrast,
-          label: labels.background,
-          active: widget.activeTool == StickerTool.background,
-          onTap: () => widget.onTool?.call(item.id, StickerTool.background),
+          // Below the corners when a narrow sticker leaves no room.
+          at: at(0, half.dy + pad + (half.dx + pad < 44 ? 44 : 0)),
+          icon: AppIcons.layers,
+          label: labels.layer,
+          active: widget.activeTool == StickerTool.layer,
+          onTap: () => widget.onTool?.call(item.id, StickerTool.layer),
         ),
       _Handle(
         at: at(half.dx + pad, half.dy + pad),
@@ -370,14 +448,13 @@ class _StoryCanvasState extends State<StoryCanvas> {
                       ? GestureDetector(
                           behavior: HitTestBehavior.opaque,
                           onTap: () => widget.onSelect?.call(null),
-                          child: withPhotoEffect(
-                            widget.effect,
-                            widget.background,
-                          ),
+                          child: _background(),
                         )
-                      : withPhotoEffect(widget.effect, widget.background),
+                      : _background(),
                 ),
                 for (final item in items) _positioned(item, size, k),
+                if (widget.foreground case final foreground?)
+                  Positioned.fill(child: IgnorePointer(child: foreground)),
                 if (widget.watermark)
                   Positioned(
                     right: 30 * k,

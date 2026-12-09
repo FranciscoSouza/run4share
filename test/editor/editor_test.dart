@@ -1,26 +1,37 @@
 import 'dart:async';
+import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:run4share/app/clock.dart';
 import 'package:run4share/app/material.dart';
 import 'package:run4share/app/router.dart';
 import 'package:run4share/data/activity_repository.dart';
+import 'package:run4share/data/creation_repository.dart';
 import 'package:run4share/data/database.dart';
 import 'package:run4share/features/create/creation_draft.dart';
+import 'package:run4share/features/depth/depth.dart';
 import 'package:run4share/features/editor/editor_screen.dart';
 import 'package:run4share/features/editor/sticker_view.dart';
 import 'package:run4share/features/editor/style_panels.dart';
 import 'package:run4share/features/photos/photo_library.dart';
 import 'package:run4share/features/pro/pro.dart';
 import 'package:run4share/features/pro/pro_screen.dart';
+import 'package:run4share/features/share/share_actions.dart';
 import 'package:run4share/features/share/share_screen.dart';
 import 'package:run4share/features/stickers/activity_streams.dart';
+import 'package:run4share/features/video/video_exporter.dart';
+import 'package:run4share/features/video/video_motion.dart';
+import 'package:run4share/features/video/video_render.dart';
+import 'package:run4share/features/video/video_share_screen.dart';
 
 import '../helpers/pump_app.dart';
 import '../photos/fake_photo_library.dart';
 import '../photos/photo_flow_test.dart' show settle;
+import '../share/fake_share_actions.dart';
 import '../strava/fakes.dart';
+import '../video/fake_video_exporter.dart';
 
 void main() {
   late AppDatabase db;
@@ -59,6 +70,9 @@ void main() {
     bool pro = false,
     ActivityStreams? streams,
     double? calories,
+    VideoExporter? exporter,
+    ShareActions? share,
+    bool scenesMove = false,
   }) async {
     db = testDatabase();
     late int id;
@@ -76,7 +90,11 @@ void main() {
     });
     await tester.pumpApp(
       overrides: [
-        ...baseOverrides(db: db),
+        ...baseOverrides(db: db, share: share, scenesMove: scenesMove),
+        if (exporter != null) videoExporterProvider.overrideWithValue(exporter),
+        videoFolderProvider.overrideWithValue(
+          () async => Directory.systemTemp.createTempSync('videos'),
+        ),
         clockProvider.overrideWithValue(() => testNow),
         photoLibraryProvider.overrideWithValue(
           FakePhotoLibrary(),
@@ -105,7 +123,13 @@ void main() {
 
   testWidgets('opens on the toolbar: every tool in sight', (tester) async {
     await openEditor(tester);
-    for (final tool in ['Theme', 'Stickers', 'Your data', 'Photo']) {
+    for (final tool in [
+      'Theme',
+      'Stickers',
+      'Your data',
+      'Photo',
+      'Motion',
+    ]) {
       expect(find.text(tool), findsOneWidget);
     }
     expect(find.text('14 themes · more added over time'), findsNothing);
@@ -180,7 +204,7 @@ void main() {
     expect(draft().style.colour, StickerColour.amber);
     expect(find.text('Amber'), findsOneWidget);
 
-    await tester.tap(find.bySemanticsLabel('Sticker background'));
+    await tester.tap(find.bySemanticsLabel('Surface'));
     await settle(tester);
     expect(find.text('Transparent'), findsWidgets);
 
@@ -206,6 +230,42 @@ void main() {
     );
     await settle(tester);
     expect(find.byType(BackgroundSlider), findsNothing);
+  });
+
+  testWidgets('Surface: painted on the photo, at an angle; Pro to share', (
+    tester,
+  ) async {
+    await openEditor(tester);
+    await tester.tap(find.byType(StickerView).first);
+    await settle(tester);
+    await tester.tap(find.bySemanticsLabel('Surface'));
+    await settle(tester);
+    await tester.tap(find.text('Painted'));
+    await settle(tester);
+    expect(draft().sticker!.surface.look, SurfaceLook.painted);
+    // Paint has no colour or backing to choose.
+    expect(find.bySemanticsLabel('Text colour'), findsNothing);
+    expect(find.byType(BackgroundSlider), findsNothing);
+
+    await tester.drag(find.byType(Slider).first, const Offset(400, 0));
+    await settle(tester);
+    expect(draft().sticker!.surface.tilt, StickerSurface.maxTilt);
+    expect(find.text('20°'), findsOneWidget);
+
+    // The slanted sticker still follows the finger, and stays painted.
+    final before = draft().sticker!;
+    await tester.drag(
+      find.byType(StickerView).first,
+      const Offset(0, -60),
+      warnIfMissed: false,
+    );
+    await settle(tester);
+    expect(draft().sticker!.center.dy, lessThan(before.center.dy));
+    expect(draft().sticker!.surface, before.surface);
+
+    await tester.tap(find.text('Share'));
+    await settle(tester);
+    expect(find.text('Pro on this image'), findsOneWidget);
   });
 
   testWidgets('Share opens the share screen', (tester) async {
@@ -250,6 +310,28 @@ void main() {
     await settle(tester);
     expect(find.byType(ProScreen), findsOneWidget);
     expect(draft().extras, isEmpty);
+  });
+
+  testWidgets('Surface on an extra sticker leaves the theme sticker alone', (
+    tester,
+  ) async {
+    await openEditor(tester, pro: true);
+    await openStickers(tester);
+    await tester.tap(find.bySemanticsLabel('Start time'));
+    await settle(tester);
+    await tester.tap(find.bySemanticsLabel('Surface'));
+    await settle(tester);
+    expect(find.byType(BackgroundSlider), findsNothing);
+    await tester.tap(find.text('Light'));
+    await settle(tester);
+    expect(
+      draft().extras.single.placement.surface.look,
+      SurfaceLook.light,
+    );
+    expect(draft().sticker!.surface, StickerSurface.flat);
+    await tester.tap(find.text('Share'));
+    await settle(tester, rounds: 15);
+    expect(find.byType(ShareScreen), findsOneWidget);
   });
 
   testWidgets('with Pro: add, recolour and remove extra stickers', (
@@ -481,6 +563,111 @@ void main() {
     await tester.tap(find.text('Share'));
     await settle(tester);
     expect(find.byType(ShareScreen), findsOneWidget);
+  });
+
+  testWidgets('Motion: a photo becomes a video; Pro to share', (tester) async {
+    await openEditor(tester);
+    await tester.tap(find.text('Motion'));
+    await settle(tester);
+    expect(find.textContaining('becomes a 6-second video'), findsNothing);
+    // Only for the user's own clips.
+    expect(find.text('Behind bright areas'), findsNothing);
+    await tester.tap(find.text('Count up'));
+    await settle(tester);
+    expect(draft().motion, VideoMotion.countUp);
+    expect(find.textContaining('becomes a 6-second video'), findsOneWidget);
+
+    await tester.tap(find.text('Share'));
+    await settle(tester);
+    expect(find.text('Pro on this video'), findsOneWidget);
+    await tester.tap(find.text('Cancel'));
+    await settle(tester);
+    // Still again: an image, and free.
+    await tester.tap(find.text('Still'));
+    await settle(tester);
+    await tester.tap(find.text('Share'));
+    await settle(tester);
+    expect(find.byType(ShareScreen), findsOneWidget);
+  });
+
+  testWidgets('a photo with motion is saved as an MP4 in its own format', (
+    tester,
+  ) async {
+    final exporter = FakeVideoExporter();
+    final share = FakeShareActions();
+    await openEditor(tester, pro: true, exporter: exporter, share: share);
+    container.read(creationDraftProvider.notifier)
+      ..setMotion(VideoMotion.fadeIn)
+      ..setAppear(const Duration(seconds: 1));
+    await settle(tester);
+    await tester.tap(find.text('Share'));
+    await settle(tester);
+    expect(find.byType(VideoShareScreen), findsOneWidget);
+    expect(find.textContaining('1080 × 1350'), findsOneWidget);
+    await tester.tap(find.text('Save to Photos'));
+    await settle(tester, rounds: 40);
+    expect(share.savedVideos, hasLength(1));
+    expect(exporter.frames, 180);
+    final [first, last] = exporter.drawn;
+    expect(first, hasLength(1080 * 1350 * 4));
+    // No stats yet in the first frame, all of them in the last.
+    expect(listEquals(first, last), isFalse);
+    final kept = await tester.runAsync(
+      () => container.read(creationRepositoryProvider).watchAll().first,
+    );
+    final again =
+        container.read(creationRepositoryProvider).settingsOf(kept!.single)!;
+    expect(again.motion, VideoMotion.fadeIn);
+    expect(again.appear, const Duration(seconds: 1));
+    expect((kept.single.width, kept.single.height), (1080, 1350));
+  });
+
+  testWidgets('motion and Colour pop: the person in colour in the video', (
+    tester,
+  ) async {
+    final exporter = FakeVideoExporter();
+    await openEditor(tester, pro: true, exporter: exporter);
+    container.read(creationDraftProvider.notifier)
+      ..setPhoto('photo:1', const Rect.fromLTWH(0, 0, 1, 1))
+      ..setMotion(VideoMotion.fadeIn)
+      ..place(const StickerPlacement(center: Offset(0.5, 0.5), scale: 2))
+      ..setDepthMode(DepthMode.behind)
+      ..setColourPop(on: true);
+    await settle(tester);
+    await tester.tap(find.text('Share'));
+    await settle(tester);
+    await tester.tap(find.text('Save to Photos'));
+    await settle(tester, rounds: 40);
+    List<int> at(Uint8List frame, double x, double y) => frame.sublist(
+          ((y * 1350).floor() * 1080 + (x * 1080).floor()) * 4,
+          ((y * 1350).floor() * 1080 + (x * 1080).floor()) * 4 + 3,
+        );
+    final [_, last] = exporter.drawn;
+    final around = at(last, 0.1, 0.1);
+    expect(around.toSet(), hasLength(1), reason: 'grey');
+    // The fake person, 0.4 to 0.6: the photo's colour, no sticker on it.
+    for (var y = 0.02; y < 0.95; y += 0.01) {
+      expect(at(last, 0.5, y), [200, 120, 60]);
+    }
+  });
+
+  testWidgets('the figures run while nothing is selected', (tester) async {
+    await openEditor(tester, scenesMove: true);
+    container
+        .read(creationDraftProvider.notifier)
+        .setMotion(VideoMotion.countUp);
+    await tester.pump();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.textContaining('5.02', findRichText: true), findsNothing);
+    await tester.pump(const Duration(seconds: 3));
+    expect(find.textContaining('5.02', findRichText: true), findsOneWidget);
+    // Round again, but a selected sticker shows its final figures.
+    await tester.pump(const Duration(milliseconds: 2900));
+    expect(find.textContaining('5.02', findRichText: true), findsNothing);
+    await tester.tapAt(tester.getCenter(find.byType(StickerView)));
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.textContaining('5.02', findRichText: true), findsOneWidget);
   });
 
   testWidgets('with Pro an effect shares straight on', (tester) async {

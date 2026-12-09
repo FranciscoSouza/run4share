@@ -243,6 +243,14 @@ class SettingsScreen extends ConsumerWidget {
                           .setEnabled(enabled: enabled),
                     ),
                   ),
+                  // Phase 29's trial, English only: it goes when the real
+                  // video screens are in.
+                  GroupedListTile(
+                    icon: AppIcons.video,
+                    title: 'Video trial',
+                    subtitle: 'Put stickers on a clip and time it',
+                    onTap: () => context.push(AppRoutes.videoTrial),
+                  ),
                 ],
               ),
               Padding(

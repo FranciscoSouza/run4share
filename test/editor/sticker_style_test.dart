@@ -60,6 +60,16 @@ void main() {
       expect(style().background, -1);
     });
 
+    test('the surface survives a theme change', () {
+      const wall = StickerSurface(look: SurfaceLook.light, turn: 12);
+      notifier()
+        ..place(
+          const StickerPlacement(center: Offset(0.5, 0.5), surface: wall),
+        )
+        ..setTheme('big-distance', const Offset(0.5, 0.2));
+      expect(container.read(creationDraftProvider)!.sticker!.surface, wall);
+    });
+
     test('colour and background survive a theme change', () {
       notifier()
         ..setColour(StickerColour.amber)

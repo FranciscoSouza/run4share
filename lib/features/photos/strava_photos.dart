@@ -104,7 +104,7 @@ class WithStravaPhotos implements PhotoLibrary {
   bool _isStrava(String id) => id.startsWith(stravaPhotoPrefix);
 
   @override
-  Future<String?> pick() => _photos.pick();
+  Future<String?> pick({bool videos = false}) => _photos.pick(videos: videos);
 
   // A downloaded Strava photo is at most 2048 px; scaled down when less is
   // asked for.

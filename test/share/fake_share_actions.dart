@@ -15,6 +15,14 @@ class FakeShareActions implements ShareActions {
     saved.add(png);
   }
 
+  final savedVideos = <String>[];
+
+  @override
+  Future<void> saveVideo(String path) async {
+    if (failSave case final error?) throw error;
+    savedVideos.add(path);
+  }
+
   @override
   Future<void> shareFile(String path) async => shared.add(path);
 

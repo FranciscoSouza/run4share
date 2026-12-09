@@ -21,6 +21,8 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('See all'));
     await tester.pumpAndSettle();
+    await tester.tap(find.text('Photos'));
+    await tester.pumpAndSettle();
     expect(find.byType(TemplatesScreen), findsOneWidget);
   }
 

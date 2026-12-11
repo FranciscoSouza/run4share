@@ -226,7 +226,18 @@ extension on _StickersPanelState {
           label: l10n.stickersReconnect,
           onTap: widget.onReconnect,
         ),
-      if (activity.polyline != null)
+      if (widget.facts.routeTooShort)
+        SizedBox(
+          width: 220,
+          child: Center(
+            child: Text(
+              l10n.routeTooShort,
+              style: Theme.of(context).textTheme.bodySmall,
+              maxLines: 5,
+            ),
+          ),
+        ),
+      if (widget.facts.hasRoute)
         for (final style in RouteStyle.values)
           tile(ExtraKind.route, style.name, routeStyleName(l10n, style)),
       if (widget.facts.charts.heartRate != null)

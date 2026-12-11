@@ -17,7 +17,13 @@ class FakeSystemActions implements SystemActions {
   }
 
   @override
-  Future<void> openLink(Uri uri) async => links.add(uri);
+  Future<bool> openLink(Uri uri) async {
+    links.add(uri);
+    return opensLinks;
+  }
+
+  /// False: no mail app.
+  bool opensLinks = true;
 
   final pages = <Uri>[];
 

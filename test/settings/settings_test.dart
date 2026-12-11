@@ -1,9 +1,13 @@
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:run4share/app/app_info.dart';
 import 'package:run4share/app/links.dart';
 import 'package:run4share/app/material.dart';
 import 'package:run4share/app/platform.dart';
+import 'package:run4share/data/database.dart';
 import 'package:run4share/features/invite/invite_screen.dart';
+import 'package:run4share/features/privacy/route_privacy.dart';
 import 'package:run4share/features/settings/settings_screen.dart';
 
 import '../helpers/fake_system_actions.dart';
@@ -76,10 +80,53 @@ void main() {
     expect(find.text('Settings'), findsOneWidget);
   });
 
+  testWidgets('route privacy: off at first, the switch and how much', (
+    tester,
+  ) async {
+    await openSettings(tester);
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(SettingsScreen)),
+    );
+    expect(container.read(routePrivacyProvider).hide, isFalse);
+    expect(find.text('500 m'), findsNothing);
+
+    await tapRow(tester, 'Hide route start and end');
+    expect(container.read(routePrivacyProvider).hide, isTrue);
+    expect(container.read(routePrivacyProvider).metres, 500);
+    expect(find.textContaining('where you live'), findsOneWidget);
+
+    await tapRow(tester, '1 km');
+    final choice = container.read(routePrivacyProvider);
+    expect(choice.metres, 1000);
+    final saved = await tester.runAsync(
+      () => container
+          .read(appDatabaseProvider)
+          .readPreference(routePrivacyPreference),
+    );
+    expect(RoutePrivacy.parse(saved), choice);
+  });
+
+  testWidgets('Contact us: an email, or the address copied', (tester) async {
+    await openSettings(tester);
+    await tapRow(tester, 'Contact us');
+    final mail = system.links.single;
+    expect(mail.scheme, 'mailto');
+    expect(mail.path, 'run4share.app@gmail.com');
+    expect(mail.toString(), isNot(contains('+')));
+    expect(mail.queryParameters['subject'], 'run4share feedback');
+    expect(
+      mail.queryParameters['body'],
+      endsWith('run4share ${AppInfo.version}, Android'),
+    );
+    expect(find.textContaining('copied'), findsNothing);
+
+    system.opensLinks = false;
+    await tapRow(tester, 'Contact us');
+    expect(find.text('run4share.app@gmail.com copied'), findsOneWidget);
+  });
+
   testWidgets('Rate, Privacy policy', (tester) async {
     await openSettings(tester);
-    await tapRow(tester, 'Rate run4share');
-    expect(system.storeListings, 1);
     await tapRow(tester, 'Privacy policy');
     // In an in-app browser tab, at the public GitHub Pages address.
     expect(system.pages, [AppLinks.privacyPolicy]);
@@ -87,6 +134,8 @@ void main() {
       AppLinks.privacyPolicy.toString(),
       'https://franciscosouza.github.io/run4share/privacy/',
     );
+    await tapRow(tester, 'Rate run4share');
+    expect(system.storeListings, 1);
   });
 
   testWidgets('Invite a friend: copy and share the link', (tester) async {
@@ -122,7 +171,7 @@ void main() {
   testWidgets('iPhone: the App Store, never Google Play', (tester) async {
     await openSettings(tester, platform: TargetPlatform.iOS);
     await tester.scrollUntilVisible(
-      find.text('Privacy policy'),
+      find.text('Rate run4share'),
       200,
       scrollable: find
           .descendant(

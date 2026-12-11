@@ -1025,6 +1025,49 @@ compiles.
 - `tool/depth/check_subject.sh <folder> <photos>` runs the iPhone's finder
   on this Mac; `tool/preview/depth_preview_test.dart` renders the screens.
 
+**Next release plan (Francisco, 10 Dec 2026):** five phases, each
+confirmed on the phone: 33 privacy and fixes, 34 new templates, 35 map
+video, 36 reminders, 37 welcome. Designs approved on
+https://claude.ai/artifact/JooFRQAE8ghcjSsWovkgMf except the music player
+(Now Playing, Mixtape: redrawn like an iPod classic, waiting for a yes).
+- New templates: 7 videos and 8 pictures (pets, gear), drafts in
+  `tool/video/drafts/`. Free: Fetch and Good Dog. No Pets/Gear filter,
+  sports only.
+- Map video: route only first, real streets in a later update. Free: side
+  map on a colour with the watermark; photos, pictures and Big map are Pro.
+  Its numbers may move.
+- Reminder when a workout is ready: permission asked after the first post;
+  Apple Health and Health Connect first, Strava later.
+- New welcome for new users only; everyone else gets a "What's new" card
+  once.
+- Saving unfinished edits ("Carry on where you left off"): not now,
+  Francisco will do it later. Don't build it unasked.
+
+**Phase 33 status (privacy and fixes):** code done on
+`phase-33-privacy-fixes`, not committed; Francisco approved it on their
+iPhone (10 Dec 2026).
+- Route privacy (`lib/features/privacy/`): Settings › Privacy hides what is
+  within 200 m / 500 m / 1 km of the route's start and finish on everything
+  shared. Off by default; a sheet asks the first time a route is used
+  (route background, route sticker, or Share with a route on it; after
+  "Hide", Share stops once so the change is seen). Preference
+  `route.privacy`.
+- `visibleRoute` cuts every pass through the hidden circles, not only the
+  ends. The circles are 1.3x larger and moved 0.3x in a direction chosen
+  once per phone, so the cut doesn't point at the door. No start or finish
+  marks while hidden. Home's small route stays whole (only the user sees
+  it). A route with nothing left isn't offered, and the app says why.
+- `StickerFacts.hasRoute` is the check for "can show a route", not
+  `activity.polyline != null`.
+- Editor: Undo and Redo took the title's place. History lives in
+  `CreationDraftNotifier` (50 steps; one drag or slider move is one step,
+  through `_edit`'s group). The theme the app picks itself isn't a step.
+- Settings › Help › Contact us and "Send feedback instead" open an email
+  to run4share.app@gmail.com; without a mail app the address is copied.
+- Pro screen: three Pro videos playing and six benefits. Add "Map videos"
+  when phase 35 ships.
+- `tool/preview/privacy_preview_test.dart` renders these screens.
+
 ## Decisions already taken (do not reopen without asking)
 
 - Clean start: nothing from `~/development/src/run_sharing` (older

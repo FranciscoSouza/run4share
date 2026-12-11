@@ -19,6 +19,7 @@ abstract final class AppIcons {
   static const IconData brush = LucideIcons.brush;
   static const IconData eraser = LucideIcons.eraser;
   static const IconData undo = LucideIcons.undo2;
+  static const IconData redo = LucideIcons.redo2;
   static const IconData share = LucideIcons.share;
   static const IconData download = LucideIcons.download;
   static const IconData copy = LucideIcons.copy;
@@ -58,6 +59,8 @@ abstract final class AppIcons {
   static const IconData intro = LucideIcons.sparkles;
   static const IconData invite = LucideIcons.userPlus;
   static const IconData shield = LucideIcons.shield;
+  static const IconData home = LucideIcons.house;
+  static const IconData mail = LucideIcons.mail;
   static const IconData flask = LucideIcons.flaskConical;
   static const IconData run = LucideIcons.footprints;
   static const IconData bike = LucideIcons.bike;

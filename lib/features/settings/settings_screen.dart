@@ -15,8 +15,11 @@ import 'package:run4share/features/analytics/analytics.dart';
 import 'package:run4share/features/health/connect_health.dart';
 import 'package:run4share/features/health/health_connect_sync.dart';
 import 'package:run4share/features/lab/lab.dart';
+import 'package:run4share/features/privacy/route_privacy.dart';
+import 'package:run4share/features/privacy/route_privacy_sheet.dart';
 import 'package:run4share/features/pro/pro.dart';
 import 'package:run4share/features/pro/pro_store.dart';
+import 'package:run4share/features/rate/contact.dart';
 import 'package:run4share/features/settings/language.dart';
 import 'package:run4share/features/settings/units.dart';
 import 'package:run4share/features/strava/strava_connection.dart';
@@ -40,6 +43,7 @@ class SettingsScreen extends ConsumerWidget {
     final isPro = ref.watch(isProProvider);
     final hubConnected = ref.watch(healthConnectProvider).connected;
     final pretendPro = ref.watch(pretendProProvider);
+    final privacy = ref.watch(routePrivacyProvider);
 
     return Scaffold(
       appBar: AppBar(
@@ -155,6 +159,64 @@ class SettingsScreen extends ConsumerWidget {
                 ),
               ],
             ),
+            SectionLabel(l10n.settingsSectionPrivacy),
+            GroupedListCard(
+              children: [
+                GroupedListTile(
+                  icon: AppIcons.route,
+                  title: l10n.routeHideTitle,
+                  subtitle: l10n.routeHideSubtitle,
+                  onTap: () => _hideRouteEnds(ref, hide: !privacy.hide),
+                  trailing: Switch(
+                    value: privacy.hide,
+                    onChanged: (hide) => _hideRouteEnds(ref, hide: hide),
+                  ),
+                ),
+                if (privacy.hide) _RouteHideAmount(privacy: privacy),
+                GroupedListTile(
+                  icon: AppIcons.shield,
+                  title: l10n.settingsPrivacy,
+                  onTap: () {
+                    ref.track(AnalyticsEvent.privacyOpen);
+                    unawaited(
+                      ref
+                          .read(systemActionsProvider)
+                          .openPage(AppLinks.privacyPolicy),
+                    );
+                  },
+                ),
+              ],
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.xs,
+                AppSpacing.sm,
+                AppSpacing.xs,
+                0,
+              ),
+              child: Text(l10n.routeHideWhy, style: theme.textTheme.bodySmall),
+            ),
+            SectionLabel(l10n.settingsSectionHelp),
+            GroupedListCard(
+              children: [
+                GroupedListTile(
+                  icon: AppIcons.mail,
+                  title: l10n.contactTitle,
+                  subtitle: AppLinks.email,
+                  onTap: () => contactUs(context, ref, from: 'settings'),
+                ),
+                GroupedListTile(
+                  icon: AppIcons.intro,
+                  title: l10n.settingsShowIntro,
+                  onTap: () {
+                    ref.track(AnalyticsEvent.introReplay);
+                    unawaited(
+                      context.push(AppRoutes.onboarding, extra: true),
+                    );
+                  },
+                ),
+              ],
+            ),
             SectionLabel(l10n.settingsSectionAbout),
             GroupedListCard(
               children: [
@@ -178,16 +240,6 @@ class SettingsScreen extends ConsumerWidget {
                   onTap: () => context.push(AppRoutes.invite),
                 ),
                 GroupedListTile(
-                  icon: AppIcons.intro,
-                  title: l10n.settingsShowIntro,
-                  onTap: () {
-                    ref.track(AnalyticsEvent.introReplay);
-                    unawaited(
-                      context.push(AppRoutes.onboarding, extra: true),
-                    );
-                  },
-                ),
-                GroupedListTile(
                   icon: AppIcons.chart,
                   title: l10n.settingsAnalytics,
                   subtitle: l10n.settingsAnalyticsSubtitle,
@@ -199,18 +251,6 @@ class SettingsScreen extends ConsumerWidget {
                     value: ref.watch(analyticsConsentProvider) ?? false,
                     onChanged: (allow) => _setAnalytics(ref, allow: allow),
                   ),
-                ),
-                GroupedListTile(
-                  icon: AppIcons.shield,
-                  title: l10n.settingsPrivacy,
-                  onTap: () {
-                    ref.track(AnalyticsEvent.privacyOpen);
-                    unawaited(
-                      ref
-                          .read(systemActionsProvider)
-                          .openPage(AppLinks.privacyPolicy),
-                    );
-                  },
                 ),
               ],
             ),
@@ -334,6 +374,14 @@ class SettingsScreen extends ConsumerWidget {
     await ref.read(proStoreProvider).restore();
   }
 
+  void _hideRouteEnds(WidgetRef ref, {required bool hide}) {
+    ref.track(AnalyticsEvent.routePrivacy, {
+      'value': hide ? 'on' : 'off',
+      'from': 'settings',
+    });
+    unawaited(ref.read(routePrivacyProvider.notifier).setHidden(hide: hide));
+  }
+
   Future<void> _setAnalytics(WidgetRef ref, {required bool allow}) =>
       ref.read(analyticsConsentProvider.notifier).answer(allow: allow);
 
@@ -354,6 +402,43 @@ class SettingsScreen extends ConsumerWidget {
         variant: AppPillVariant.tonal,
         onPressed: onPressed,
       );
+}
+
+/// What people will see of a route, and how much of it to hide.
+class _RouteHideAmount extends ConsumerWidget {
+  const _RouteHideAmount({required this.privacy});
+
+  final RoutePrivacy privacy;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final units = ref.watch(unitsProvider);
+    return Padding(
+      padding: const EdgeInsets.all(AppSpacing.md),
+      child: Column(
+        children: [
+          RoutePicture(privacy: privacy, height: 140),
+          Text(l10n.routeHidePreview, style: theme.textTheme.bodySmall),
+          const SizedBox(height: AppSpacing.lg),
+          Text(l10n.routeHideAmount, style: theme.textTheme.titleMedium),
+          const SizedBox(height: AppSpacing.sm),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: SegmentedToggle<int>(
+              options: [
+                for (final metres in routeHideChoices)
+                  (metres, routeHideDistance(context, units, metres)),
+              ],
+              selected: privacy.metres,
+              onChanged: ref.read(routePrivacyProvider.notifier).setMetres,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 /// Wraps the picked locale so "phone language" (null) differs from

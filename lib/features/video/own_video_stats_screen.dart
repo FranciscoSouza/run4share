@@ -17,6 +17,8 @@ import 'package:run4share/features/create/cropped_photo.dart';
 import 'package:run4share/features/editor/story_canvas.dart';
 import 'package:run4share/features/editor/style_panels.dart';
 import 'package:run4share/features/news/new_items.dart';
+import 'package:run4share/features/privacy/route_privacy.dart';
+import 'package:run4share/features/privacy/route_privacy_sheet.dart';
 import 'package:run4share/features/pro/pro.dart';
 import 'package:run4share/features/settings/units.dart';
 import 'package:run4share/features/stickers/sticker_catalogue.dart';
@@ -181,6 +183,17 @@ class _OwnVideoStatsScreenState extends ConsumerState<OwnVideoStatsScreen>
 
   Future<void> _share() async {
     _select(null);
+    final hasRoute = ref
+            .read(ownVideoProvider)
+            ?.stickers
+            ?.any((s) => s.stat == VideoStat.route) ??
+        false;
+    if (hasRoute) {
+      final open = !ref.read(routePrivacyProvider).asked;
+      if (!await askRoutePrivacy(context, ref) || !mounted) return;
+      // Just hidden: seen on the video before it's shared.
+      if (open && ref.read(routePrivacyProvider).hide) return;
+    }
     final l10n = context.l10n;
     final moves = ref.read(ownVideoProvider)?.moves ?? false;
     final surface = ref.read(ownVideoProvider)?.onSurface ?? false;

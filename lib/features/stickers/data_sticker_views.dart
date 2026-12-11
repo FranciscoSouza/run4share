@@ -7,6 +7,7 @@ import 'package:run4share/app/app_icons.dart';
 import 'package:run4share/app/material.dart';
 import 'package:run4share/app/theme/app_text.dart';
 import 'package:run4share/data/database.dart';
+import 'package:run4share/features/privacy/route_privacy.dart';
 import 'package:run4share/features/settings/units.dart';
 import 'package:run4share/features/stickers/chart_data.dart';
 import 'package:run4share/features/stickers/food.dart';
@@ -100,16 +101,50 @@ class ShoeSticker extends StatelessWidget {
 
 enum RouteStyle { neon, glow, dotted }
 
+/// Puts a route on a flat box of a given length on its longer side.
+class RouteProjection {
+  /// [points] are the ones that fill the box.
+  RouteProjection(List<(double, double)> points, double box) {
+    // Equirectangular projection, longitude scaled by latitude.
+    final midLat =
+        points.map((p) => p.$1).reduce((a, b) => a + b) / points.length;
+    _scaleX = math.cos(midLat * math.pi / 180);
+    final xs = points.map((p) => p.$2 * _scaleX);
+    final ys = points.map((p) => -p.$1);
+    _minX = xs.reduce(math.min);
+    _minY = ys.reduce(math.min);
+    final w = math.max(xs.reduce(math.max) - _minX, 1e-9);
+    final h = math.max(ys.reduce(math.max) - _minY, 1e-9);
+    _scale = box / math.max(w, h);
+    size = Size(w * _scale, h * _scale);
+  }
+
+  late final double _scaleX;
+  late final double _minX;
+  late final double _minY;
+  late final double _scale;
+  late final Size size;
+
+  double get perMetre => _scale / 111195;
+
+  Offset offset((double, double) p) =>
+      Offset((p.$2 * _scaleX - _minX) * _scale, (-p.$1 - _minY) * _scale);
+}
+
 /// The route's shape, without a map, in one of three line styles.
 class RouteSticker extends StatelessWidget {
   const RouteSticker({
     required this.polyline,
     required this.style,
     required this.colour,
+    this.privacy = const RoutePrivacy(),
     super.key,
   });
 
   final String polyline;
+
+  /// Whether its ends are left out.
+  final RoutePrivacy privacy;
   final RouteStyle style;
   final Color colour;
 
@@ -117,47 +152,49 @@ class RouteSticker extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final points = decodePolyline(polyline);
-    if (points.length < 2) return const SizedBox.shrink();
-    // Equirectangular projection, longitude scaled by latitude.
-    final midLat =
-        points.map((p) => p.$1).reduce((a, b) => a + b) / points.length;
-    final scaleX = math.cos(midLat * math.pi / 180);
-    final xs = [for (final p in points) p.$2 * scaleX];
-    final ys = [for (final p in points) -p.$1];
-    final minX = xs.reduce(math.min);
-    final maxX = xs.reduce(math.max);
-    final minY = ys.reduce(math.min);
-    final maxY = ys.reduce(math.max);
-    final w = math.max(maxX - minX, 1e-9);
-    final h = math.max(maxY - minY, 1e-9);
-    final scale = _box / math.max(w, h);
+    final parts = visibleRoute(decodePolyline(polyline), privacy);
+    if (parts.isEmpty) return const SizedBox.shrink();
     const margin = 40.0;
-    final size = Size(w * scale + margin * 2, h * scale + margin * 2);
-    final offsets = [
-      for (var i = 0; i < points.length; i++)
-        Offset(
-          margin + (xs[i] - minX) * scale,
-          margin + (ys[i] - minY) * scale,
-        ),
-    ];
+    final map = RouteProjection(parts.expand((p) => p).toList(), _box);
     return CustomPaint(
-      size: size,
-      painter: _RoutePainter(offsets, style, colour),
+      size: Size(map.size.width + margin * 2, map.size.height + margin * 2),
+      painter: _RoutePainter(
+        [
+          for (final part in parts)
+            [
+              for (final p in part)
+                map.offset(p) + const Offset(margin, margin),
+            ],
+        ],
+        style,
+        colour,
+        ends: !privacy.hide,
+      ),
     );
   }
 }
 
 class _RoutePainter extends CustomPainter {
-  const _RoutePainter(this.points, this.style, this.colour);
+  const _RoutePainter(
+    this.parts,
+    this.style,
+    this.colour, {
+    required this.ends,
+  });
 
-  final List<Offset> points;
+  final List<List<Offset>> parts;
   final RouteStyle style;
   final Color colour;
 
+  /// Mark the start and the finish; not when they're hidden.
+  final bool ends;
+
   @override
   void paint(Canvas canvas, Size size) {
-    final path = Path()..addPolygon(points, false);
+    final path = Path();
+    for (final part in parts) {
+      path.addPolygon(part, false);
+    }
     Paint stroke(double width, Color c, {double blur = 0}) => Paint()
       ..color = c
       ..style = PaintingStyle.stroke
@@ -188,11 +225,12 @@ class _RoutePainter extends CustomPainter {
           }
         }
     }
+    if (!ends) return;
     // Start: filled dot; finish: ring.
     canvas
-      ..drawCircle(points.first, 18, Paint()..color = colour)
+      ..drawCircle(parts.first.first, 18, Paint()..color = colour)
       ..drawCircle(
-        points.last,
+        parts.last.last,
         16,
         Paint()
           ..color = colour
@@ -203,9 +241,10 @@ class _RoutePainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_RoutePainter oldDelegate) =>
-      oldDelegate.points != points ||
+      oldDelegate.parts != parts ||
       oldDelegate.style != style ||
-      oldDelegate.colour != colour;
+      oldDelegate.colour != colour ||
+      oldDelegate.ends != ends;
 }
 
 /// The header row every chart shares: name on the left, the headline

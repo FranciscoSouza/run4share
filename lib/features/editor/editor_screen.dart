@@ -30,6 +30,8 @@ import 'package:run4share/features/editor/style_panels.dart';
 import 'package:run4share/features/editor/theme_messages.dart';
 import 'package:run4share/features/news/new_items.dart';
 import 'package:run4share/features/photos/photo_library.dart';
+import 'package:run4share/features/privacy/route_privacy.dart';
+import 'package:run4share/features/privacy/route_privacy_sheet.dart';
 import 'package:run4share/features/pro/free_items.dart';
 import 'package:run4share/features/pro/pro.dart';
 import 'package:run4share/features/settings/units.dart';
@@ -200,11 +202,37 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
         if (id == null && _tool != null) _panel = null;
       });
 
+  /// Undo or Redo: the stickers may be others, and so may the photo.
+  void _stepBack({required bool redo}) {
+    final drafts = ref.read(creationDraftProvider.notifier);
+    final before = ref.read(creationDraftProvider);
+    redo ? drafts.redo() : drafts.undo();
+    final draft = ref.read(creationDraftProvider);
+    if (draft == null) return;
+    ref.track(AnalyticsEvent.editorUndo, {'what': redo ? 'redo' : 'undo'});
+    setState(() {
+      if (draft.photoId != before?.photoId) {
+        _photo = ref
+            .read(photoLibraryProvider)
+            .preview(draft.photoId, maxSide: cropPreviewMaxSide);
+      }
+      if (_selectedPlacement(draft) == null) {
+        _selected = null;
+        if (_tool != null) _panel = null;
+      }
+      _replay++;
+    });
+  }
+
   /// Adds an extra sticker (Pro, unless it's a free one) and selects it.
-  void _addExtra(ExtraKind kind, String value) {
+  Future<void> _addExtra(ExtraKind kind, String value) async {
     if (!ref.read(isProProvider) && !extraIsFree(kind, value)) {
       _proGate('sticker:${kind.name}');
       return;
+    }
+    if (kind == ExtraKind.route) {
+      await askRoutePrivacy(context, ref);
+      if (!mounted) return;
     }
     final id = ref.read(creationDraftProvider.notifier).addExtra(kind, value);
     ref.track(AnalyticsEvent.stickerAdded, {'kind': kind.name});
@@ -218,6 +246,12 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
   /// Share, unless the image carries Pro-only stickers (a free template's
   /// chart or route) and there's no Pro: then say so first.
   Future<void> _share(CreationDraft draft) async {
+    if (draft.extras.any((e) => e.kind == ExtraKind.route)) {
+      final open = !ref.read(routePrivacyProvider).asked;
+      if (!await askRoutePrivacy(context, ref) || !mounted) return;
+      // Just hidden: seen on the image before it's shared.
+      if (open && ref.read(routePrivacyProvider).hide) return;
+    }
     if (ref.read(isProProvider) || !draftNeedsPro(draft)) {
       ref.track(AnalyticsEvent.shareOpen);
       setState(() => _selected = null);
@@ -350,7 +384,7 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
           if (mounted) {
             ref
                 .read(creationDraftProvider.notifier)
-                .setTheme(theme.id, theme.position);
+                .setTheme(theme.id, theme.position, undoable: false);
           }
         });
         return;
@@ -362,6 +396,7 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final draft = ref.watch(creationDraftProvider);
+    final drafts = ref.read(creationDraftProvider.notifier);
     final activity = draft == null
         ? null
         : ref.watch(activityByIdProvider(draft.activityId)).value;
@@ -398,7 +433,28 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
                 tooltip: MaterialLocalizations.of(context).backButtonTooltip,
                 onPressed: () => context.pop(),
               ),
-              title: Text(activity?.name ?? ''),
+              // The activity's name gave way to these (Francisco, 10 Dec
+              // 2026).
+              title: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  IconButton(
+                    icon: const Icon(AppIcons.undo),
+                    tooltip: l10n.editorUndo,
+                    onPressed: draft != null && drafts.canUndo
+                        ? () => _stepBack(redo: false)
+                        : null,
+                  ),
+                  const SizedBox(width: AppSpacing.sm),
+                  IconButton(
+                    icon: const Icon(AppIcons.redo),
+                    tooltip: l10n.editorRedo,
+                    onPressed: draft != null && drafts.canRedo
+                        ? () => _stepBack(redo: true)
+                        : null,
+                  ),
+                ],
+              ),
               actions: [
                 Padding(
                   padding: const EdgeInsets.only(right: AppSpacing.md),

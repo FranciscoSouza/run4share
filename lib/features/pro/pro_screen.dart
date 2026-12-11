@@ -10,37 +10,14 @@ import 'package:run4share/app/theme/app_spacing.dart';
 import 'package:run4share/app/theme/app_text.dart';
 import 'package:run4share/app/theme/app_theme.dart';
 import 'package:run4share/features/analytics/analytics.dart';
-import 'package:run4share/features/create/creation_draft.dart';
-import 'package:run4share/features/editor/sticker_theme.dart';
 import 'package:run4share/features/pro/pro.dart';
 import 'package:run4share/features/pro/pro_store.dart';
-import 'package:run4share/features/templates/template_canvas.dart';
+import 'package:run4share/features/video/video_template_view.dart';
+import 'package:run4share/features/video/video_templates.dart';
 import 'package:run4share/l10n/l10n.dart';
 
-/// Preview art for the Pro screen, like the design's three cards.
-const _previews = [
-  StoryTemplate(
-    id: 'pro-poster',
-    name: 'Poster',
-    themeId: 'poster',
-    format: ShareFormat.story,
-    colours: [Color(0xFF6B4E7A), Color(0xFFC07A5A), Color(0xFF2A2235)],
-  ),
-  StoryTemplate(
-    id: 'pro-ring',
-    name: 'Heart Ring',
-    themeId: 'heart-ring',
-    format: ShareFormat.story,
-    colours: [Color(0xFFBFE0C8), Color(0xFF3E7A52), Color(0xFF1E3B28)],
-  ),
-  StoryTemplate(
-    id: 'pro-weekday',
-    name: 'Weekday',
-    themeId: 'weekday',
-    format: ShareFormat.story,
-    colours: [Color(0xFFF2B36B), Color(0xFFD27C45), Color(0xFF7A3E22)],
-  ),
-];
+/// Pro videos playing on top of the Pro screen.
+const _previews = ['race-morning', 'northern-lights', 'neon-gym'];
 
 /// "Unlock everything, once": the one-off Pro purchase.
 class ProScreen extends ConsumerStatefulWidget {
@@ -154,8 +131,15 @@ class _ProScreenState extends ConsumerState<ProScreen> {
                         ),
                         const SizedBox(height: AppSpacing.xl),
                         // Only what Pro gives today; more as it's built.
-                        _Benefit(text: l10n.proBenefitWatermark),
-                        _Benefit(text: l10n.proBenefitThemes),
+                        for (final benefit in [
+                          l10n.proBenefitTemplates,
+                          l10n.proBenefitData,
+                          l10n.proBenefitTools,
+                          l10n.proBenefitStyles,
+                          l10n.proBenefitWatermark,
+                          l10n.proBenefitThemes,
+                        ])
+                          _Benefit(text: benefit),
                       ],
                     ),
                   ),
@@ -254,28 +238,34 @@ class _Cards extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Widget card(StoryTemplate template, double turn, double width) =>
-        Transform.rotate(
+    Widget card(String id, double turn, double width) => Transform.rotate(
           angle: turn * math.pi / 180,
           child: SizedBox(
             width: width,
             child: ClipRRect(
               borderRadius: BorderRadius.circular(AppRadius.thumb),
-              child: TemplateCanvas(template: template, watermark: false),
+              child: VideoTemplateView(
+                template: videoTemplateById(id)!,
+                watermark: false,
+              ),
             ),
           ),
         );
     return SizedBox(
       height: 220,
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          card(_previews[0], -6, 100),
-          const SizedBox(width: AppSpacing.sm),
-          card(_previews[1], 0, 116),
-          const SizedBox(width: AppSpacing.sm),
-          card(_previews[2], 6, 100),
-        ],
+      // Smaller on a narrow phone.
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            card(_previews[0], -6, 100),
+            const SizedBox(width: AppSpacing.sm),
+            card(_previews[1], 0, 116),
+            const SizedBox(width: AppSpacing.sm),
+            card(_previews[2], 6, 100),
+          ],
+        ),
       ),
     );
   }
@@ -319,7 +309,7 @@ class _Benefit extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: AppSpacing.lg),
+      padding: const EdgeInsets.only(bottom: AppSpacing.md),
       child: Row(
         children: [
           Container(

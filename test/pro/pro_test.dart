@@ -88,7 +88,8 @@ void main() {
   ) async {
     await openPro(tester);
     expect(find.text('Unlock everything, once'), findsOneWidget);
-    expect(find.text('No run4share watermark'), findsOneWidget);
+    expect(find.text('Motion, Surface and Depth'), findsOneWidget);
+    expect(find.text('Every video and photo template'), findsOneWidget);
     expect(find.text('Pro isn’t available yet'), findsOneWidget);
     await tester.tap(find.text('Pro isn’t available yet'));
     await settle(tester);

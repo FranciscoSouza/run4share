@@ -61,7 +61,7 @@ enum VideoStat {
 
   /// Whether the activity has it.
   bool availableIn(StickerData data, StickerFacts facts) => switch (this) {
-        VideoStat.route => facts.activity.polyline != null,
+        VideoStat.route => facts.hasRoute,
         VideoStat.splits => facts.activity.splitsJson != null,
         VideoStat.heartChart => facts.charts.heartRate != null,
         VideoStat.paceChart => facts.charts.pace != null,

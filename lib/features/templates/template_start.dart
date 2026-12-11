@@ -9,6 +9,7 @@ import 'package:run4share/data/database.dart';
 import 'package:run4share/features/activities/strava_sync.dart';
 import 'package:run4share/features/create/creation_draft.dart';
 import 'package:run4share/features/editor/sticker_theme.dart';
+import 'package:run4share/features/privacy/route_privacy.dart';
 import 'package:run4share/features/settings/units.dart';
 import 'package:run4share/features/stickers/extra_sticker_view.dart';
 import 'package:run4share/features/templates/template_info.dart';
@@ -105,6 +106,7 @@ Future<(List<ExtraSticker>, List<String>)> _templateExtras(
     activity: activity,
     units: ref.read(unitsProvider),
     gear: gearId == null ? null : await repo.gearById(gearId),
+    routePrivacy: ref.read(routePrivacyProvider),
   );
   return templateExtrasFor(
     template,

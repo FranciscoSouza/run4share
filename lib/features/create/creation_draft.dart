@@ -562,51 +562,111 @@ class CreationDraftNotifier extends Notifier<CreationDraft?> {
   @override
   CreationDraft? build() => null;
 
-  // A plain method keeps the call site readable: draft.set(...).
-  // ignore: use_setters_to_change_properties
-  void set(CreationDraft draft) => state = draft;
+  /// What Undo and Redo go back to, oldest first.
+  final _undo = <CreationDraft>[];
+  final _redo = <CreationDraft>[];
 
-  void clear() => state = null;
+  /// A drag or a slider changes the draft many times a second: changes of
+  /// one [_group] that follow each other closely are one step.
+  Object? _group;
+  DateTime _changedAt = DateTime(0);
+  static const _maxSteps = 50;
+  static const _oneStep = Duration(milliseconds: 700);
+
+  // The editor rebuilds with every change of the draft, so plain getters
+  // are always up to date there.
+  bool get canUndo => _undo.isNotEmpty;
+  bool get canRedo => _redo.isNotEmpty;
+
+  /// The draft after a change of the user's, which Undo takes back.
+  void _edit(CreationDraft next, {Object? group}) {
+    final draft = state;
+    if (draft == null) return;
+    final now = DateTime.now();
+    final same = group != null &&
+        group == _group &&
+        now.difference(_changedAt) < _oneStep;
+    if (!same) {
+      _undo.add(draft);
+      if (_undo.length > _maxSteps) _undo.removeAt(0);
+    }
+    _redo.clear();
+    _group = group;
+    _changedAt = now;
+    state = next;
+  }
+
+  void undo() => _step(_undo, _redo);
+
+  void redo() => _step(_redo, _undo);
+
+  void _step(List<CreationDraft> from, List<CreationDraft> to) {
+    final draft = state;
+    if (draft == null || from.isEmpty) return;
+    to.add(draft);
+    _group = null;
+    state = from.removeLast();
+  }
+
+  void _forget() {
+    _undo.clear();
+    _redo.clear();
+    _group = null;
+  }
+
+  /// A new draft, or one opened again: nothing to undo yet.
+  void set(CreationDraft draft) {
+    _forget();
+    state = draft;
+  }
+
+  void clear() {
+    _forget();
+    state = null;
+  }
 
   /// Another photo under the same stickers ("Choose from my photos" in
   /// the editor); the format stays.
   void setPhoto(String photoId, Rect crop) {
     final draft = state;
     if (draft == null) return;
-    state = draft.copyWith(
-      photoId: photoId,
-      crop: crop,
-      // They belong to the photo that's gone.
-      depth: draft.depth.copyWith(strokes: const []),
+    _edit(
+      draft.copyWith(
+        photoId: photoId,
+        crop: crop,
+        // They belong to the photo that's gone.
+        depth: draft.depth.copyWith(strokes: const []),
+      ),
     );
   }
 
   /// Stickers come and go: those that follow the depth mode still do.
   void _change(CreationDraft draft, CreationDraft changed) {
     final mode = draft.depthMode;
-    state = mode == null ? changed : changed.inMode(mode);
+    _edit(mode == null ? changed : changed.inMode(mode));
   }
 
   void setDepthMode(DepthMode mode) {
     final draft = state;
-    if (draft != null) state = draft.inMode(mode);
+    if (draft != null) _edit(draft.inMode(mode));
   }
 
   void setColourPop({required bool on}) {
     final draft = state;
     if (draft == null) return;
-    state = draft.copyWith(depth: draft.depth.copyWith(colourPop: on));
+    _edit(draft.copyWith(depth: draft.depth.copyWith(colourPop: on)));
   }
 
   void setStrokes(List<MaskStroke> strokes) {
     final draft = state;
     if (draft == null) return;
-    state = draft.copyWith(depth: draft.depth.copyWith(strokes: strokes));
+    _edit(draft.copyWith(depth: draft.depth.copyWith(strokes: strokes)));
   }
 
   /// Switches theme; the sticker comes back at the theme's own position,
-  /// on the same surface and layer.
-  void setTheme(String themeId, Offset position) {
+  /// on the same surface and layer. [undoable] is false when the app, not
+  /// the user, changes it.
+  void setTheme(String themeId, Offset position, {bool undoable = true}) {
     final draft = state;
     if (draft == null) return;
     final changed = draft.copyWith(
@@ -618,6 +678,11 @@ class CreationDraftNotifier extends Notifier<CreationDraft?> {
       ),
       sceneFigures: false,
     );
+    if (!undoable) {
+      final mode = draft.depthMode;
+      state = mode == null ? changed : changed.inMode(mode);
+      return;
+    }
     _change(draft, changed);
   }
 
@@ -625,34 +690,51 @@ class CreationDraftNotifier extends Notifier<CreationDraft?> {
   void showSceneFigures() {
     final draft = state;
     if (draft == null) return;
-    state = draft.copyWith(sceneFigures: true, removeSticker: true);
+    _edit(draft.copyWith(sceneFigures: true, removeSticker: true));
   }
 
   void setMotion(VideoMotion motion) {
     final draft = state;
-    if (draft != null) state = draft.copyWith(motion: motion);
+    if (draft != null) _edit(draft.copyWith(motion: motion));
   }
 
   void setAppear(Duration appear) {
     final draft = state;
-    if (draft != null) state = draft.copyWith(appear: appear);
+    if (draft != null) {
+      _edit(draft.copyWith(appear: appear), group: 'appear');
+    }
   }
 
   void place(StickerPlacement placement) {
     final draft = state;
-    if (draft != null) state = draft.copyWith(sticker: placement);
+    if (draft == null) return;
+    _edit(
+      draft.copyWith(sticker: placement),
+      group: _moveGroup('theme', draft.sticker, placement),
+    );
   }
+
+  /// Moving, turning, sizing and tilting go on for a while; another look or
+  /// layer is one tap.
+  static Object? _moveGroup(
+    Object sticker,
+    StickerPlacement? from,
+    StickerPlacement to,
+  ) =>
+      from?.surface.look == to.surface.look && from?.layer == to.layer
+          ? ('move', sticker)
+          : null;
 
   void setColour(StickerColour colour) {
     final draft = state;
     if (draft != null) {
-      state = draft.copyWith(style: draft.style.copyWith(colour: colour));
+      _edit(draft.copyWith(style: draft.style.copyWith(colour: colour)));
     }
   }
 
   void setEffect(PhotoEffect effect) {
     final draft = state;
-    if (draft != null) state = draft.copyWith(effect: effect);
+    if (draft != null) _edit(draft.copyWith(effect: effect));
   }
 
   void setBackground(double value) {
@@ -660,7 +742,10 @@ class CreationDraftNotifier extends Notifier<CreationDraft?> {
     if (draft == null) return;
     final clamped = value.clamp(-1.0, 1.0);
     final snapped = clamped.abs() < StickerStyle.snap ? 0.0 : clamped;
-    state = draft.copyWith(style: draft.style.copyWith(background: snapped));
+    _edit(
+      draft.copyWith(style: draft.style.copyWith(background: snapped)),
+      group: 'background',
+    );
   }
 
   /// Adds an extra sticker in the upper middle of the image; returns its
@@ -684,19 +769,33 @@ class CreationDraftNotifier extends Notifier<CreationDraft?> {
     return id;
   }
 
-  void _updateExtra(int id, ExtraSticker Function(ExtraSticker) change) {
+  void _updateExtra(
+    int id,
+    ExtraSticker Function(ExtraSticker) change, {
+    Object? group,
+  }) {
     final draft = state;
     if (draft == null) return;
-    state = draft.copyWith(
-      extras: [
-        for (final e in draft.extras)
-          if (e.id == id) change(e) else e,
-      ],
+    _edit(
+      draft.copyWith(
+        extras: [
+          for (final e in draft.extras)
+            if (e.id == id) change(e) else e,
+        ],
+      ),
+      group: group,
     );
   }
 
-  void placeExtra(int id, StickerPlacement placement) =>
-      _updateExtra(id, (e) => e.copyWith(placement: placement));
+  void placeExtra(int id, StickerPlacement placement) => _updateExtra(
+        id,
+        (e) => e.copyWith(placement: placement),
+        group: _moveGroup(
+          id,
+          state?.extras.where((e) => e.id == id).firstOrNull?.placement,
+          placement,
+        ),
+      );
 
   void setExtraColour(int id, StickerColour colour) =>
       _updateExtra(id, (e) => e.copyWith(colour: colour));
@@ -715,7 +814,7 @@ class CreationDraftNotifier extends Notifier<CreationDraft?> {
 
   void removeSticker() {
     final draft = state;
-    if (draft != null) state = draft.copyWith(removeSticker: true);
+    if (draft != null) _edit(draft.copyWith(removeSticker: true));
   }
 }
 

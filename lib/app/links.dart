@@ -28,10 +28,14 @@ abstract final class AppLinks {
     'https://franciscosouza.github.io/run4share/privacy/',
   );
 
-  /// "Send feedback instead": a new GitHub issue, pre-titled.
-  static Uri feedback({required String version}) => Uri.https(
-        'github.com',
-        '/FranciscoSouza/run4share/issues/new',
-        {'title': 'Feedback', 'body': '\n\n---\nrun4share $version'},
+  static const String email = 'run4share.app@gmail.com';
+
+  /// "Contact us": an email to run4share. Spaces as %20: mail apps show a
+  /// plus sign as it is.
+  static Uri contact({required String subject, required String body}) => Uri(
+        scheme: 'mailto',
+        path: email,
+        query: 'subject=${Uri.encodeComponent(subject)}'
+            '&body=${Uri.encodeComponent(body)}',
       );
 }

@@ -106,7 +106,7 @@ void useTemplate(
       ExtraKind.pace => facts.charts.pace != null,
       ExtraKind.heartRate => facts.charts.heartRate != null,
       ExtraKind.elevation => facts.charts.elevation != null,
-      ExtraKind.route => facts.activity.polyline != null,
+      ExtraKind.route => facts.hasRoute,
       ExtraKind.splits => facts.activity.splitsJson != null,
       ExtraKind.shoe => facts.gear != null,
       ExtraKind.food => (facts.activity.calories ?? 0) > 0,

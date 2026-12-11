@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/misc.dart'
     show ProviderFamily, StreamProviderFamily;
 import 'package:run4share/data/activity_repository.dart';
 import 'package:run4share/data/database.dart';
+import 'package:run4share/features/privacy/route_privacy.dart';
 import 'package:run4share/features/settings/units.dart';
 import 'package:run4share/features/stickers/extra_sticker_view.dart';
 import 'package:run4share/features/strava/strava_config.dart';
@@ -24,6 +25,7 @@ final ProviderFamily<StickerFacts?, int> stickerFactsProvider =
     activity: activity,
     units: ref.watch(unitsProvider),
     gear: gearId == null ? null : ref.watch(gearProvider(gearId)).value,
+    routePrivacy: ref.watch(routePrivacyProvider),
   );
 });
 

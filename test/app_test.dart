@@ -111,9 +111,11 @@ void main() {
         expect(find.text(text), findsOneWidget, reason: text);
       }
 
+      for (final text in ['PRIVACY', 'Privacy policy', 'HELP', 'ABOUT']) {
+        await tester.scrollUntilVisible(find.text(text), 200);
+        expect(find.text(text), findsOneWidget, reason: text);
+      }
       await tester.scrollUntilVisible(find.text('run4share 2.0.0'), 200);
-      expect(find.text('ABOUT'), findsOneWidget);
-      expect(find.text('Privacy policy'), findsOneWidget);
     });
 
     testWidgets('units toggle switches to miles', (tester) async {

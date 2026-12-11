@@ -14,6 +14,7 @@ import 'package:run4share/features/lab/lab.dart';
 import 'package:run4share/features/news/new_items.dart';
 import 'package:run4share/features/onboarding/onboarding.dart';
 import 'package:run4share/features/photos/photo_library.dart';
+import 'package:run4share/features/privacy/route_privacy.dart';
 import 'package:run4share/features/pro/pro.dart';
 import 'package:run4share/features/settings/language.dart';
 import 'package:run4share/features/settings/units.dart';
@@ -59,6 +60,9 @@ Future<void> main() async {
       await db.readPreference(onboardingPreference) != 'true') {
     await db.writePreference(onboardingPreference, 'true');
   }
+  final routePrivacy = RoutePrivacy.parse(
+    await db.readPreference(routePrivacyPreference),
+  );
   runApp(
     ProviderScope(
       overrides: [
@@ -73,6 +77,7 @@ Future<void> main() async {
         analyticsProvider.overrideWithValue(analytics),
         analyticsConsentAtLaunchProvider.overrideWithValue(consent),
         newItemsAtLaunchProvider.overrideWithValue(newItems),
+        routePrivacyAtLaunchProvider.overrideWithValue(routePrivacy),
       ],
       child: const App(),
     ),

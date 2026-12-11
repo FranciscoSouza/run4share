@@ -9,10 +9,12 @@ import 'package:run4share/data/database.dart';
 import 'package:run4share/features/create/creation_draft.dart';
 import 'package:run4share/features/editor/story_canvas.dart';
 import 'package:run4share/features/editor/surface.dart';
+import 'package:run4share/features/privacy/route_privacy.dart';
 import 'package:run4share/features/settings/units.dart';
 import 'package:run4share/features/stickers/chart_data.dart';
 import 'package:run4share/features/stickers/data_sticker_views.dart';
 import 'package:run4share/features/stickers/food.dart';
+import 'package:run4share/features/stickers/polyline.dart';
 import 'package:run4share/features/stickers/sticker_catalogue.dart';
 import 'package:run4share/l10n/l10n.dart';
 
@@ -27,6 +29,7 @@ class StickerFacts {
     required this.activity,
     this.units = Units.km,
     this.gear,
+    this.routePrivacy = const RoutePrivacy(),
   }) : charts = ActivityCharts.of(
           streamsJson: activity.streamsJson,
           elevationJson: activity.elevationJson,
@@ -37,12 +40,29 @@ class StickerFacts {
   final Units units;
   final Gear? gear;
 
+  /// Whether the route's ends are left out.
+  final RoutePrivacy routePrivacy;
+
+  /// There's a route, and something of it left to show.
+  late final bool hasRoute = switch (activity.polyline) {
+    final line? => visibleRoute(decodePolyline(line), routePrivacy).isNotEmpty,
+    null => false,
+  };
+
+  /// There's a route, but hiding its ends leaves nothing.
+  bool get routeTooShort =>
+      routePrivacy.hide && !hasRoute && activity.polyline != null;
+
   /// Heart rate, pace and elevation, worked out once from the cached
   /// streams; widgets only draw them.
   final ActivityCharts charts;
 
-  StickerFacts withUnits(Units units) =>
-      StickerFacts(activity: activity, units: units, gear: gear);
+  StickerFacts withUnits(Units units) => StickerFacts(
+        activity: activity,
+        units: units,
+        gear: gear,
+        routePrivacy: routePrivacy,
+      );
 }
 
 /// Draws one extra sticker at canvas units (1080-wide canvas), like the
@@ -96,6 +116,7 @@ class ExtraStickerView extends StatelessWidget {
         ExtraKind.route => switch (activity.polyline) {
             final line? => RouteSticker(
                 polyline: line,
+                privacy: facts.routePrivacy,
                 style: RouteStyle.values.asNameMap()[value] ?? RouteStyle.neon,
                 colour: c.color,
               ),

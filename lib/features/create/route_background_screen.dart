@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:run4share/app/app_icons.dart';
@@ -13,7 +15,10 @@ import 'package:run4share/features/create/creation_draft.dart';
 import 'package:run4share/features/editor/sticker_theme.dart';
 import 'package:run4share/features/photos/backgrounds.dart';
 import 'package:run4share/features/photos/template_pictures.dart';
+import 'package:run4share/features/privacy/route_privacy.dart';
+import 'package:run4share/features/privacy/route_privacy_sheet.dart';
 import 'package:run4share/features/stickers/data_sticker_views.dart';
+import 'package:run4share/features/stickers/polyline.dart';
 import 'package:run4share/features/stickers/sticker_catalogue.dart';
 import 'package:run4share/features/templates/template_start.dart';
 import 'package:run4share/l10n/l10n.dart';
@@ -54,7 +59,17 @@ class _RouteBackgroundScreenState extends ConsumerState<RouteBackgroundScreen> {
           ];
   }
 
+  @override
+  void initState() {
+    super.initState();
+    // Explained before anything is made with the route.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) unawaited(askRoutePrivacy(context, ref));
+    });
+  }
+
   Future<void> _next() async {
+    if (!await askRoutePrivacy(context, ref) || !mounted) return;
     setState(() => _busy = true);
     ref
       ..read(templateChoiceProvider.notifier).choose(null)
@@ -87,6 +102,9 @@ class _RouteBackgroundScreenState extends ConsumerState<RouteBackgroundScreen> {
     final l10n = context.l10n;
     final activity = ref.watch(activityByIdProvider(widget.activityId)).value;
     final polyline = activity?.polyline;
+    final privacy = ref.watch(routePrivacyProvider);
+    final tooShort = polyline != null &&
+        visibleRoute(decodePolyline(polyline), privacy).isEmpty;
     final pictures = activity == null ? const <String>[] : _pictures(activity);
     final options = [
       for (final b in routeBackgrounds) b.photoId,
@@ -108,7 +126,8 @@ class _RouteBackgroundScreenState extends ConsumerState<RouteBackgroundScreen> {
                 padding: const EdgeInsets.only(right: AppSpacing.md),
                 child: AppPill(
                   label: l10n.actionNext,
-                  onPressed: polyline == null || _busy ? null : _next,
+                  onPressed:
+                      polyline == null || tooShort || _busy ? null : _next,
                 ),
               ),
             ],
@@ -133,7 +152,26 @@ class _RouteBackgroundScreenState extends ConsumerState<RouteBackgroundScreen> {
                             cacheWidth: 720,
                             child: polyline == null
                                 ? null
-                                : _Route(polyline: polyline, padding: 0.14),
+                                : tooShort
+                                    ? Center(
+                                        child: Padding(
+                                          padding: const EdgeInsets.all(
+                                            AppSpacing.xl,
+                                          ),
+                                          child: Text(
+                                            l10n.routeTooShort,
+                                            textAlign: TextAlign.center,
+                                            style: const TextStyle(
+                                              color: AppColors.neutral100,
+                                            ),
+                                          ),
+                                        ),
+                                      )
+                                    : _Route(
+                                        polyline: polyline,
+                                        padding: 0.14,
+                                        privacy: privacy,
+                                      ),
                           ),
                         ),
                       ),
@@ -231,9 +269,16 @@ class _Background extends StatelessWidget {
 /// The route in the editor's neon style, fitted with [padding] (a
 /// fraction of the width) around it.
 class _Route extends StatelessWidget {
-  const _Route({required this.polyline, required this.padding});
+  const _Route({
+    required this.polyline,
+    required this.padding,
+    this.privacy = const RoutePrivacy(),
+  });
 
   final String polyline;
+
+  /// The small one on Home is only for the user: always whole.
+  final RoutePrivacy privacy;
   final double padding;
 
   @override
@@ -243,6 +288,7 @@ class _Route extends StatelessWidget {
           child: FittedBox(
             child: RouteSticker(
               polyline: polyline,
+              privacy: privacy,
               style: RouteStyle.neon,
               colour: defaultColour(ExtraKind.route, 'neon').color,
             ),

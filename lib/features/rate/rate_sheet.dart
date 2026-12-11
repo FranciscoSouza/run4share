@@ -1,12 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:run4share/app/app_icons.dart';
-import 'package:run4share/app/app_info.dart';
-import 'package:run4share/app/links.dart';
 import 'package:run4share/app/material.dart';
 import 'package:run4share/app/system.dart';
 import 'package:run4share/app/theme/app_colors.dart';
 import 'package:run4share/app/theme/app_spacing.dart';
 import 'package:run4share/features/analytics/analytics.dart';
+import 'package:run4share/features/rate/contact.dart';
 import 'package:run4share/features/rate/rate_prompt.dart';
 import 'package:run4share/l10n/l10n.dart';
 import 'package:run4share/shared/widgets/buttons.dart';
@@ -30,7 +29,7 @@ Future<void> showRateSheet(BuildContext context, WidgetRef ref) async {
       await system.requestReview();
     case _Choice.feedback:
       await prompt.answered();
-      await system.openLink(AppLinks.feedback(version: AppInfo.version));
+      if (context.mounted) await contactUs(context, ref, from: 'rate');
     case _Choice.notNow || null:
       await prompt.notNow();
   }

@@ -13,8 +13,9 @@ abstract interface class SystemActions {
   /// none (Android 12 and older), so the app shows its own list.
   Future<bool> openAppLanguage();
 
-  /// Opens [uri] in the browser or the app that handles it.
-  Future<void> openLink(Uri uri);
+  /// Opens [uri] in the browser or the app that handles it. False when
+  /// nothing does (an email without a mail app).
+  Future<bool> openLink(Uri uri);
 
   /// Opens a web page in an in-app browser tab (Chrome Custom Tab, Safari
   /// view), so it feels part of the app; e.g. the privacy policy.
@@ -45,8 +46,12 @@ class DeviceSystemActions implements SystemActions {
   }
 
   @override
-  Future<void> openLink(Uri uri) async {
-    await launchUrl(uri, mode: LaunchMode.externalApplication);
+  Future<bool> openLink(Uri uri) async {
+    try {
+      return await launchUrl(uri, mode: LaunchMode.externalApplication);
+    } on PlatformException {
+      return false;
+    }
   }
 
   @override

@@ -7,7 +7,7 @@
 > it before release. Update it whenever the app starts doing something
 > new with data.
 
-_Last updated: 29 November 2026 (version 2.0: optional usage and crash
+_Last updated: 10 December 2026 (version 2.0: optional usage and crash
 reports)_
 
 run4share turns your workouts into images you can share. This page
@@ -172,8 +172,10 @@ you copy.
 ## Ratings, feedback and invites
 
 - **Rate run4share** opens the App Store or Google Play.
-- **Send feedback** opens a new issue on run4share's public GitHub page.
-  Anything you write there is public.
+- **Contact us** and **Send feedback** open an email to us in your own mail app.
+  Only the app's version and the kind of phone (iPhone or Android) are filled
+  in; you see everything before you send it. We use your message and your
+  address only to answer you.
 - **Invite a friend** shares a message with a link to the app through the
   app you pick. run4share doesn't learn who you invited.
 

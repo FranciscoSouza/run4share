@@ -19,6 +19,7 @@ import 'package:run4share/features/lab/lab.dart';
 import 'package:run4share/features/onboarding/onboarding.dart';
 import 'package:run4share/features/photos/photo_library.dart';
 import 'package:run4share/features/photos/strava_photos.dart';
+import 'package:run4share/features/privacy/route_privacy.dart';
 import 'package:run4share/features/pro/pro_store.dart';
 import 'package:run4share/features/share/share_actions.dart';
 import 'package:run4share/features/strava/strava_config.dart';
@@ -60,11 +61,14 @@ List<Override> baseOverrides({
   bool onboardingDone = true,
   Analytics? analytics,
   bool? analyticsConsent = false,
+  RoutePrivacy routePrivacy = const RoutePrivacy(asked: true),
 }) =>
     [
       // Answered (no) unless a test is about the question, so Home has no
       // consent card in the way.
       analyticsConsentAtLaunchProvider.overrideWithValue(analyticsConsent),
+      // Answered too (show the whole route).
+      routePrivacyAtLaunchProvider.overrideWithValue(routePrivacy),
       analyticsProvider.overrideWithValue(analytics ?? FakeAnalytics()),
       // Tests start on Home unless they're about the introduction.
       onboardingDoneAtLaunchProvider.overrideWithValue(onboardingDone),

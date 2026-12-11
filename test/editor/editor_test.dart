@@ -136,11 +136,57 @@ void main() {
     expect(draft().themeId, 'inline-top', reason: 'the sticker is placed');
   });
 
+  testWidgets('undo and redo: every change, one step each', (tester) async {
+    await openEditor(tester);
+    Future<void> tapTool(String tip) async {
+      await tester.tap(find.byTooltip(tip));
+      await settle(tester);
+    }
+
+    bool enabled(String tip) =>
+        tester
+            .widget<IconButton>(
+              find.ancestor(
+                of: find.byTooltip(tip),
+                matching: find.byType(IconButton),
+              ),
+            )
+            .onPressed !=
+        null;
+    expect(enabled('Undo'), isFalse, reason: 'nothing changed yet');
+
+    await openThemes(tester);
+    await tapTheme(tester, 'Big Distance');
+    final drafts = container.read(creationDraftProvider.notifier);
+    final placed = draft().sticker!;
+    // A drag: many small moves, one step.
+    for (var i = 1; i <= 20; i++) {
+      drafts.place(placed.copyWith(center: Offset(0.5, 0.2 + i / 100)));
+    }
+    drafts.setEffect(PhotoEffect.blackWhite);
+    await settle(tester);
+
+    await tapTool('Undo');
+    expect(draft().effect, PhotoEffect.none);
+    expect(draft().sticker!.center.dy, closeTo(0.4, 0.001));
+    await tapTool('Undo');
+    expect(draft().sticker!.center, const Offset(0.5, 0.2));
+    await tapTool('Undo');
+    expect(draft().themeId, 'inline-top');
+    expect(enabled('Undo'), isFalse);
+
+    await tapTool('Redo');
+    expect(draft().themeId, 'big-distance');
+    // Something new after Undo: nothing left to redo.
+    drafts.setColour(StickerColour.red);
+    await settle(tester);
+    expect(enabled('Redo'), isFalse);
+  });
+
   testWidgets('themes: choose, and unusable ones say why', (tester) async {
     await openEditor(tester);
     await openThemes(tester);
 
-    expect(find.text('Lunch Run'), findsOneWidget);
     expect(find.text('14 themes · more added over time'), findsOneWidget);
 
     await tapTheme(tester, 'Heart Ring');

@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:run4share/app/app_info.dart';
 import 'package:run4share/app/material.dart';
 import 'package:run4share/app/platform.dart';
 import 'package:run4share/features/creations/creations_screen.dart';
@@ -115,7 +116,8 @@ void main() {
         await tester.scrollUntilVisible(find.text(text), 200);
         expect(find.text(text), findsOneWidget, reason: text);
       }
-      await tester.scrollUntilVisible(find.text('run4share 2.0.0'), 200);
+      final version = find.text('run4share ${AppInfo.version}');
+      await tester.scrollUntilVisible(version, 200);
     });
 
     testWidgets('units toggle switches to miles', (tester) async {

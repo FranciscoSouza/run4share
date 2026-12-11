@@ -466,3 +466,20 @@ proBenefitTemplates,,,Every video and photo template,Todos os modelos de vídeo 
 proBenefitData,,,"Charts, splits, shoe and route styles","Gráficos, parciais, tênis e estilos de percurso","Gráficos, parciales, zapatillas y estilos de ruta","Graphiques, temps intermédiaires, chaussures et styles de tracé","Diagramme, Splits, Schuhe und Routenstile"
 proBenefitTools,,,"Motion, Surface and Depth","Movimento, Superfície e Profundidade","Movimiento, Superficie y Profundidad","Animation, Surface et Profondeur","Bewegung, Oberfläche und Tiefe"
 proBenefitStyles,,,"All themes, stickers and photo styles","Todos os temas, stickers e estilos de foto","Todos los temas, stickers y estilos de foto","Tous les thèmes, stickers et styles de photo","Alle Designs, Sticker und Fotostile"
+mapVideoTitle,,,Map video,Vídeo do mapa,Vídeo del mapa,Vidéo carte,Kartenvideo
+mapVideoUse,,,Make a map video,Crie um vídeo do mapa,Crea un vídeo del mapa,Créez une vidéo carte,Kartenvideo erstellen
+mapVideoUseHint,,,Your route draws itself while your stats count,Seu percurso se desenha enquanto seus números sobem,Tu ruta se dibuja mientras suben tus datos,Votre parcours se dessine pendant que vos chiffres défilent,"Deine Route zeichnet sich, während deine Werte hochzählen"
+mapVideoNoRoute,,,No route in this activity,Esta atividade não tem percurso,Esta actividad no tiene ruta,Pas de parcours dans cette activité,Keine Route in dieser Aktivität
+mapYours,,,Yours,Suas,Tuyas,Les vôtres,Deine
+mapMyPhoto,,,My photo,Minha foto,Mi foto,Ma photo,Mein Foto
+mapColours,,,Colours,Cores,Colores,Couleurs,Farben
+mapPictures,,,Pictures,Imagens,Imágenes,Images,Bilder
+mapDragHint,,,Drag the photo to move it.,Arraste a foto para movê-la.,Arrastra la foto para moverla.,Faites glisser la photo pour la déplacer.,"Zieh das Foto, um es zu verschieben."
+mapSide,,,Side map,Mapa ao lado,Mapa lateral,Carte latérale,Karte seitlich
+mapBig,,,Big map,Mapa grande,Mapa grande,Grande carte,Große Karte
+mapLength,,,Length,Duração,Duración,Durée,Länge
+mapSeconds,,Keep {count} as is.,{count} s,{count} s,{count} s,{count} s,{count} s
+mapProTitle,,,Pro on this map video,Pro neste vídeo do mapa,Pro en este vídeo del mapa,Pro sur cette vidéo carte,Pro in diesem Kartenvideo
+mapProBody,,,"Photos, pictures and the big map are Pro. Unlock Pro to share this video, or share the side map on a colour for free.","Fotos, imagens e o mapa grande são Pro. Desbloqueie o Pro para compartilhar este vídeo ou compartilhe de graça o mapa ao lado em uma cor.","Las fotos, las imágenes y el mapa grande son Pro. Desbloquea Pro para compartir este vídeo, o comparte gratis el mapa lateral sobre un color.","Les photos, les images et la grande carte sont Pro. Débloquez Pro pour partager cette vidéo, ou partagez gratuitement la carte latérale sur une couleur.","Fotos, Bilder und die große Karte sind Pro. Schalte Pro frei, um dieses Video zu teilen, oder teile die seitliche Karte auf einer Farbe kostenlos."
+mapProFree,,,Use the free style,Usar o estilo grátis,Usar el estilo gratis,Utiliser le style gratuit,Kostenlosen Stil nutzen
+proBenefitMap,,,"Map videos on photos, and the big map",Vídeos do mapa com fotos e o mapa grande,Vídeos del mapa con fotos y el mapa grande,"Vidéos carte sur photos, et la grande carte",Kartenvideos auf Fotos und die große Karte

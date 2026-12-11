@@ -136,6 +136,8 @@ void main() {
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
     expect(container.read(routePrivacyProvider).asked, isFalse);
+    await tester.tap(find.text('Photo'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Next'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Hide start and end'));

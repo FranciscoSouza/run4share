@@ -7,7 +7,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:run4share/app/app_icons.dart';
 import 'package:run4share/app/material.dart';
-import 'package:run4share/app/theme/app_spacing.dart';
 import 'package:run4share/app/theme/app_theme.dart';
 import 'package:run4share/data/activity_repository.dart';
 import 'package:run4share/data/database.dart';
@@ -22,7 +21,6 @@ import 'package:run4share/features/editor/story_canvas.dart';
 import 'package:run4share/features/photos/photo_library.dart';
 import 'package:run4share/features/pro/pro.dart';
 import 'package:run4share/features/settings/units.dart';
-import 'package:run4share/features/share/share_action_button.dart';
 import 'package:run4share/features/share/share_screen.dart'
     show exportPhotoMaxSide;
 import 'package:run4share/features/stickers/sticker_facts.dart';
@@ -34,6 +32,7 @@ import 'package:run4share/features/video/scene_stats.dart';
 import 'package:run4share/features/video/video_exporter.dart';
 import 'package:run4share/features/video/video_motion.dart';
 import 'package:run4share/features/video/video_render.dart';
+import 'package:run4share/features/video/video_share_body.dart';
 import 'package:run4share/features/video/video_templates.dart';
 import 'package:run4share/l10n/l10n.dart';
 
@@ -343,23 +342,6 @@ class _VideoShareScreenState extends ConsumerState<VideoShareScreen> {
       data: AppTheme.dark,
       child: Builder(
         builder: (context) {
-          final theme = Theme.of(context);
-          Widget button(
-            VideoAction action,
-            IconData icon,
-            String label,
-            Uint8List bytes,
-          ) =>
-              Expanded(
-                child: ShareActionButton(
-                  icon: icon,
-                  label: label,
-                  primary: action == VideoAction.save,
-                  busy: _busy == action,
-                  onTap:
-                      _busy == null ? () => _run(action, draft!, bytes) : null,
-                ),
-              );
           return Scaffold(
             appBar: AppBar(
               leading: IconButton(
@@ -378,93 +360,18 @@ class _VideoShareScreenState extends ConsumerState<VideoShareScreen> {
                       if (bytes == null || (cutOut?.isLoading ?? false)) {
                         return const Center(child: CircularProgressIndicator());
                       }
-                      return SafeArea(
-                        top: false,
-                        child: Column(
-                          children: [
-                            Expanded(
-                              child: Padding(
-                                padding: const EdgeInsets.all(AppSpacing.lg),
-                                child: Center(
-                                  child: Semantics(
-                                    image: true,
-                                    label: videoTemplateById(draft.sceneId)
-                                            ?.name ??
-                                        activity.name,
-                                    child: ClipRRect(
-                                      borderRadius: BorderRadius.circular(
-                                        AppRadius.thumb,
-                                      ),
-                                      child: _preview(draft, activity, bytes),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ),
-                            Padding(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: AppSpacing.xl,
-                              ),
-                              child: Column(
-                                children: [
-                                  SizedBox(
-                                    height: 4,
-                                    child: _progress == null
-                                        ? null
-                                        : LinearProgressIndicator(
-                                            value: _progress,
-                                          ),
-                                  ),
-                                  const SizedBox(height: AppSpacing.sm),
-                                  Semantics(
-                                    liveRegion: _message != null,
-                                    child: Text(
-                                      switch (_progress) {
-                                        final p? =>
-                                          l10n.videoMaking((p * 100).floor()),
-                                        null => _message ??
-                                            l10n.videoReady(
-                                              exportHeight(draft.format),
-                                              draftVideoLength.inSeconds,
-                                            ),
-                                      },
-                                      textAlign: TextAlign.center,
-                                      style: _message == null
-                                          ? theme.textTheme.bodySmall
-                                          : theme.textTheme.titleSmall,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            Padding(
-                              padding: const EdgeInsets.all(AppSpacing.lg),
-                              child: Row(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  button(
-                                    VideoAction.save,
-                                    AppIcons.download,
-                                    l10n.shareSave,
-                                    bytes,
-                                  ),
-                                  button(
-                                    VideoAction.instagram,
-                                    AppIcons.story,
-                                    l10n.shareInstagram,
-                                    bytes,
-                                  ),
-                                  button(
-                                    VideoAction.more,
-                                    AppIcons.moreHorizontal,
-                                    l10n.shareMore,
-                                    bytes,
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
+                      return VideoShareBody(
+                        label: videoTemplateById(draft.sceneId)?.name ??
+                            activity.name,
+                        preview: _preview(draft, activity, bytes),
+                        ready: l10n.videoReady(
+                          exportHeight(draft.format),
+                          draftVideoLength.inSeconds,
                         ),
+                        progress: _progress,
+                        message: _message,
+                        busy: _busy,
+                        onAction: (action) => _run(action, draft, bytes),
                       );
                     },
                   ),

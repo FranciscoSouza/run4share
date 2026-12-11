@@ -466,5 +466,22 @@
   "proBenefitTemplates": "Todos os modelos de vídeo e foto",
   "proBenefitData": "Gráficos, parciais, tênis e estilos de percurso",
   "proBenefitTools": "Movimento, Superfície e Profundidade",
-  "proBenefitStyles": "Todos os temas, stickers e estilos de foto"
+  "proBenefitStyles": "Todos os temas, stickers e estilos de foto",
+  "mapVideoTitle": "Vídeo do mapa",
+  "mapVideoUse": "Crie um vídeo do mapa",
+  "mapVideoUseHint": "Seu percurso se desenha enquanto seus números sobem",
+  "mapVideoNoRoute": "Esta atividade não tem percurso",
+  "mapYours": "Suas",
+  "mapMyPhoto": "Minha foto",
+  "mapColours": "Cores",
+  "mapPictures": "Imagens",
+  "mapDragHint": "Arraste a foto para movê-la.",
+  "mapSide": "Mapa ao lado",
+  "mapBig": "Mapa grande",
+  "mapLength": "Duração",
+  "mapSeconds": "{count} s",
+  "mapProTitle": "Pro neste vídeo do mapa",
+  "mapProBody": "Fotos, imagens e o mapa grande são Pro. Desbloqueie o Pro para compartilhar este vídeo ou compartilhe de graça o mapa ao lado em uma cor.",
+  "mapProFree": "Usar o estilo grátis",
+  "proBenefitMap": "Vídeos do mapa com fotos e o mapa grande"
 }

@@ -29,7 +29,7 @@ class TemplateActivityScreen extends ConsumerWidget {
     return ActivityChoice(
       name: template.name,
       steps: picture == null ? 3 : 2,
-      missingFor: (data) => switch (data.missingFor(template.theme)) {
+      missingFor: (_, data) => switch (data.missingFor(template.theme)) {
         final missing? => themeMissingMessage(l10n, missing),
         null => null,
       },

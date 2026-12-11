@@ -1,9 +1,11 @@
 import 'dart:async';
+import 'dart:ui' as ui;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:run4share/app/app_icons.dart';
 import 'package:run4share/app/material.dart';
+import 'package:run4share/app/router.dart';
 import 'package:run4share/app/theme/app_colors.dart';
 import 'package:run4share/app/theme/app_spacing.dart';
 import 'package:run4share/app/theme/app_theme.dart';
@@ -13,22 +15,32 @@ import 'package:run4share/features/activities/activity_format.dart';
 import 'package:run4share/features/analytics/analytics.dart';
 import 'package:run4share/features/create/creation_draft.dart';
 import 'package:run4share/features/editor/sticker_theme.dart';
+import 'package:run4share/features/home/strava_photo_strip.dart';
+import 'package:run4share/features/map_video/map_share_screen.dart'
+    show mapBackgroundKind;
+import 'package:run4share/features/map_video/map_video.dart';
+import 'package:run4share/features/map_video/map_video_view.dart';
 import 'package:run4share/features/photos/backgrounds.dart';
+import 'package:run4share/features/photos/photo_library.dart';
 import 'package:run4share/features/photos/template_pictures.dart';
 import 'package:run4share/features/privacy/route_privacy.dart';
 import 'package:run4share/features/privacy/route_privacy_sheet.dart';
+import 'package:run4share/features/pro/pro.dart';
 import 'package:run4share/features/stickers/data_sticker_views.dart';
 import 'package:run4share/features/stickers/polyline.dart';
 import 'package:run4share/features/stickers/sticker_catalogue.dart';
+import 'package:run4share/features/strava/strava_models.dart';
 import 'package:run4share/features/templates/template_start.dart';
 import 'package:run4share/l10n/l10n.dart';
 import 'package:run4share/shared/widgets/pills.dart';
+import 'package:run4share/shared/widgets/pro_badge.dart';
 import 'package:run4share/shared/widgets/sport_filter.dart';
 
-/// The route on a background of the user's choice (Francisco, Dec 2026:
-/// tap the route on an activity card). Plain gradients first, then the
-/// template pictures of the activity's sport; Next opens the editor, 9:16,
-/// with the neon route in the middle.
+/// What goes behind the route (Francisco, Dec 2026: tap the route on an
+/// activity card). As a video the map draws itself over it, then
+/// `MapVideoScreen`; as a photo Next opens the editor, 9:16, with the neon
+/// route in the middle. The user's own photos, plain colours, or the
+/// template pictures, the activity's sport first.
 class RouteBackgroundScreen extends ConsumerStatefulWidget {
   const RouteBackgroundScreen({required this.activityId, super.key});
 
@@ -40,23 +52,37 @@ class RouteBackgroundScreen extends ConsumerStatefulWidget {
 }
 
 class _RouteBackgroundScreenState extends ConsumerState<RouteBackgroundScreen> {
-  /// A photo ID: `background:<name>` or `template:<name>`.
-  String _chosen = routeBackgrounds.first.photoId;
-  bool _busy = false;
+  bool _video = true;
 
-  /// The template pictures for [activity]'s sport, else all of them.
+  /// A photo ID: `map:` or `background:` a colour, `template:` a picture,
+  /// or the user's photo.
+  String _chosen = mapColours.first.photoId;
+
+  /// Which part of the user's photo is seen.
+  Alignment _align = Alignment.center;
+
+  /// The Strava photo behind [_chosen], for its border.
+  String? _stravaPhoto;
+  bool _busy = false;
+  bool _details = false;
+
+  bool get _isColour =>
+      mapColourById(_chosen) != null || backgroundById(_chosen) != null;
+  bool get _isOwn => !_isColour && templatePictureName(_chosen) == null;
+
+  /// The template pictures, those of [activity]'s sport first.
   List<String> _pictures(Activity activity) {
     final sport = filterSport(sportKindOf(activity.sportType));
-    final own = [
+    final pictures = [
       for (final t in storyTemplates)
-        if (t.photo != null && filterSport(t.sport) == sport) t.id,
+        if (t.photo != null) t,
     ];
-    return own.isNotEmpty
-        ? own
-        : [
-            for (final t in storyTemplates)
-              if (t.photo != null) t.id,
-          ];
+    return [
+      for (final t in pictures)
+        if (filterSport(t.sport) == sport) t.id,
+      for (final t in pictures)
+        if (filterSport(t.sport) != sport) t.id,
+    ];
   }
 
   @override
@@ -68,23 +94,80 @@ class _RouteBackgroundScreenState extends ConsumerState<RouteBackgroundScreen> {
     });
   }
 
+  void _choose(String photoId, {String? stravaPhoto}) => setState(() {
+        _chosen = photoId;
+        _stravaPhoto = stravaPhoto;
+        _align = Alignment.center;
+      });
+
+  void _setVideo({required bool video}) => setState(() {
+        _video = video;
+        // Each has its own colours.
+        if (_isColour) {
+          _chosen =
+              video ? mapColours.first.photoId : routeBackgrounds.first.photoId;
+        }
+      });
+
+  Future<void> _pick() async {
+    if (_busy) return;
+    setState(() => _busy = true);
+    try {
+      final id = await ref.read(photoLibraryProvider).pick();
+      if (id != null && mounted) _choose(id);
+    } on Object catch (error) {
+      debugPrint('Photo picker failed: $error');
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _useStrava(Activity activity, StravaPhoto photo) async {
+    final id = await fetchStravaPhoto(context, ref, activity, photo);
+    if (id != null && mounted) _choose(id, stravaPhoto: photo.id);
+  }
+
+  MapVideo _mapVideo(MapVideo? before) =>
+      (before != null && before.activityId == widget.activityId
+              ? before
+              : MapVideo(activityId: widget.activityId, photoId: _chosen))
+          .copyWith(photoId: _chosen, align: _align);
+
   Future<void> _next() async {
     if (!await askRoutePrivacy(context, ref) || !mounted) return;
+    if (_video) {
+      ref.track(
+        AnalyticsEvent.photoPicked,
+        {'from': mapBackgroundKind(_chosen)},
+      );
+      final map = ref.read(mapVideoProvider.notifier);
+      map.video = _mapVideo(map.video);
+      unawaited(context.push(AppRoutes.mapVideo));
+      return;
+    }
     setState(() => _busy = true);
     ref
       ..read(templateChoiceProvider.notifier).choose(null)
       ..track(AnalyticsEvent.photoPicked, {
-        'from': backgroundById(_chosen) == null
-            ? 'route_picture'
-            : 'route_background',
+        'from': _isColour
+            ? 'route_background'
+            : _isOwn
+                ? 'route_photo'
+                : 'route_picture',
       });
+    var crop = const Rect.fromLTWH(0, 0, 1, 1);
+    if (_isOwn) {
+      final photo = await ref.read(mapPhotoProvider(_chosen).future);
+      if (!mounted) return;
+      if (photo != null) crop = alignedCrop(_sizeOf(photo), _align);
+    }
     await startDraft(
       context,
       ref,
       activityId: widget.activityId,
       photoId: _chosen,
       format: ShareFormat.story,
-      crop: const Rect.fromLTWH(0, 0, 1, 1),
+      crop: crop,
       extras: const [
         ExtraSticker(
           id: 0,
@@ -97,19 +180,23 @@ class _RouteBackgroundScreenState extends ConsumerState<RouteBackgroundScreen> {
     if (mounted) setState(() => _busy = false);
   }
 
+  static Size _sizeOf(ui.Image image) =>
+      Size(image.width.toDouble(), image.height.toDouble());
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final activity = ref.watch(activityByIdProvider(widget.activityId)).value;
+    if (activity != null && !_details) {
+      _details = true;
+      unawaited(fetchMapDetails(ref, activity));
+    }
     final polyline = activity?.polyline;
-    final privacy = ref.watch(routePrivacyProvider);
     final tooShort = polyline != null &&
-        visibleRoute(decodePolyline(polyline), privacy).isEmpty;
-    final pictures = activity == null ? const <String>[] : _pictures(activity);
-    final options = [
-      for (final b in routeBackgrounds) b.photoId,
-      for (final p in pictures) templatePictureId(p),
-    ];
+        visibleRoute(
+          decodePolyline(polyline),
+          ref.watch(routePrivacyProvider),
+        ).isEmpty;
     return Theme(
       data: AppTheme.dark,
       child: Builder(
@@ -132,134 +219,332 @@ class _RouteBackgroundScreenState extends ConsumerState<RouteBackgroundScreen> {
               ),
             ],
           ),
-          body: SafeArea(
-            top: false,
-            child: Column(
-              children: [
-                Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.xl,
-                      vertical: AppSpacing.sm,
-                    ),
-                    child: Center(
-                      child: AspectRatio(
-                        aspectRatio: 9 / 16,
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(AppRadius.card),
-                          child: _Background(
-                            photoId: _chosen,
-                            cacheWidth: 720,
-                            child: polyline == null
-                                ? null
-                                : tooShort
-                                    ? Center(
-                                        child: Padding(
-                                          padding: const EdgeInsets.all(
-                                            AppSpacing.xl,
-                                          ),
-                                          child: Text(
-                                            l10n.routeTooShort,
-                                            textAlign: TextAlign.center,
-                                            style: const TextStyle(
-                                              color: AppColors.neutral100,
-                                            ),
-                                          ),
-                                        ),
-                                      )
-                                    : _Route(
-                                        polyline: polyline,
-                                        padding: 0.14,
-                                        privacy: privacy,
-                                      ),
+          body: activity == null || polyline == null
+              ? const SizedBox.shrink()
+              : SafeArea(
+                  top: false,
+                  child: Column(
+                    children: [
+                      SegmentedButton<bool>(
+                        showSelectedIcon: false,
+                        segments: [
+                          ButtonSegment(
+                            value: true,
+                            icon: const Icon(AppIcons.video, size: 18),
+                            label: Text(l10n.videoLabel),
+                          ),
+                          ButtonSegment(
+                            value: false,
+                            icon: const Icon(AppIcons.image, size: 18),
+                            label: Text(l10n.editorPhoto),
+                          ),
+                        ],
+                        selected: {_video},
+                        onSelectionChanged: (s) => _setVideo(video: s.single),
+                      ),
+                      Expanded(
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: AppSpacing.xl,
+                            vertical: AppSpacing.sm,
+                          ),
+                          child: Center(
+                            child: ClipRRect(
+                              borderRadius:
+                                  BorderRadius.circular(AppRadius.card),
+                              child: tooShort
+                                  ? const RouteTooShort()
+                                  : _preview(activity, polyline),
+                            ),
                           ),
                         ),
                       ),
-                    ),
-                  ),
-                ),
-                SizedBox(
-                  height: 112,
-                  child: ListView.separated(
-                    scrollDirection: Axis.horizontal,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.page,
-                      vertical: AppSpacing.sm,
-                    ),
-                    itemCount: options.length,
-                    separatorBuilder: (context, index) =>
-                        const SizedBox(width: AppSpacing.sm),
-                    itemBuilder: (context, index) {
-                      final id = options[index];
-                      final selected = id == _chosen;
-                      return Semantics(
-                        button: true,
-                        selected: selected,
-                        label: l10n.routeBackgroundNumber(index + 1),
-                        excludeSemantics: true,
-                        child: GestureDetector(
-                          onTap: () => setState(() => _chosen = id),
-                          child: Container(
-                            width: 54,
-                            padding: const EdgeInsets.all(2),
-                            decoration: BoxDecoration(
-                              borderRadius:
-                                  BorderRadius.circular(AppRadius.thumb + 2),
-                              border: Border.all(
-                                color: selected
-                                    ? AppColors.primary70
-                                    : Colors.transparent,
-                                width: 3,
-                              ),
-                            ),
-                            child: ClipRRect(
-                              borderRadius:
-                                  BorderRadius.circular(AppRadius.thumb - 2),
-                              child: _Background(photoId: id, cacheWidth: 120),
-                            ),
-                          ),
+                      if (_isOwn)
+                        Text(
+                          l10n.mapDragHint,
+                          style: Theme.of(context).textTheme.bodySmall,
                         ),
-                      );
-                    },
+                      _choices(context, activity),
+                    ],
                   ),
                 ),
-                const SizedBox(height: AppSpacing.md),
-              ],
+        ),
+      ),
+    );
+  }
+
+  Widget _preview(Activity activity, String polyline) {
+    final photo = _isOwn ? ref.watch(mapPhotoProvider(_chosen)).value : null;
+    return AspectRatio(
+      aspectRatio: 9 / 16,
+      child: LayoutBuilder(
+        builder: (context, box) => GestureDetector(
+          onPanUpdate: photo == null
+              ? null
+              : (drag) => setState(() {
+                    _align = dragged(
+                      _align,
+                      drag.delta,
+                      box.biggest,
+                      _sizeOf(photo),
+                    );
+                  }),
+          child: _video
+              ? MapVideoView(
+                  activity: activity,
+                  video: _mapVideo(ref.watch(mapVideoProvider)),
+                )
+              : _Background(
+                  photoId: _chosen,
+                  cacheWidth: 720,
+                  photo: photo,
+                  align: _align,
+                  child: _Route(
+                    polyline: polyline,
+                    padding: 0.14,
+                    privacy: ref.watch(routePrivacyProvider),
+                  ),
+                ),
+        ),
+      ),
+    );
+  }
+
+  Widget _choices(BuildContext context, Activity activity) {
+    final l10n = context.l10n;
+    final locked = _video && !ref.watch(isProProvider);
+    final photos = activity.source == ActivitySource.strava
+        ? photosOf(activity)
+        : const <StravaPhoto>[];
+    final pixels = (64 * MediaQuery.devicePixelRatioOf(context)).round();
+    final colours = [
+      if (_video)
+        for (final c in mapColours) c.photoId
+      else
+        for (final b in routeBackgrounds) b.photoId,
+    ];
+    final pictures = _pictures(activity);
+    Widget background(int index, String id, {required double height}) =>
+        _Choice(
+          label: l10n.routeBackgroundNumber(index + 1),
+          selected: id == _chosen,
+          height: height,
+          onTap: () => _choose(id),
+          child: _Background(photoId: id, cacheWidth: 120),
+        );
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          _Row(
+            title: l10n.mapYours,
+            locked: locked,
+            height: 52,
+            itemCount: 1 + photos.length,
+            itemBuilder: (context, i) => i == 0
+                ? _Choice(
+                    label: l10n.mapMyPhoto,
+                    selected: _isOwn && _stravaPhoto == null,
+                    width: null,
+                    onTap: _pick,
+                    child: ColoredBox(
+                      color:
+                          Theme.of(context).colorScheme.surfaceContainerHighest,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppSpacing.md,
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(AppIcons.image, size: 20),
+                            const SizedBox(width: AppSpacing.sm),
+                            Text(l10n.mapMyPhoto),
+                          ],
+                        ),
+                      ),
+                    ),
+                  )
+                : _Choice(
+                    label: l10n.stravaPhotoLabel(i),
+                    selected: _stravaPhoto == photos[i - 1].id,
+                    onTap: () => _useStrava(activity, photos[i - 1]),
+                    child: Image.network(
+                      photos[i - 1].url,
+                      fit: BoxFit.cover,
+                      cacheWidth: pixels,
+                      errorBuilder: (context, error, stack) =>
+                          const ColoredBox(color: AppColors.neutral90),
+                    ),
+                  ),
+          ),
+          _Row(
+            title: l10n.mapColours,
+            height: 48,
+            itemCount: colours.length,
+            itemBuilder: (context, i) => background(i, colours[i], height: 48),
+          ),
+          _Row(
+            title: l10n.mapPictures,
+            locked: locked,
+            height: 72,
+            itemCount: pictures.length,
+            itemBuilder: (context, i) => background(
+              colours.length + i,
+              templatePictureId(pictures[i]),
+              height: 72,
             ),
           ),
-        ),
+        ],
       ),
     );
   }
 }
 
-/// A gradient or a template picture, filling its box.
+/// A named row of choices that scrolls sideways.
+class _Row extends StatelessWidget {
+  const _Row({
+    required this.title,
+    required this.height,
+    required this.itemCount,
+    required this.itemBuilder,
+    this.locked = false,
+  });
+
+  final String title;
+
+  /// Pro, and not bought.
+  final bool locked;
+  final double height;
+  final int itemCount;
+  final IndexedWidgetBuilder itemBuilder;
+
+  @override
+  Widget build(BuildContext context) => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.page,
+              AppSpacing.sm,
+              AppSpacing.page,
+              AppSpacing.xs,
+            ),
+            child: Row(
+              children: [
+                Text(title, style: Theme.of(context).textTheme.labelMedium),
+                if (locked) ...[
+                  const SizedBox(width: AppSpacing.sm),
+                  const ProBadge(),
+                ],
+              ],
+            ),
+          ),
+          SizedBox(
+            height: height,
+            child: ListView.separated(
+              // Another list starts at its beginning.
+              key: ValueKey((title, itemCount)),
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
+              itemCount: itemCount,
+              separatorBuilder: (context, index) =>
+                  const SizedBox(width: AppSpacing.sm),
+              itemBuilder: itemBuilder,
+            ),
+          ),
+        ],
+      );
+}
+
+/// One thing to put behind the route, with a border when it's chosen.
+class _Choice extends StatelessWidget {
+  const _Choice({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+    required this.child,
+    this.width = 52,
+    this.height = 52,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+  final Widget child;
+
+  /// Null: as wide as [child].
+  final double? width;
+  final double height;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+        button: true,
+        selected: selected,
+        label: label,
+        excludeSemantics: true,
+        child: GestureDetector(
+          onTap: onTap,
+          child: Container(
+            width: width,
+            height: height,
+            padding: const EdgeInsets.all(2),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(AppRadius.thumb + 2),
+              border: Border.all(
+                color: selected ? AppColors.primary70 : Colors.transparent,
+                width: 3,
+              ),
+            ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(AppRadius.thumb - 2),
+              child: child,
+            ),
+          ),
+        ),
+      );
+}
+
+/// A colour, a template picture or the user's photo, filling its box.
 class _Background extends StatelessWidget {
   const _Background({
     required this.photoId,
     required this.cacheWidth,
+    this.photo,
+    this.align = Alignment.center,
     this.child,
   });
 
   final String photoId;
   final int cacheWidth;
+
+  /// The user's, decoded.
+  final ui.Image? photo;
+  final Alignment align;
   final Widget? child;
 
   @override
   Widget build(BuildContext context) {
     final background = backgroundById(photoId);
+    final colour = mapColourById(photoId);
     final picture = templatePictureName(photoId);
     return Stack(
       fit: StackFit.expand,
       children: [
         if (background != null)
           DecoratedBox(decoration: BoxDecoration(gradient: background.gradient))
+        else if (colour != null)
+          ColoredBox(color: colour.swatch)
         else if (picture != null)
           Image.asset(
             templatePicturePath(picture),
             fit: BoxFit.cover,
             cacheWidth: cacheWidth,
-          ),
+          )
+        else
+          RawImage(image: photo, fit: BoxFit.cover, alignment: align),
         if (child case final child?) child,
       ],
     );

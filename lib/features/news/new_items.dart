@@ -98,6 +98,7 @@ const newItemVersions = <String, String>{
   'template:race-kit': '2.2.0',
   'template:gel-wall': '2.2.0',
   'template:heavy-metal': '2.2.0',
+  'video:map': '2.2.0',
   'video:fetch': '2.2.0',
   'video:on-top': '2.2.0',
   'video:king': '2.2.0',
@@ -115,6 +116,9 @@ String templateNewId(String templateId) => 'template:$templateId';
 
 /// "Use your own video".
 const ownVideoNewId = 'video:own';
+
+/// The map video.
+const mapVideoNewId = 'video:map';
 
 /// Motion on the user's own video.
 const videoMotionNewId = 'video:motion';

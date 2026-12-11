@@ -10,15 +10,17 @@ final scenesMoveProvider = Provider<bool>((ref) => true);
 /// The moment shown when nothing moves: every figure is in.
 const stillMoment = Duration(milliseconds: 5200);
 
-/// Where a video of [draftVideoLength] is, going round at 30 frames a
-/// second. With [playing] false, or animations turned off on the phone, it
-/// stays at [stillMoment]. The builder isn't called again for each frame:
+/// Where a video of [length] is, going round at 30 frames a second. With
+/// [playing] false, or animations turned off on the phone, it stays at
+/// [still]. The builder isn't called again for each frame:
 /// listen to the moment.
 class LoopClock extends ConsumerStatefulWidget {
   const LoopClock({
     required this.builder,
     this.playing = true,
     this.replay,
+    this.length = draftVideoLength,
+    this.still = stillMoment,
     super.key,
   });
 
@@ -26,6 +28,8 @@ class LoopClock extends ConsumerStatefulWidget {
 
   /// A new value starts again from 0.
   final Object? replay;
+  final Duration length;
+  final Duration still;
   final Widget Function(BuildContext context, ValueListenable<Duration> moment)
       builder;
 
@@ -37,17 +41,17 @@ class _LoopClockState extends ConsumerState<LoopClock>
     with SingleTickerProviderStateMixin {
   late final AnimationController _clock = AnimationController(
     vsync: this,
-    duration: draftVideoLength,
+    duration: widget.length,
   );
 
   /// The frame on show, so it's drawn 30 times a second, not 120.
-  final ValueNotifier<Duration> _moment = ValueNotifier(stillMoment);
+  late final ValueNotifier<Duration> _moment = ValueNotifier(widget.still);
 
   @override
   void initState() {
     super.initState();
     _clock.addListener(() {
-      final frame = (_clock.value * draftVideoLength.inSeconds * 30).floor();
+      final frame = (_clock.value * widget.length.inSeconds * 30).floor();
       _moment.value = Duration(microseconds: frame * 1000000 ~/ 30);
     });
   }
@@ -61,7 +65,10 @@ class _LoopClockState extends ConsumerState<LoopClock>
   @override
   void didUpdateWidget(LoopClock old) {
     super.didUpdateWidget(old);
-    _update(again: old.replay != widget.replay);
+    if (old.length != widget.length) _clock.duration = widget.length;
+    _update(
+      again: old.replay != widget.replay || old.length != widget.length,
+    );
   }
 
   bool _listenedTo = false;
@@ -86,7 +93,7 @@ class _LoopClockState extends ConsumerState<LoopClock>
         ..repeat();
     } else {
       _clock.stop();
-      _moment.value = stillMoment;
+      _moment.value = widget.still;
     }
   }
 

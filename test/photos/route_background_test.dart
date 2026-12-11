@@ -77,6 +77,9 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(RouteBackgroundScreen), findsOneWidget);
     expect(find.text('Choose a background'), findsOneWidget);
+    // As a video first; this is the photo.
+    await tester.tap(find.text('Photo'));
+    await tester.pumpAndSettle();
     await tester.tap(find.bySemanticsLabel('Background 2'));
     await tester.pumpAndSettle();
 

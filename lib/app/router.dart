@@ -14,6 +14,9 @@ import 'package:run4share/features/home/home_screen.dart';
 import 'package:run4share/features/invite/invite_screen.dart';
 import 'package:run4share/features/lab/lab.dart';
 import 'package:run4share/features/lab/video_trial_screen.dart';
+import 'package:run4share/features/map_video/map_share_screen.dart';
+import 'package:run4share/features/map_video/map_video_activity_screen.dart';
+import 'package:run4share/features/map_video/map_video_screen.dart';
 import 'package:run4share/features/onboarding/onboarding.dart';
 import 'package:run4share/features/onboarding/onboarding_screen.dart';
 import 'package:run4share/features/photos/photo_step_screen.dart';
@@ -93,6 +96,12 @@ abstract final class AppRoutes {
 
   /// The introduction; extra `true` replays it from Settings.
   static const onboarding = '/welcome';
+
+  /// A map video: whose route, then (after its background) what shows, then
+  /// Share.
+  static const mapVideoActivity = '/map-video';
+  static const mapVideo = '/create/map';
+  static const mapVideoShare = '/create/map/share';
 }
 
 /// The path of the screen on top: a pushed route's own path, not the one
@@ -253,6 +262,21 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: AppRoutes.ownVideoFinish,
         parentNavigatorKey: _rootKey,
         builder: (context, state) => const OwnVideoFinishScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.mapVideoActivity,
+        parentNavigatorKey: _rootKey,
+        builder: (context, state) => const MapVideoActivityScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.mapVideo,
+        parentNavigatorKey: _rootKey,
+        builder: (context, state) => const MapVideoScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.mapVideoShare,
+        parentNavigatorKey: _rootKey,
+        builder: (context, state) => const MapShareScreen(),
       ),
       GoRoute(
         path: '/video/:id',

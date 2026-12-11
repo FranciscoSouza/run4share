@@ -4,16 +4,21 @@
 // DIR holds in-*.mov and overlay-1080x1920.png, and photo-*.jpg for
 // Depth; on Android the default is
 // the app's own files folder (push there with adb and run-as).
+// --dart-define=MAP_ONLY=true stops after the map videos.
 // ignore_for_file: avoid_print
 
 import 'dart:io';
 import 'dart:ui' show ImageByteFormat;
 
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter/widgets.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:run4share/features/activities/activity_format.dart';
 import 'package:run4share/features/depth/subject_segmenter.dart';
+import 'package:run4share/features/map_video/map_scene.dart';
+import 'package:run4share/features/map_video/map_video.dart';
+import 'package:run4share/features/privacy/route_privacy.dart';
 import 'package:run4share/features/settings/units.dart';
 import 'package:run4share/features/templates/template_samples.dart';
 import 'package:run4share/features/video/scene_stats.dart';
@@ -94,14 +99,63 @@ Future<void> main() async {
       print('CHECK $name FAILED $error');
     }
   }
-  // Every video template, made as the app makes it.
   final l10n = lookupAppLocalizations(const Locale('en'));
+  final format = ActivityFormat(l10n: l10n, locale: 'en', units: Units.km);
+  // The map video: the free one, and the longest on a picture.
+  for (final video in [
+    MapVideo(activityId: 0, photoId: mapColours.first.photoId),
+    const MapVideo(
+      activityId: 0,
+      photoId: 'template:good-dog',
+      layout: MapLayout.big,
+      seconds: 15,
+    ),
+  ]) {
+    final name = 'map-${video.layout.name}';
+    try {
+      final watch = Stopwatch()..start();
+      final picture = await rootBundle.load('assets/templates/good-dog.jpg');
+      final photo = await decodeImageFromList(picture.buffer.asUint8List());
+      final scene = MapScene.of(
+        sampleActivityFor(SportKind.run, name: 'Morning Run'),
+        format,
+        const RoutePrivacy(),
+      )!;
+      final path = await renderVideo(
+        exporter: exporter,
+        folder: Directory('$dir/$name'),
+        name: name,
+        length: video.length,
+        paint: (canvas, size, at) => scene.paint(
+          canvas,
+          size,
+          at.inMicroseconds / 1e6,
+          video,
+          photo: photo,
+        ),
+      );
+      final made = await exporter.info(path);
+      print(
+        'CHECK $name ${made.width}x${made.height} '
+        '${made.duration.inMilliseconds} ms ${made.frameRate} fps, '
+        '${File(path).lengthSync() ~/ 1000} kB in '
+        '${watch.elapsedMilliseconds} ms',
+      );
+    } on Object catch (error) {
+      print('CHECK $name FAILED $error');
+    }
+  }
+  if (const bool.fromEnvironment('MAP_ONLY')) {
+    print('CHECK finished');
+    return;
+  }
+  // Every video template, made as the app makes it.
   for (final template in videoTemplates) {
     try {
       final watch = Stopwatch()..start();
       final stats = SceneStats.of(
         sampleActivityFor(template.sport, name: 'Sample'),
-        ActivityFormat(l10n: l10n, locale: 'en', units: Units.km),
+        format,
       );
       final path = await renderVideo(
         exporter: exporter,

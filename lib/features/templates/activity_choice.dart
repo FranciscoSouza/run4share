@@ -31,7 +31,7 @@ class ActivityChoice extends ConsumerWidget {
 
   /// Why an activity can't be used ("No elevation in this activity"), or
   /// null when it can.
-  final String? Function(StickerData data) missingFor;
+  final String? Function(Activity activity, StickerData data) missingFor;
   final ValueChanged<Activity> onChosen;
 
   @override
@@ -125,7 +125,10 @@ class ActivityChoice extends ConsumerWidget {
             for (final activity in activities)
               Builder(
                 builder: (context) {
-                  final missing = missingFor(stickerDataFor(activity, format));
+                  final missing = missingFor(
+                    activity,
+                    stickerDataFor(activity, format),
+                  );
                   final card = format.card(
                     activity,
                     onTap: missing != null ? null : () => onChosen(activity),

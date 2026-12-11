@@ -8,6 +8,7 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:run4share/data/database.dart';
 import 'package:run4share/features/create/creation_draft.dart';
+import 'package:run4share/features/map_video/map_video.dart';
 import 'package:run4share/features/photos/photo_library.dart';
 
 /// Where creation images live: a folder only run4share can see.
@@ -126,7 +127,7 @@ class CreationRepository {
     )..where((c) => c.id.equals(creation.id)))
         .go();
     // Its photo copy too, unless another creation uses the same photo.
-    final photoId = settingsOf(creation)?.photoId;
+    final photoId = _photoOf(creation);
     final photos = _photos;
     if (photoId == null || photos == null) return;
     if ((await usedPhotoIds()).contains(photoId)) return;
@@ -138,7 +139,7 @@ class CreationRepository {
   /// The photo of every stored creation.
   Future<Set<String>> usedPhotoIds() async => {
         for (final c in await _db.select(_db.creations).get())
-          if (settingsOf(c)?.photoId case final id?) id,
+          if (_photoOf(c) case final id?) id,
       };
 
   /// One-off clean-up at start-up: copies of photos no creation uses
@@ -149,15 +150,25 @@ class CreationRepository {
     await forgetUnusedPhotoCopies(await photos(), await usedPhotoIds());
   }
 
-  CreationDraft? settingsOf(Creation creation) {
+  static Map<String, Object?> _json(Creation creation) {
     try {
-      return CreationDraft.fromJson(
-        jsonDecode(creation.settings) as Map<String, Object?>,
-      );
+      return jsonDecode(creation.settings) as Map<String, Object?>;
     } on Object {
-      return null;
+      return const {};
     }
   }
+
+  /// Whatever it was made with, a draft or a map video.
+  static String? _photoOf(Creation creation) =>
+      switch (_json(creation)['photoId']) {
+        final String id => id,
+        _ => null,
+      };
+
+  CreationDraft? settingsOf(Creation creation) =>
+      CreationDraft.fromJson(_json(creation));
+
+  MapVideo? mapVideoOf(Creation creation) => MapVideo.fromJson(_json(creation));
 }
 
 final creationsFolderProvider = Provider<CreationsFolder>(

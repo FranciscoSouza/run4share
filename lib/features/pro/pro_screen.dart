@@ -133,6 +133,7 @@ class _ProScreenState extends ConsumerState<ProScreen> {
                         // Only what Pro gives today; more as it's built.
                         for (final benefit in [
                           l10n.proBenefitTemplates,
+                          l10n.proBenefitMap,
                           l10n.proBenefitData,
                           l10n.proBenefitTools,
                           l10n.proBenefitStyles,

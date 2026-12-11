@@ -20,7 +20,7 @@ class OwnVideoActivityScreen extends StatelessWidget {
         name: context.l10n.ownVideoTitle,
         steps: 3,
         // Every activity has a time, so every one will do.
-        missingFor: (_) => null,
+        missingFor: (_, __) => null,
         onChosen: (activity) =>
             unawaited(context.push(AppRoutes.ownVideoPick(activity.id))),
       );

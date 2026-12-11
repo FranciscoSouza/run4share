@@ -466,5 +466,22 @@
   "proBenefitTemplates": "Alle Video- und Fotovorlagen",
   "proBenefitData": "Diagramme, Splits, Schuhe und Routenstile",
   "proBenefitTools": "Bewegung, Oberfläche und Tiefe",
-  "proBenefitStyles": "Alle Designs, Sticker und Fotostile"
+  "proBenefitStyles": "Alle Designs, Sticker und Fotostile",
+  "mapVideoTitle": "Kartenvideo",
+  "mapVideoUse": "Kartenvideo erstellen",
+  "mapVideoUseHint": "Deine Route zeichnet sich, während deine Werte hochzählen",
+  "mapVideoNoRoute": "Keine Route in dieser Aktivität",
+  "mapYours": "Deine",
+  "mapMyPhoto": "Mein Foto",
+  "mapColours": "Farben",
+  "mapPictures": "Bilder",
+  "mapDragHint": "Zieh das Foto, um es zu verschieben.",
+  "mapSide": "Karte seitlich",
+  "mapBig": "Große Karte",
+  "mapLength": "Länge",
+  "mapSeconds": "{count} s",
+  "mapProTitle": "Pro in diesem Kartenvideo",
+  "mapProBody": "Fotos, Bilder und die große Karte sind Pro. Schalte Pro frei, um dieses Video zu teilen, oder teile die seitliche Karte auf einer Farbe kostenlos.",
+  "mapProFree": "Kostenlosen Stil nutzen",
+  "proBenefitMap": "Kartenvideos auf Fotos und die große Karte"
 }

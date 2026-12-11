@@ -13,6 +13,7 @@ import 'package:run4share/data/database.dart';
 import 'package:run4share/features/analytics/analytics.dart';
 import 'package:run4share/features/create/creation_draft.dart';
 import 'package:run4share/features/creations/creation_image.dart';
+import 'package:run4share/features/map_video/map_video.dart';
 import 'package:run4share/features/photos/photo_library.dart';
 import 'package:run4share/features/share/share_actions.dart';
 import 'package:run4share/features/video/clip_view.dart';
@@ -44,20 +45,39 @@ class CreationDetailScreen extends ConsumerWidget {
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(content: Text(text)));
 
-    final draft = ref.read(creationRepositoryProvider).settingsOf(creation);
-    if (draft == null) return say(l10n.creationEditUnavailable);
+    final creations = ref.read(creationRepositoryProvider);
+    final draft = creations.settingsOf(creation);
+    final map = creations.mapVideoOf(creation);
+    final activityId = draft?.activityId ?? map?.activityId;
+    final photoId = draft?.photoId ?? map?.photoId;
+    if (activityId == null || photoId == null) {
+      return say(l10n.creationEditUnavailable);
+    }
     final activity =
-        await ref.read(activityRepositoryProvider).byId(draft.activityId);
+        await ref.read(activityRepositoryProvider).byId(activityId);
     if (activity == null) return say(l10n.creationActivityGone);
-    final photo =
-        await ref.read(photoLibraryProvider).thumbnail(draft.photoId, size: 64);
-    if (photo == null) return say(l10n.creationPhotoGone);
+    if (mapColourById(photoId) == null) {
+      final photo =
+          await ref.read(photoLibraryProvider).thumbnail(photoId, size: 64);
+      if (photo == null) return say(l10n.creationPhotoGone);
+    }
 
+    ref.track(AnalyticsEvent.creationEditAgain);
+    if (draft == null) {
+      ref.read(mapVideoProvider.notifier).video = map;
+      if (context.mounted) unawaited(context.push(AppRoutes.mapVideo));
+      return;
+    }
     ref
-      ..track(AnalyticsEvent.creationEditAgain)
       ..read(templateChoiceProvider.notifier).choose(null)
       ..read(creationDraftProvider.notifier).set(draft);
     if (context.mounted) unawaited(context.push(AppRoutes.editor));
+  }
+
+  static bool _editable(WidgetRef ref, Creation creation) {
+    final creations = ref.read(creationRepositoryProvider);
+    return creations.settingsOf(creation) != null ||
+        creations.mapVideoOf(creation) != null;
   }
 
   Future<void> _delete(
@@ -181,11 +201,7 @@ class CreationDetailScreen extends ConsumerWidget {
                           ),
                         ),
                         // The user's own clips can't be edited again yet.
-                        if (!creation.isVideo ||
-                            ref
-                                    .read(creationRepositoryProvider)
-                                    .settingsOf(creation) !=
-                                null) ...[
+                        if (!creation.isVideo || _editable(ref, creation)) ...[
                           const SizedBox(width: AppSpacing.md),
                           Expanded(
                             child: AppButton(

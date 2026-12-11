@@ -97,6 +97,12 @@ class RouteHole {
   /// In metres.
   final double radius;
 
+  bool covers((double, double) point) {
+    final x = (point.$2 - centre.$2) * _metresPerLng(centre.$1);
+    final y = (point.$1 - centre.$1) * _metresPerDegree;
+    return x * x + y * y <= radius * radius;
+  }
+
   static (double, double) _move(
     (double, double) place,
     double metres,

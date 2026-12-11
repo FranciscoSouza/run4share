@@ -145,8 +145,25 @@ class _TemplatesScreenState extends ConsumerState<TemplatesScreen> {
                       AppSpacing.sm,
                     ),
                     sliver: SliverToBoxAdapter(
-                      child: _OwnVideoCard(
-                        onTap: () => open('own-video', AppRoutes.ownVideo),
+                      child: Column(
+                        children: [
+                          _MakeCard(
+                            icon: AppIcons.route,
+                            title: l10n.mapVideoUse,
+                            hint: l10n.mapVideoUseHint,
+                            itemId: mapVideoNewId,
+                            onTap: () =>
+                                open('map-video', AppRoutes.mapVideoActivity),
+                          ),
+                          const SizedBox(height: AppSpacing.sm),
+                          _MakeCard(
+                            icon: AppIcons.video,
+                            title: l10n.ownVideoUse,
+                            hint: l10n.ownVideoUseHint,
+                            itemId: ownVideoNewId,
+                            onTap: () => open('own-video', AppRoutes.ownVideo),
+                          ),
+                        ],
                       ),
                     ),
                   ),
@@ -179,15 +196,26 @@ class _TemplatesScreenState extends ConsumerState<TemplatesScreen> {
   }
 }
 
-/// "Use your own video", above the video templates.
-class _OwnVideoCard extends StatelessWidget {
-  const _OwnVideoCard({required this.onTap});
+/// A map video or the user's own, above the video templates.
+class _MakeCard extends StatelessWidget {
+  const _MakeCard({
+    required this.icon,
+    required this.title,
+    required this.hint,
+    required this.itemId,
+    required this.onTap,
+  });
 
+  final IconData icon;
+  final String title;
+  final String hint;
+
+  /// For the NEW tag.
+  final String itemId;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final l10n = context.l10n;
     final theme = Theme.of(context);
     return Material(
       color: theme.colorScheme.surfaceContainerLowest,
@@ -202,8 +230,8 @@ class _OwnVideoCard extends StatelessWidget {
           padding: const EdgeInsets.all(AppSpacing.md),
           child: Row(
             children: [
-              const IconTile(
-                icon: AppIcons.video,
+              IconTile(
+                icon: icon,
                 background: AppColors.primary95,
                 foreground: AppColors.primary40,
               ),
@@ -212,16 +240,16 @@ class _OwnVideoCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(l10n.ownVideoUse, style: theme.textTheme.titleMedium),
+                    Text(title, style: theme.textTheme.titleMedium),
                     Text(
-                      l10n.ownVideoUseHint,
+                      hint,
                       style: theme.textTheme.bodySmall,
                     ),
                   ],
                 ),
               ),
               const SizedBox(width: AppSpacing.sm),
-              const ItemBadge(itemId: ownVideoNewId),
+              ItemBadge(itemId: itemId),
               const Icon(AppIcons.right),
             ],
           ),

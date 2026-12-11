@@ -1064,8 +1064,8 @@ iPhone (10 Dec 2026).
   through `_edit`'s group). The theme the app picks itself isn't a step.
 - Settings › Help › Contact us and "Send feedback instead" open an email
   to run4share.app@gmail.com; without a mail app the address is copied.
-- Pro screen: three Pro videos playing and six benefits. Add "Map videos"
-  when phase 35 ships.
+- Pro screen: three Pro videos playing and seven benefits (phase 35 added
+  map videos).
 - `tool/preview/privacy_preview_test.dart` renders these screens.
 
 **Phase 34 status (pet and gear templates):** code done, on
@@ -1082,6 +1082,29 @@ iPhone (11 Dec 2026).
 - Now Playing and Mixtape wait in `tool/video/drafts/` and
   `tool/art/pictures.dart` for Francisco's yes on the player.
 - `PREVIEW_ONLY=id,id` on the video and template sheet previews.
+
+**Phase 35 status (map video):** code done, on `phase-33-privacy-fixes`
+too, not committed (11 Dec 2026).
+- The route draws itself while the figures count and the splits grow:
+  `lib/features/map_video/`. Side map or Big map, 6 / 10 / 15 s, 9:16, no
+  sound. Route only: real streets wait for a later update.
+- Free: side map on one of five colours, with the watermark. Photos,
+  pictures and Big map are Pro, tried by everyone; Share offers "Use the
+  free style".
+- Starts from the route on an activity's card, or "Make a map video" on top
+  of Templates › Videos. Both open `RouteBackgroundScreen`, which now has
+  Video | Photo: Photo is the old way (neon route in the editor) and can
+  take the user's own photo too.
+- `MapWorkout` gives the figures at any part of the way, from the recorded
+  streams; without them they rise evenly. The last moment has the workout's
+  totals. `MapScene` draws previews and the file alike.
+- Hidden ends: hidden points are dropped before anything is framed or
+  drawn, with no start mark. "Hide start and end" is the Settings switch.
+- My Creations: settings JSON with `mapVideo: true` (`mapVideoOf`), so Edit
+  reopens the setup screen. NEW `video:map`.
+- `tool/preview/map_preview_test.dart` renders the looks,
+  `map_screens_preview_test.dart` the screens; `tool/video/device_check.dart`
+  with `MAP_ONLY=true` makes two real files.
 
 ## Decisions already taken (do not reopen without asking)
 

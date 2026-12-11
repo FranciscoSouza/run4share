@@ -20,7 +20,7 @@ final videoFolderProvider = Provider<Future<Directory> Function()>(
       ),
 );
 
-/// Draws a video of [draftVideoLength] frame by frame into an MP4; its
+/// Draws a video of [length] frame by frame into an MP4; its
 /// path. [prepare] is waited for before each frame. Frames with the same
 /// [look], when given, are the same picture and drawn once.
 Future<String> renderVideo({
@@ -31,6 +31,7 @@ Future<String> renderVideo({
   Future<void> Function(Duration at)? prepare,
   Object Function(Duration at)? look,
   int height = videoHeight,
+  Duration length = draftVideoLength,
   ValueChanged<double>? onProgress,
 }) async {
   if (folder.existsSync()) folder.deleteSync(recursive: true);
@@ -42,7 +43,7 @@ Future<String> renderVideo({
     output: output,
     width: videoWidth,
     height: height,
-    frames: draftVideoLength.inSeconds * videoFrameRate,
+    frames: length.inSeconds * videoFrameRate,
     onProgress: onProgress,
     frame: (index) async {
       final at = Duration(microseconds: index * 1000000 ~/ videoFrameRate);

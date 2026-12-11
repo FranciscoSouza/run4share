@@ -26,7 +26,7 @@ class VideoActivityScreen extends ConsumerWidget {
     return ActivityChoice(
       name: template.name,
       steps: 2,
-      missingFor: (data) {
+      missingFor: (_, data) {
         for (final metric in template.needs) {
           if (data.has(metric)) continue;
           return metric == Metric.elevation

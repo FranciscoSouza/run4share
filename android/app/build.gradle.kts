@@ -63,6 +63,8 @@ android {
             } else {
                 signingConfigs.getByName("debug")
             }
+            // Added to Flutter's own rules.
+            proguardFiles("proguard-rules.pro")
         }
     }
 }

@@ -1173,6 +1173,19 @@ https://claude.ai/artifact/P2ySHQcr4ai5tPFxDohBsP.
 - `FeaturedCard` and `TemplateTile` are in `templates/template_cards.dart`.
 - `tool/preview/create_preview_test.dart` renders the screens.
 
+**Galaxy check of phases 33–37 (11 Dec 2026):** by Claude over USB, release
+build over 1.0.1 (data kept). Francisco hasn't tried it there yet.
+- Found: the Android release app crashed on opening. WorkManager opens its
+  Room database by reflection and R8 (AGP 9) removed the constructor; rule in
+  `android/app/proguard-rules.pro`. Debug builds and tests don't show this:
+  open a release build on Android before every release. 2.0.0 (4) has no
+  WorkManager, so it isn't affected.
+- Found: white status-bar icons on the Saved screen (no AppBar).
+- Worked there: update and What's new, Create, a template video saved in
+  about 12 s, an own video, Depth's model, undo, Settings. Map videos and the
+  reminder were checked in an emulator with the same release build (no
+  workout on the Galaxy has a route).
+
 ## Decisions already taken (do not reopen without asking)
 
 - Clean start: nothing from `~/development/src/run_sharing` (older

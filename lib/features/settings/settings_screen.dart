@@ -20,6 +20,8 @@ import 'package:run4share/features/privacy/route_privacy_sheet.dart';
 import 'package:run4share/features/pro/pro.dart';
 import 'package:run4share/features/pro/pro_store.dart';
 import 'package:run4share/features/rate/contact.dart';
+import 'package:run4share/features/reminders/reminder_ask_sheet.dart';
+import 'package:run4share/features/reminders/reminders.dart';
 import 'package:run4share/features/settings/language.dart';
 import 'package:run4share/features/settings/units.dart';
 import 'package:run4share/features/strava/strava_connection.dart';
@@ -44,6 +46,8 @@ class SettingsScreen extends ConsumerWidget {
     final hubConnected = ref.watch(healthConnectProvider).connected;
     final pretendPro = ref.watch(pretendProProvider);
     final privacy = ref.watch(routePrivacyProvider);
+    final reminders = ref.watch(remindersProvider);
+    final canRemind = ref.watch(canRemindProvider).value ?? false;
 
     return Scaffold(
       appBar: AppBar(
@@ -157,6 +161,17 @@ class SettingsScreen extends ConsumerWidget {
                       : l10n.languageName,
                   onTap: () => _chooseLanguage(context, ref),
                 ),
+                if (canRemind)
+                  GroupedListTile(
+                    icon: AppIcons.bell,
+                    title: l10n.reminderTitle,
+                    subtitle: l10n.reminderSubtitle(hubName(ref)),
+                    onTap: () => _setReminders(context, ref, on: !reminders),
+                    trailing: Switch(
+                      value: reminders,
+                      onChanged: (on) => _setReminders(context, ref, on: on),
+                    ),
+                  ),
               ],
             ),
             SectionLabel(l10n.settingsSectionPrivacy),
@@ -353,6 +368,25 @@ class SettingsScreen extends ConsumerWidget {
     if (choice != null) {
       await ref.read(languageProvider.notifier).select(choice.locale);
     }
+  }
+
+  /// On: the health source first, if it isn't connected yet.
+  Future<void> _setReminders(
+    BuildContext context,
+    WidgetRef ref, {
+    required bool on,
+  }) async {
+    if (!on) {
+      await ref.read(remindersProvider.notifier).turnOff(from: 'settings');
+      return;
+    }
+    if (!ref.read(healthConnectProvider).connected) {
+      await connectHealthConnect(context, ref);
+      if (!context.mounted || !ref.read(healthConnectProvider).connected) {
+        return;
+      }
+    }
+    await turnOnReminders(context, ref, from: 'settings');
   }
 
   Future<void> _disconnectHub(BuildContext context, WidgetRef ref) async {

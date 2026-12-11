@@ -21,6 +21,7 @@ import 'package:run4share/features/photos/photo_library.dart';
 import 'package:run4share/features/photos/strava_photos.dart';
 import 'package:run4share/features/privacy/route_privacy.dart';
 import 'package:run4share/features/pro/pro_store.dart';
+import 'package:run4share/features/reminders/reminder_service.dart';
 import 'package:run4share/features/share/share_actions.dart';
 import 'package:run4share/features/strava/strava_config.dart';
 import 'package:run4share/features/strava/strava_session_store.dart';
@@ -33,6 +34,7 @@ import '../analytics/fake_analytics.dart';
 import '../depth/fake_segmenter.dart';
 import '../health/fake_health_hub.dart';
 import '../pro/fake_pro_store.dart';
+import '../reminders/fake_reminder_service.dart';
 import '../share/fake_share_actions.dart';
 import 'fake_system_actions.dart';
 
@@ -57,6 +59,7 @@ List<Override> baseOverrides({
   SystemActions? system,
   ProStore? pro,
   HealthHub? hub,
+  ReminderService? reminders,
   SubjectSegmenter? segmenter,
   bool onboardingDone = true,
   Analytics? analytics,
@@ -101,6 +104,9 @@ List<Override> baseOverrides({
       systemActionsProvider.overrideWithValue(system ?? FakeSystemActions()),
       proStoreProvider.overrideWithValue(pro ?? FakeProStore()),
       healthHubProvider.overrideWithValue(hub ?? FakeHealthHub()),
+      reminderServiceProvider.overrideWithValue(
+        reminders ?? FakeReminderService(),
+      ),
       subjectSegmenterProvider.overrideWithValue(segmenter ?? FakeSegmenter()),
     ];
 

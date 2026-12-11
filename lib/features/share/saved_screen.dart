@@ -11,11 +11,13 @@ import 'package:run4share/features/create/creation_draft.dart';
 import 'package:run4share/features/creations/creation_image.dart';
 import 'package:run4share/features/rate/rate_prompt.dart';
 import 'package:run4share/features/rate/rate_sheet.dart';
+import 'package:run4share/features/reminders/reminder_ask_sheet.dart';
 import 'package:run4share/l10n/l10n.dart';
 import 'package:run4share/shared/widgets/buttons.dart';
 
-/// After Save to Photos: the image, where to go next, once the "Help
-/// improve run4share?" sheet, and now and then "Enjoying run4share?".
+/// After Save to Photos: the image, where to go next, and at most one
+/// question: the reminder, "Help improve run4share?" (once each), or now
+/// and then "Enjoying run4share?".
 class SavedScreen extends ConsumerStatefulWidget {
   const SavedScreen({required this.creationId, super.key});
 
@@ -31,8 +33,15 @@ class _SavedScreenState extends ConsumerState<SavedScreen> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (!mounted) return;
-      // One sheet per visit: the analytics question first (once, after
-      // the first save), the rating sheet on later saves.
+      // One sheet per visit: first the reminder (once, when a health
+      // source is connected), then the analytics question (once), then
+      // the rating sheet.
+      if (await shouldAskReminder(ref) && mounted) {
+        await Future<void>.delayed(const Duration(milliseconds: 600));
+        if (mounted) await showReminderAskSheet(context, ref);
+        return;
+      }
+      if (!mounted) return;
       if (await shouldAskAnalytics(ref) && mounted) {
         // Let the screen settle first.
         await Future<void>.delayed(const Duration(milliseconds: 600));

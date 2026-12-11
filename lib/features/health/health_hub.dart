@@ -74,6 +74,15 @@ abstract interface class HealthHub {
 
   Future<List<HubWorkout>> workouts(DateTime from, DateTime to);
 
+  /// Whether workouts can be noticed while run4share is closed (older
+  /// Health Connect versions can't).
+  Future<bool> canBackground();
+
+  Future<bool> hasBackground();
+
+  /// Asks Health Connect to allow it; Apple Health needs nothing more.
+  Future<bool> requestBackground();
+
   /// Gives back the permissions (on disconnect).
   Future<void> revoke();
 }
@@ -183,6 +192,26 @@ class DeviceHealthHub implements HealthHub {
     if (_ios) return true;
     await _ready();
     return await _health.isHealthDataHistoryAuthorized();
+  }
+
+  @override
+  Future<bool> canBackground() async {
+    if (_ios) return true;
+    await _ready();
+    return await _health.isHealthDataInBackgroundAvailable();
+  }
+
+  @override
+  Future<bool> hasBackground() async {
+    if (_ios) return true;
+    await _ready();
+    return await _health.isHealthDataInBackgroundAuthorized();
+  }
+
+  @override
+  Future<bool> requestBackground() async {
+    if (await hasBackground()) return true;
+    return await _health.requestHealthDataInBackgroundAuthorization();
   }
 
   @override

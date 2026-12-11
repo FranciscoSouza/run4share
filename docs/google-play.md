@@ -130,6 +130,9 @@ The expected result is Everyone / PEGI 3.
 | READ_HEART_RATE | Shows average heart rate and the heart-rate chart sticker. |
 | READ_STEPS | The health library returns workouts only together with their step data; steps are not shown or stored separately. |
 | READ_HEALTH_DATA_HISTORY | Lets users make images of workouts older than 30 days. |
+| READ_HEALTH_DATA_IN_BACKGROUND | Optional, off by default: when the user turns on workout reminders, the app notices a new workout and shows one notification on the phone saying it is ready to share. |
+
+**Before the first release with reminders (phase 36):** add the background permission above to the Health Connect declaration, or Google refuses the update. The privacy policy must be public with its *Workout reminders* section first.
 
 Add this line to every reason: *Data is read on the device only, never uploaded, never used for ads.* Google may ask for a short screen recording of the Health Connect flow: connect → workout list → image with route and heart rate.
 

@@ -19,6 +19,20 @@ class FakeHealthHub implements HealthHub {
   int installs = 0;
   int revokes = 0;
 
+  /// Looking in the background: possible, allowed, what's answered.
+  bool background = true;
+  bool backgroundAccess = false;
+  bool grantBackground = true;
+
+  @override
+  Future<bool> canBackground() async => background;
+
+  @override
+  Future<bool> hasBackground() async => backgroundAccess;
+
+  @override
+  Future<bool> requestBackground() async => backgroundAccess = grantBackground;
+
   @override
   Future<HubStatus> status() async => hubStatus;
 

@@ -16,6 +16,7 @@ import 'package:run4share/features/onboarding/onboarding.dart';
 import 'package:run4share/features/photos/photo_library.dart';
 import 'package:run4share/features/privacy/route_privacy.dart';
 import 'package:run4share/features/pro/pro.dart';
+import 'package:run4share/features/reminders/reminders.dart';
 import 'package:run4share/features/settings/language.dart';
 import 'package:run4share/features/settings/units.dart';
 import 'package:run4share/features/strava/strava_session_store.dart';
@@ -37,6 +38,7 @@ Future<void> main() async {
   final language = savedLanguage(await db.readPreference(languagePreference));
   final pro = await db.readPreference(proPreference) == 'true';
   final healthConnect = await HealthConnectSync.wasConnected(db);
+  final reminders = await db.readPreference(remindersPreference) == 'true';
   final pretendPro = labVisible && await SecureLabStore().readPretendPro();
   // Photo copies no creation uses (picked, never saved): a one-off sweep.
   unawaited(
@@ -72,6 +74,7 @@ Future<void> main() async {
         languageAtLaunchProvider.overrideWithValue(language),
         proAtLaunchProvider.overrideWithValue(pro),
         healthConnectAtLaunchProvider.overrideWithValue(healthConnect),
+        remindersAtLaunchProvider.overrideWithValue(reminders),
         pretendProAtLaunchProvider.overrideWithValue(pretendPro),
         onboardingDoneAtLaunchProvider.overrideWithValue(onboardingDone),
         analyticsProvider.overrideWithValue(analytics),

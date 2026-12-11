@@ -32,12 +32,29 @@ class MainActivity : FlutterFragmentActivity() {
 
     private var videoExporter: VideoExporter? = null
     private var subjectFinder: SubjectFinder? = null
+    private var reminder: WorkoutReminder? = null
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        reminder?.onNewIntent(intent)
+    }
+
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<out String>,
+        grantResults: IntArray,
+    ) {
+        if (reminder?.answered(requestCode) == true) return
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+    }
 
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
         videoExporter?.close()
         videoExporter = null
         subjectFinder?.close()
         subjectFinder = null
+        reminder?.close()
+        reminder = null
         super.cleanUpFlutterEngine(flutterEngine)
     }
 
@@ -51,6 +68,7 @@ class MainActivity : FlutterFragmentActivity() {
             applicationContext,
             flutterEngine.dartExecutor.binaryMessenger,
         )
+        reminder = WorkoutReminder(this, flutterEngine.dartExecutor.binaryMessenger)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, CHANNEL)
             .setMethodCallHandler { call, result ->
                 when (call.method) {

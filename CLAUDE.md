@@ -1084,7 +1084,7 @@ iPhone (11 Dec 2026).
 - `PREVIEW_ONLY=id,id` on the video and template sheet previews.
 
 **Phase 35 status (map video):** code done, on `phase-33-privacy-fixes`
-too, not committed (11 Dec 2026).
+too, not committed; Francisco approved it on their iPhone (11 Dec 2026).
 - The route draws itself while the figures count and the splits grow:
   `lib/features/map_video/`. Side map or Big map, 6 / 10 / 15 s, 9:16, no
   sound. Route only: real streets wait for a later update.
@@ -1105,6 +1105,33 @@ too, not committed (11 Dec 2026).
 - `tool/preview/map_preview_test.dart` renders the looks,
   `map_screens_preview_test.dart` the screens; `tool/video/device_check.dart`
   with `MAP_ONLY=true` makes two real files.
+- Uncommitted work by phase, as git trees for separate commits: 33
+  `1a7ee586`, 33 + 34 `d3294721`, 33 + 34 + 35 `5b25adda`.
+
+**Phase 36 status (reminders):** code done, on `phase-33-privacy-fixes`
+too, not committed (11 Dec 2026); not confirmed on a phone yet.
+- "Your 10.02 km morning run is ready to share.": one notification per new
+  Apple Health / Health Connect workout, made on the phone, no server, no
+  plugin. `lib/features/reminders/`, channel `run4share/reminder`
+  (`WorkoutReminder.swift`, `WorkoutReminder.kt`). Strava later.
+- Off by default. Asked once on the Saved screen, only with a health source
+  connected; then the analytics question waits for a later save. Switch:
+  Settings › Preferences › Workout reminders (connects the source first).
+- The sentences (5 sports x 5 parts of the day, with and without distance)
+  are written by Dart in the app's language and kept by the phone's side.
+  Only workouts finished after turning it on, at most a day old, not already
+  synced (`seen`), and never while the app is on screen.
+- A tap does what tapping the workout's card does: syncs if needed, then the
+  photo picker.
+- iPhone: `HKObserverQuery` + background delivery (entitlement). iOS 27 wakes
+  the app only with Background App Refresh on; when it's off the app says so.
+  Simulators never wake the app ("unsupported platform"), so only a real
+  phone can prove that part.
+- Android: a WorkManager job every 15 minutes at the soonest; needs
+  `READ_HEALTH_DATA_IN_BACKGROUND` and `POST_NOTIFICATIONS`, asked after the
+  yes. Add the first to Play's Health Connect declaration before release
+  (`docs/google-play.md`).
+- `tool/reminders/device_check.dart` saves a run to try it in a simulator.
 
 ## Decisions already taken (do not reopen without asking)
 

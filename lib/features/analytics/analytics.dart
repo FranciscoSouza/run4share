@@ -37,6 +37,8 @@ enum AnalyticsEvent {
   depth,
   routeOpen,
   routePrivacy,
+  reminder,
+  reminderOpen,
   editorUndo,
   contactOpen,
   sportFilter,

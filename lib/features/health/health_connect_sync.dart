@@ -8,6 +8,8 @@ import 'package:run4share/data/activity_repository.dart';
 import 'package:run4share/data/database.dart';
 import 'package:run4share/features/analytics/analytics.dart';
 import 'package:run4share/features/health/health_hub.dart';
+import 'package:run4share/features/reminders/reminder_service.dart';
+import 'package:run4share/features/reminders/reminders.dart';
 
 enum HubFailure { notInstalled, updateRequired, denied }
 
@@ -160,6 +162,7 @@ class HealthConnectSync extends Notifier<HubState> {
       final workouts = await _hub.workouts(from, now);
       final repo = ref.read(activityRepositoryProvider);
       await repo.upsertHub(workouts, source: source);
+      await _markSeen(workouts);
       await _db.writePreference(_lastSyncedKey, now.toIso8601String());
       state = state.copyWith(
         syncing: false,
@@ -180,7 +183,22 @@ class HealthConnectSync extends Notifier<HubState> {
     return _forget(revoke: true);
   }
 
+  /// Workouts already in the app need no reminder.
+  Future<void> _markSeen(List<HubWorkout> workouts) async {
+    if (!ref.read(remindersProvider)) return;
+    final recent = _now().toUtc().subtract(overlap);
+    try {
+      await ref.read(reminderServiceProvider).seen([
+        for (final w in workouts)
+          if (w.startUtc.isAfter(recent)) w.id,
+      ]);
+    } on Object catch (error) {
+      debugPrint('Reminder: $error');
+    }
+  }
+
   Future<void> _forget({required bool revoke}) async {
+    await ref.read(remindersProvider.notifier).sourceGone();
     if (revoke) await _hub.revoke();
     await ref.read(activityRepositoryProvider).deleteSource(source);
     await _db.writePreference(_connectedKey, null);

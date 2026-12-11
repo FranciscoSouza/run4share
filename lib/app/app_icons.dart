@@ -60,6 +60,7 @@ abstract final class AppIcons {
   static const IconData invite = LucideIcons.userPlus;
   static const IconData shield = LucideIcons.shield;
   static const IconData home = LucideIcons.house;
+  static const IconData bell = LucideIcons.bell;
   static const IconData mail = LucideIcons.mail;
   static const IconData flask = LucideIcons.flaskConical;
   static const IconData run = LucideIcons.footprints;

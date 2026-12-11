@@ -3,6 +3,7 @@ import 'package:run4share/app/material.dart';
 import 'package:run4share/app/router.dart';
 import 'package:run4share/app/theme/app_theme.dart';
 import 'package:run4share/features/analytics/user_properties.dart';
+import 'package:run4share/features/reminders/reminders.dart';
 import 'package:run4share/features/settings/language.dart';
 import 'package:run4share/l10n/app_localizations.dart';
 
@@ -15,7 +16,9 @@ class App extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    ref.watch(analyticsUserPropertiesProvider);
+    ref
+      ..watch(analyticsUserPropertiesProvider)
+      ..watch(reminderOpenerProvider);
     return MaterialApp.router(
       onGenerateTitle: (context) => AppLocalizations.of(context).appName,
       debugShowCheckedModeBanner: false,

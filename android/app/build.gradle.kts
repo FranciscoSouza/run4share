@@ -83,6 +83,10 @@ dependencies {
     implementation("androidx.media3:media3-common:$media3")
     implementation("androidx.media3:media3-effect:$media3")
     implementation("androidx.media3:media3-transformer:$media3")
+    // Reminders (WorkoutReminder.kt): the job that looks for new workouts,
+    // and Health Connect at the health plugin's version.
+    implementation("androidx.work:work-runtime-ktx:2.10.5")
+    implementation("androidx.health.connect:connect-client:1.2.0-alpha02")
     // Depth's cut-outs (SubjectFinder.kt). Google Play services brings the
     // model, so the app doesn't grow.
     implementation("com.google.android.gms:play-services-mlkit-subject-segmentation:16.0.0-beta1")

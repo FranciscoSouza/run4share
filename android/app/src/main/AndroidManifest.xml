@@ -29,6 +29,10 @@
     <!-- Read by the health plugin alongside each workout; without it no workouts come back. -->
     <uses-permission android:name="android.permission.health.READ_STEPS"/>
     <uses-permission android:name="android.permission.health.READ_HEALTH_DATA_HISTORY"/>
+    <!-- Reminders (phase 36), both asked only after a yes: noticing a new
+         workout while the app is closed, and the notification. -->
+    <uses-permission android:name="android.permission.health.READ_HEALTH_DATA_IN_BACKGROUND"/>
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <!-- Saving images to Photos (gal) on Android 9 and older. -->
     <uses-permission
         android:name="android.permission.WRITE_EXTERNAL_STORAGE"

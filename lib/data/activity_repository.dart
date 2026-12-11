@@ -287,6 +287,14 @@ class ActivityRepository {
         }
       });
 
+  /// The activity copied from [source] under its own ID there, if any.
+  Future<Activity?> bySourceId(ActivitySource source, String sourceId) =>
+      (_db.select(_table)
+            ..where(
+              (a) => a.source.equalsValue(source) & a.sourceId.equals(sourceId),
+            ))
+          .getSingleOrNull();
+
   /// Removes every activity from [source], e.g. on Strava disconnect.
   Future<void> deleteSource(ActivitySource source) =>
       (_db.delete(_table)..where((a) => a.source.equalsValue(source))).go();

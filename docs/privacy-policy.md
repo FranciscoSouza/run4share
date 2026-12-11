@@ -7,7 +7,7 @@
 > it before release. Update it whenever the app starts doing something
 > new with data.
 
-_Last updated: 10 December 2026 (version 2.0: optional usage and crash
+_Last updated: 11 December 2026 (version 2.0: optional usage and crash
 reports)_
 
 run4share turns your workouts into images you can share. This page
@@ -153,6 +153,18 @@ run4share's own storage; it is never sent anywhere, and never used for
 advertising. When you disconnect in Settings, run4share removes those
 workouts from its storage. To stop run4share reading Apple Health, use
 the Health app: Profile › Apps › run4share.
+
+## Workout reminders
+
+Reminders are off until you turn them on, after making a post or in
+Settings. While they are on, your phone looks in Health Connect or Apple
+Health for new workouts, also when run4share is closed, and shows one
+notification for each, with the kind of workout, the part of the day and
+the distance. On Android this needs one more Health Connect permission:
+reading data in the background. All of it happens on your phone: the
+notifications don't come from a server and nothing is sent anywhere. They
+can show on your lock screen, as your phone's notification settings allow.
+Turn them off any time in Settings.
 
 ## Purchases
 

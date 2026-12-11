@@ -857,7 +857,13 @@
   "videoMotionCloudsTip": "How to use it: drag your stats over a bright part of the video. It works best next to something darker, like blue sky or trees.",
   "editorSceneFigures": "In the scene",
   "editorMotionPhoto": "Your photo becomes a {seconds}-second video.",
-  "@editorMotionPhoto": {"placeholders": {"seconds": {"type": "int"}}},
+  "@editorMotionPhoto": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
   "editorMotionScene": "For the themes and stickers you add. The scene already moves.",
   "editorProVideoTitle": "Pro on this video",
   "editorProVideoBody": "Some of what's on this video is Pro: a theme, sticker, effect, surface, depth or motion. Unlock Pro to share it, or remove them to share it free.",
@@ -928,7 +934,13 @@
   "depthColourPop": "Colour pop",
   "depthColourPopHint": "Photo in black and white, you in colour",
   "depthColourPopEffect": "{effect} on the photo, not on you",
-  "@depthColourPopEffect": {"placeholders": {"effect": {"type": "String"}}},
+  "@depthColourPopEffect": {
+    "placeholders": {
+      "effect": {
+        "type": "String"
+      }
+    }
+  },
   "depthFinding": "Finding you in the photo…",
   "depthNotFound": "We couldn’t find a person or object in this photo.",
   "depthPaint": "Paint the subject yourself",
@@ -959,7 +971,13 @@
   "routeHideWhy": "Many workouts start at home. A route posted in public can show strangers where you live. This hides the parts near your start and finish. Your distance and time stay the same.",
   "routeAskTitle": "Your route can show where you live",
   "routeAskBody": "We can hide the parts within {distance} of your start and finish. You can change this at any time in Settings.",
-  "@routeAskBody": {"placeholders": {"distance": {"type": "String"}}},
+  "@routeAskBody": {
+    "placeholders": {
+      "distance": {
+        "type": "String"
+      }
+    }
+  },
   "routeAskWhole": "Whole route",
   "routeAskHidden": "Ends hidden",
   "routeAskHide": "Hide start and end",
@@ -971,7 +989,13 @@
   "contactSubject": "run4share feedback",
   "contactPrompt": "Tell us what happened or what you would like to see:",
   "contactCopied": "{email} copied",
-  "@contactCopied": {"placeholders": {"email": {"type": "String"}}},
+  "@contactCopied": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
   "proBenefitTemplates": "Every video and photo template",
   "proBenefitData": "Charts, splits, shoe and route styles",
   "proBenefitTools": "Motion, Surface and Depth",
@@ -993,5 +1017,59 @@
   "mapProBody": "Photos, pictures and the big map are Pro. Unlock Pro to share this video, or share the side map on a colour for free.",
   "mapProFree": "Use the free style",
   "proBenefitMap": "Map videos on photos, and the big map",
-  "@mapSeconds": {"placeholders": {"count": {"type": "int"}}}
+  "@mapSeconds": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reminderAskTitle": "Want a nudge after your next workout?",
+  "reminderAskBody": "We’ll tell you when it’s ready to share. One message per workout, nothing else.",
+  "reminderAskYes": "Yes, let me know",
+  "reminderAskNo": "Not now",
+  "reminderTitle": "Workout reminders",
+  "reminderSubtitle": "When a new workout from {source} is ready to share",
+  "@reminderSubtitle": {
+    "placeholders": {
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderOn": "You’ll hear from us after your next workout.",
+  "reminderNotificationsOff": "Notifications are off for run4share.",
+  "reminderBackgroundOff": "Allow Health Connect access in the background to get reminders.",
+  "reminderOpenSettings": "Open Settings",
+  "reminderMorning": "morning",
+  "reminderLunch": "lunch",
+  "reminderAfternoon": "afternoon",
+  "reminderEvening": "evening",
+  "reminderNight": "night",
+  "reminderWithDistance": "{sport, select, run{Your {distance} {part} run is ready to share.} ride{Your {distance} {part} ride is ready to share.} hike{Your {distance} {part} hike is ready to share.} walk{Your {distance} {part} walk is ready to share.} other{Your {distance} {part} workout is ready to share.}}",
+  "@reminderWithDistance": {
+    "placeholders": {
+      "sport": {
+        "type": "String"
+      },
+      "part": {
+        "type": "String"
+      },
+      "distance": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderPlain": "{sport, select, run{Your {part} run is ready to share.} ride{Your {part} ride is ready to share.} hike{Your {part} hike is ready to share.} walk{Your {part} walk is ready to share.} other{Your {part} workout is ready to share.}}",
+  "@reminderPlain": {
+    "placeholders": {
+      "sport": {
+        "type": "String"
+      },
+      "part": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderRefreshOff": "One more step: turn on Background App Refresh, so reminders can reach you."
 }

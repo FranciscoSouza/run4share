@@ -1,5 +1,6 @@
 import Flutter
 import UIKit
+import UserNotifications
 
 @main
 @objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
@@ -9,7 +10,24 @@ import UIKit
     _ application: UIApplication,
     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
   ) -> Bool {
+    // Both before launching ends: iOS may be starting the app for a tapped
+    // notification, or in the background for a new workout.
+    UNUserNotificationCenter.current().delegate = self
+    WorkoutReminder.shared.watch()
     return super.application(application, didFinishLaunchingWithOptions: launchOptions)
+  }
+
+  override func userNotificationCenter(
+    _ center: UNUserNotificationCenter,
+    didReceive response: UNNotificationResponse,
+    withCompletionHandler completionHandler: @escaping () -> Void
+  ) {
+    if WorkoutReminder.shared.tapped(response) {
+      completionHandler()
+    } else {
+      super.userNotificationCenter(
+        center, didReceive: response, withCompletionHandler: completionHandler)
+    }
   }
 
   func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
@@ -17,6 +35,7 @@ import UIKit
     guard let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "Run4shareSystem")
     else { return }
     videoChannel = VideoChannel(messenger: registrar.messenger())
+    WorkoutReminder.shared.attach(registrar.messenger())
     let subjects = FlutterMethodChannel(
       name: "run4share/subject",
       binaryMessenger: registrar.messenger()

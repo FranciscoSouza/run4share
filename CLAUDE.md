@@ -1174,7 +1174,8 @@ https://claude.ai/artifact/P2ySHQcr4ai5tPFxDohBsP.
 - `tool/preview/create_preview_test.dart` renders the screens.
 
 **Galaxy check of phases 33–37 (11 Dec 2026):** by Claude over USB, release
-build over 1.0.1 (data kept). Francisco hasn't tried it there yet.
+build over 1.0.1 (data kept). Francisco confirmed it on the Galaxy
+(11 Dec 2026).
 - Found: the Android release app crashed on opening. WorkManager opens its
   Room database by reflection and R8 (AGP 9) removed the constructor; rule in
   `android/app/proguard-rules.pro`. Debug builds and tests don't show this:

@@ -2,7 +2,8 @@
 // check. Not part of the suite:
 // flutter test tool/preview/video_preview_test.dart
 // PREVIEW_LANG (en), PREVIEW_UNITS (km or mi), PREVIEW_LONG=1 for long
-// figures, PREVIEW_FIGURES=0 for the scenes alone, PREVIEW_DIR (build/preview).
+// figures, PREVIEW_FIGURES=0 for the scenes alone,
+// PREVIEW_ONLY=id,id for some, PREVIEW_DIR (build/preview).
 import 'dart:io';
 import 'dart:ui' as ui;
 
@@ -38,7 +39,12 @@ void main() {
       const perRow = 8;
       final recorder = ui.PictureRecorder();
       final canvas = Canvas(recorder);
-      for (final (x, template) in videoTemplates.indexed) {
+      final only = env['PREVIEW_ONLY']?.split(',');
+      final shown = [
+        for (final t in videoTemplates)
+          if (only == null || only.contains(t.id)) t,
+      ];
+      for (final (x, template) in shown.indexed) {
         var activity = sampleActivityFor(template.sport, name: 'Sample');
         if (env['PREVIEW_LONG'] == '1') {
           activity = activity.copyWith(
@@ -71,7 +77,7 @@ void main() {
       }
       final image = await recorder.endRecording().toImage(
             (perRow * (size.width + 6)).round(),
-            ((videoTemplates.length / perRow).ceil() *
+            ((shown.length / perRow).ceil() *
                     moments.length *
                     (size.height + 6))
                 .round(),

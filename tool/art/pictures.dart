@@ -6,11 +6,14 @@ import 'package:run4share/features/create/creation_draft.dart';
 import 'package:run4share/features/editor/sticker_theme.dart';
 import 'package:run4share/features/video/scene_canvas.dart';
 import 'package:run4share/features/video/scene_kit.dart';
+import 'package:run4share/features/video/scenes_gear.dart';
+import 'package:run4share/features/video/scenes_pets.dart';
 
-import 'scenes_gear.dart';
-import 'scenes_pets.dart';
+import '../video/drafts/scenes_player.dart';
 
-// Draft template pictures for approval (Dec 2026), 360 x 640 units.
+// The pet and gear template pictures (Dec 2026), 360 x 640 units, turned
+// into assets/templates/*.jpg by make_pictures_test.dart. Mixtape waits for
+// Francisco's yes.
 
 typedef Picture = ({
   StoryTemplate template,
@@ -155,20 +158,26 @@ void _catNap(SceneCanvas c) {
       fur,
     )
     ..line(
-        'M124 404Q130 422 124 438M148 406Q156 424 151 442M172 416Q180 430 177 446',
-        dark,
-        7)
+      'M124 404Q130 422 124 438M148 406Q156 424 151 442M172 416Q180 430 177 446',
+      dark,
+      7,
+    )
     ..line('M204 474Q170 490 104 478', dark, 17)
     ..line('M118 480L102 477', cream, 15)
     ..path('M46 432L42 394L70 414Z M98 418L118 392L118 432Z', fur)
-    ..path('M51 424L49 405L63 415Z M103 417L113 403L113 424Z',
-        const Color(0xFFFF9FA8))
+    ..path(
+      'M51 424L49 405L63 415Z M103 417L113 403L113 424Z',
+      const Color(0xFFFF9FA8),
+    )
     ..ellipse(82, 446, 44, 34, fur)
     ..path('M74 414L78 426L83 413L88 426L92 414Q83 408 74 414Z', dark)
     ..path('M62 460Q82 448 102 460Q98 478 82 478Q66 478 62 460Z', cream)
     ..path('M77 455H87L82 461Z', const Color(0xFFD94A6A))
-    ..line('M56 444Q64 452 72 444M92 444Q100 452 108 444',
-        const Color(0xFF5A2A12), 3)
+    ..line(
+      'M56 444Q64 452 72 444M92 444Q100 452 108 444',
+      const Color(0xFF5A2A12),
+      3,
+    )
     ..line('M58 460L34 458M58 466L36 470', const Color(0x99FFFFFF), 1.6);
   for (final (x, y, k) in const [
     (136.0, 372.0, 1.0),
@@ -203,8 +212,14 @@ void _hiddenLion(SceneCanvas c) {
         scaleX: k,
       );
   for (var i = 0; i < 7; i++) {
-    leaf(-10 + i * 62.0, 470, -34 + i * 11.0, 0.95, const Color(0xFF0F6B55),
-        const Color(0xFF0C5A49));
+    leaf(
+      -10 + i * 62.0,
+      470,
+      -34 + i * 11.0,
+      0.95,
+      const Color(0xFF0F6B55),
+      const Color(0xFF0C5A49),
+    );
   }
   c.group(() => lion(c), x: 180, y: 452, scaleX: 0.98);
   for (final (x, turn, k, i) in const [
@@ -245,8 +260,10 @@ void _muddyPaws(SceneCanvas c) {
     final x = right ? 306 + noise(i) * 50 : noise(i) * 58;
     final y = noise(i + 20) * 640;
     c.group(
-      () => c.path('M0 0Q-9 -14 0 -30Q9 -14 0 0Z M2 0Q10 -14 26 -18Q16 0 2 0Z',
-          i % 3 == 0 ? const Color(0xFF74A552) : const Color(0xFF5F9246)),
+      () => c.path(
+        'M0 0Q-9 -14 0 -30Q9 -14 0 0Z M2 0Q10 -14 26 -18Q16 0 2 0Z',
+        i % 3 == 0 ? const Color(0xFF74A552) : const Color(0xFF5F9246),
+      ),
       x: x,
       y: y,
       turn: noise(i + 7) * 360,
@@ -297,7 +314,7 @@ void _mixtape(SceneCanvas c) {
   lead(const Color(0xFFFFF8EA), 5, 0);
   for (final (x, y, turn) in const [
     (328.0, 462.0, 20.0),
-    (336.0, 530.0, -14.0)
+    (336.0, 530.0, -14.0),
   ]) {
     c.group(
       () => c
@@ -355,8 +372,10 @@ void _song(SceneCanvas c) {
 void _raceKit(SceneCanvas c) {
   c.rect(0, 0, 360, 640, const Color(0xFF12828C));
   for (var i = -8; i < 16; i++) {
-    c.path('M${i * 48} 640L${i * 48 + 320} 0h22L${i * 48 + 22} 640Z',
-        const Color(0xFF17919B));
+    c.path(
+      'M${i * 48} 640L${i * 48 + 320} 0h22L${i * 48 + 22} 640Z',
+      const Color(0xFF17919B),
+    );
   }
   c
     ..ellipse(112, 402, 96, 10, const Color(0x33042A30))
@@ -482,8 +501,10 @@ void _heavyMetal(SceneCanvas c) {
     ..circle(180, 468, 66, const Color(0xFFFFC93C))
     ..line('M148 458Q158 446 168 458M192 458Q202 446 212 458', iron, 6)
     ..path('M152 478H208Q204 508 180 508Q156 508 152 478Z', iron)
-    ..path('M166 500Q180 490 194 500Q188 508 180 508Q172 508 166 500Z',
-        const Color(0xFFFF5D8F));
+    ..path(
+      'M166 500Q180 490 194 500Q188 508 180 508Q172 508 166 500Z',
+      const Color(0xFFFF5D8F),
+    );
   c.stroke(
     Path()
       ..moveTo(76, 452)
@@ -553,7 +574,6 @@ const List<Picture> draftPictures = [
       colours: _none,
       sport: SportKind.hike,
       position: Offset(0.5, 0.13),
-      extras: [],
     ),
     paint: _hiddenLion,
   ),

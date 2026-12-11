@@ -6,9 +6,9 @@ import 'package:run4share/features/video/scene_canvas.dart';
 import 'package:run4share/features/video/scene_kit.dart';
 import 'package:run4share/features/video/scene_stats.dart';
 
-// Drafts for approval (Dec 2026): animals. Drawn by run4share.
+// Animals (Dec 2026).
 
-const _row = [Metric.time, Metric.rate, Metric.heartRate];
+const List<Metric> _row = [Metric.time, Metric.rate, Metric.heartRate];
 
 Path _oval(double x, double y, double rx, double ry) => Path()
   ..addOval(
@@ -72,8 +72,10 @@ void dog(
       ..line('M139 -146Q150 -138 144 -126', Colors.white, 2.4);
   } else {
     c
-      ..path('M112 -134Q126 -126 140 -136L136 -112Q126 -102 118 -114Z',
-          const Color(0xFFF0707A))
+      ..path(
+        'M112 -134Q126 -126 140 -136L136 -112Q126 -102 118 -114Z',
+        const Color(0xFFF0707A),
+      )
       ..line('M106 -139Q126 -130 144 -140', ink, 3);
   }
   c.group(
@@ -116,7 +118,12 @@ void paintFetch(SceneCanvas c, double t, SceneStats s) {
   c.rect(0, 436, 360, 204, const Color(0xFF8CCB5E));
   for (var i = 0; i < 3; i++) {
     _parkTree(
-        c, wrap(40 + i * 190.0, 78, 570), 470, 1.15, const Color(0xFF3F9A55));
+      c,
+      wrap(40 + i * 190.0, 78, 570),
+      470,
+      1.15,
+      const Color(0xFF3F9A55),
+    );
   }
   c
     ..path('M0 500Q180 478 360 500V640H0Z', const Color(0xFFF3D9A4))
@@ -153,7 +160,7 @@ void paintFetch(SceneCanvas c, double t, SceneStats s) {
     );
   if (!held) {
     final to = span(t, 3.1, caught);
-    final hop = (math.sin(t * 4.6)).abs();
+    final hop = math.sin(t * 4.6).abs();
     final x = lerp(322, 282, to);
     final y = lerp(556 - hop * 96, 352, easeInOut(to));
     c
@@ -290,6 +297,14 @@ void paintOnTop(SceneCanvas c, double t, SceneStats s) {
     y: mugY,
     turn: fall * 260,
   );
+  // With a theme instead of the number, the cat still needs a seat.
+  if (!c.figures) {
+    c
+      ..rect(112, top + 18, 10, 26, const Color(0xFF8F2F4A), r: 3)
+      ..rect(262, top + 18, 10, 26, const Color(0xFF8F2F4A), r: 3)
+      ..rect(84, top, 216, 20, const Color(0xFFFFD27A), r: 5)
+      ..rect(84, top + 13, 216, 7, const Color(0xFFE0A94E), r: 3);
+  }
   figure(
     c,
     top + 100,
@@ -412,10 +427,15 @@ void savannah(SceneCanvas c, double t) {
   for (final (x, y, k) in const [(38.0, 478.0, 1.0), (330.0, 470.0, 0.8)]) {
     c.group(
       () => c
-        ..line('M0 0Q-4 -40 4 -74M1 -44Q-16 -62 -28 -72M2 -52Q18 -66 32 -74',
-            const Color(0xFF8A2F25), 6)
-        ..path('M-58 -72Q-40 -98 4 -94Q50 -98 62 -74Q0 -82 -58 -72Z',
-            const Color(0xFF8A2F25)),
+        ..line(
+          'M0 0Q-4 -40 4 -74M1 -44Q-16 -62 -28 -72M2 -52Q18 -66 32 -74',
+          const Color(0xFF8A2F25),
+          6,
+        )
+        ..path(
+          'M-58 -72Q-40 -98 4 -94Q50 -98 62 -74Q0 -82 -58 -72Z',
+          const Color(0xFF8A2F25),
+        ),
       x: x,
       y: y,
       scaleX: k,

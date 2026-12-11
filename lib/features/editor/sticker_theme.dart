@@ -293,6 +293,13 @@ const templatePhotos = <String>{
   'hyrox',
   'iron-gym',
   'cardio-room',
+  'good-dog',
+  'cat-nap',
+  'hidden-lion',
+  'muddy-paws',
+  'race-kit',
+  'gel-wall',
+  'heavy-metal',
 };
 
 /// The asset path of a picture in [templatePhotos].
@@ -373,9 +380,9 @@ class StoryTemplate {
       ];
 }
 
-/// The catalogue: the nine featured ones in carousel order (Gym Hour and
-/// Studio Flow, for workouts without distance, Dec 2026), then the
-/// four free ones (docs/home_templates.md). Positions suit each picture
+/// The catalogue: the ten featured ones in carousel order (Gym Hour and
+/// Studio Flow, for workouts without distance, Dec 2026), pets and gear,
+/// then the four free ones (docs/home_templates.md). Positions suit each picture
 /// (docs/illustrations.md): stickers on sky or plain ground, clear of
 /// busy middles and banners.
 const storyTemplates = <StoryTemplate>[
@@ -412,6 +419,18 @@ const storyTemplates = <StoryTemplate>[
         center: Offset(0.5, 0.86),
       ),
     ],
+  ),
+  StoryTemplate(
+    id: 'good-dog',
+    name: 'Good Dog',
+    themeId: 'big-distance',
+    format: ShareFormat.story,
+    morePictures: ['muddy-paws', 'garden-stroll'],
+    colours: [Color(0xFF5FACDB), Color(0xFF7DB36B), Color(0xFF3F7A4A)],
+    sport: SportKind.walk,
+    position: Offset(0.5, 0.19),
+    // Free (Francisco, 10 Dec 2026).
+    featured: true,
   ),
   StoryTemplate(
     id: 'summit-day',
@@ -531,6 +550,69 @@ const storyTemplates = <StoryTemplate>[
         scale: 0.9,
       ),
     ],
+  ),
+  // Pets and gear (10 Dec 2026).
+  StoryTemplate(
+    id: 'cat-nap',
+    name: 'Cat Nap',
+    themeId: 'day-ticket',
+    format: ShareFormat.story,
+    morePictures: ['good-dog', 'run-receipt'],
+    colours: [Color(0xFFF4DDBC), Color(0xFFF2B97A), Color(0xFF8A6A55)],
+    position: Offset(0.5, 0.16),
+  ),
+  StoryTemplate(
+    id: 'hidden-lion',
+    name: 'Hidden Lion',
+    themeId: 'inline-top',
+    format: ShareFormat.story,
+    morePictures: ['desert-canyon', 'autumn-trail'],
+    colours: [Color(0xFFF6B04C), Color(0xFFE07A3A), Color(0xFF8A4A22)],
+    sport: SportKind.hike,
+    position: Offset(0.5, 0.13),
+    proOnly: true,
+  ),
+  StoryTemplate(
+    id: 'muddy-paws',
+    name: 'Muddy Paws',
+    themeId: 'big-distance',
+    format: ShareFormat.story,
+    morePictures: ['good-dog', 'garden-stroll'],
+    colours: [Color(0xFFC9A27A), Color(0xFFA87B52), Color(0xFF6E4A2A)],
+    sport: SportKind.walk,
+    position: Offset(0.5, 0.15),
+    style: StickerStyle(background: 0.3),
+    proOnly: true,
+  ),
+  StoryTemplate(
+    id: 'race-kit',
+    name: 'Race Kit',
+    themeId: 'race-bib',
+    format: ShareFormat.story,
+    morePictures: ['race-day', 'sunrise-half'],
+    colours: [Color(0xFF5FACDB), Color(0xFF2F7FC6), Color(0xFF1D4E89)],
+    position: Offset(0.5, 0.25),
+  ),
+  StoryTemplate(
+    id: 'gel-wall',
+    name: 'Gel Wall',
+    themeId: 'scoreboard',
+    format: ShareFormat.story,
+    morePictures: ['finish-line', 'speed-lane'],
+    colours: [Color(0xFFFF6B4A), Color(0xFFFFC93C), Color(0xFF2FB7AA)],
+    sport: SportKind.ride,
+    position: Offset(0.5, 0.5),
+  ),
+  StoryTemplate(
+    id: 'heavy-metal',
+    name: 'Heavy Metal',
+    themeId: 'big-time',
+    format: ShareFormat.story,
+    morePictures: ['iron-gym', 'gym-hour'],
+    colours: [Color(0xFF3B3533), Color(0xFF4A2C7A), Color(0xFF14161C)],
+    sport: SportKind.workout,
+    position: Offset(0.5, 0.17),
+    proOnly: true,
   ),
   StoryTemplate(
     id: 'story-hero',

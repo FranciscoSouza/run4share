@@ -43,8 +43,14 @@ void main() {
         Directory(Platform.environment['PREVIEW_DIR'] ?? 'build/preview')
           ..createSync(recursive: true);
     const tile = Size(270, 480);
-    const columns = 6;
-    final rows = (storyTemplates.length / columns).ceil();
+    const columns = 7;
+    // PREVIEW_ONLY=id,id for some.
+    final only = Platform.environment['PREVIEW_ONLY']?.split(',');
+    final shown = [
+      for (final t in storyTemplates)
+        if (only == null || only.contains(t.id)) t,
+    ];
+    final rows = (shown.length / columns).ceil();
     final size = Size(
       columns * 270 + (columns + 1) * 10,
       rows * (480 + 30 + 10) + 10,
@@ -69,7 +75,7 @@ void main() {
                 child: Wrap(
                   spacing: 10,
                   children: [
-                    for (final t in storyTemplates)
+                    for (final t in shown)
                       SizedBox(
                         width: tile.width,
                         height: tile.height + 30,

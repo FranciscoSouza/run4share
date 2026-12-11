@@ -1068,6 +1068,21 @@ iPhone (10 Dec 2026).
   when phase 35 ships.
 - `tool/preview/privacy_preview_test.dart` renders these screens.
 
+**Phase 34 status (pet and gear templates):** code done, on
+`phase-33-privacy-fixes` too, not committed; Francisco approved it on their
+iPhone (11 Dec 2026).
+- Videos: Fetch (free), On Top, King of the Savannah, Loud, Cap On, Gel
+  Boost (Pro); scenes in `scenes_pets.dart` and `scenes_gear.dart`. Without
+  the scene's figures the cat sits on a shelf and the gel fills a glass.
+- Pictures: Good Dog (free), Cat Nap, Hidden Lion, Muddy Paws, Race Kit,
+  Gel Wall, Heavy Metal (Pro); drawn by `tool/art/pictures.dart`,
+  `make_pictures_test.dart` writes them.
+- Fetch and Good Dog are in Home's carousel. NEW tags `2.2.0`: a new string,
+  because 2.1.0's tags shipped in 2.0.0 (4).
+- Now Playing and Mixtape wait in `tool/video/drafts/` and
+  `tool/art/pictures.dart` for Francisco's yes on the player.
+- `PREVIEW_ONLY=id,id` on the video and template sheet previews.
+
 ## Decisions already taken (do not reopen without asking)
 
 - Clean start: nothing from `~/development/src/run_sharing` (older

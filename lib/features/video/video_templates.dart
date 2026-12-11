@@ -5,7 +5,9 @@ import 'package:run4share/features/editor/sticker_theme.dart';
 import 'package:run4share/features/video/scene_canvas.dart';
 import 'package:run4share/features/video/scene_stats.dart';
 import 'package:run4share/features/video/scenes.dart';
+import 'package:run4share/features/video/scenes_gear.dart';
 import 'package:run4share/features/video/scenes_hike.dart';
+import 'package:run4share/features/video/scenes_pets.dart';
 import 'package:run4share/features/video/scenes_ride.dart';
 import 'package:run4share/features/video/scenes_run.dart';
 import 'package:run4share/features/video/scenes_walk.dart';
@@ -51,7 +53,8 @@ class VideoTemplate {
   final double markBaseline;
 }
 
-/// Only Above the Clouds and Lift Off are free (Francisco, 8 Dec 2026).
+/// Only Above the Clouds, Lift Off (Francisco, 8 Dec 2026) and Fetch
+/// (10 Dec 2026) are free.
 const videoTemplates = <VideoTemplate>[
   VideoTemplate(
     id: 'above-the-clouds',
@@ -66,6 +69,51 @@ const videoTemplates = <VideoTemplate>[
     sport: SportKind.workout,
     paint: paintLift,
     needs: [Metric.time],
+  ),
+  // Pets and gear (approved by Francisco, 10 Dec 2026); Fetch is free.
+  VideoTemplate(
+    id: 'fetch',
+    name: 'Fetch',
+    sport: SportKind.walk,
+    paint: paintFetch,
+  ),
+  VideoTemplate(
+    id: 'on-top',
+    name: 'On Top',
+    sport: SportKind.run,
+    paint: paintOnTop,
+    markBaseline: 630,
+    pro: true,
+  ),
+  VideoTemplate(
+    id: 'king',
+    name: 'King of the Savannah',
+    sport: SportKind.run,
+    paint: paintKing,
+    pro: true,
+  ),
+  VideoTemplate(
+    id: 'loud',
+    name: 'Loud',
+    sport: SportKind.workout,
+    needs: [Metric.time],
+    paint: paintLoud,
+    markBaseline: 500,
+    pro: true,
+  ),
+  VideoTemplate(
+    id: 'cap-on',
+    name: 'Cap On',
+    sport: SportKind.run,
+    paint: paintCapOn,
+    pro: true,
+  ),
+  VideoTemplate(
+    id: 'gel-boost',
+    name: 'Gel Boost',
+    sport: SportKind.ride,
+    paint: paintGelBoost,
+    pro: true,
   ),
   VideoTemplate(
     id: 'road-to-the-summit',

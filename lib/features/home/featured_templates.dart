@@ -75,15 +75,16 @@ class FeaturedVideo extends FeaturedCard {
 }
 
 /// Videos on Home and the photo template each comes before. One per sport,
-/// plus City Lights (Francisco, 8 Dec 2026: "add one more template"); all
-/// the videos are in See all.
+/// plus City Lights (Francisco, 8 Dec 2026: "add one more template") and
+/// the free new one, Fetch; all the videos are in See all.
 const featuredVideos = {
   0: 'above-the-clouds',
-  2: 'open-road',
-  4: 'lift-off',
-  6: 'road-to-the-summit',
-  7: 'city-lights',
-  8: 'tide-line',
+  1: 'fetch',
+  3: 'open-road',
+  5: 'lift-off',
+  7: 'road-to-the-summit',
+  8: 'city-lights',
+  9: 'tide-line',
 };
 
 /// The carousel's order: a video first, and never two in a row, not even

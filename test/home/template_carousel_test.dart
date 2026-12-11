@@ -62,7 +62,9 @@ void main() {
     for (final (name, what) in const [
       ('Above the Clouds', 'Run · Video'),
       ('Sunrise Half', 'Run · Pace'),
+      ('Fetch', 'Walk · Video'),
       ('Gym Hour', 'Workout · Calories as food'),
+      ('Good Dog', 'Walk'),
       ('Open Road', 'Ride · Video · Pro'),
       ('Summit Day', 'Hike · Elevation · Pro'),
       ('Mountain Climb', 'Ride · Route · Pro'),
@@ -113,8 +115,8 @@ void main() {
         .map((v) => v.playing);
     expect(playing().where((p) => p), hasLength(1));
     expect(tester.hasRunningAnimations, isTrue);
-    // Two cards on, no video is in the centre.
-    for (var i = 0; i < 2; i++) {
+    // Three cards on, no video is in the centre.
+    for (var i = 0; i < 3; i++) {
       await tester.timedDrag(
         carousel(),
         const Offset(-145, 0),
@@ -128,7 +130,7 @@ void main() {
 
   testWidgets('with Pro the what line drops "Pro"', (tester) async {
     await launch(tester, pro: true);
-    for (var i = 0; i < 4; i++) {
+    for (var i = 0; i < 6; i++) {
       await swipe(tester);
     }
     showing('Summit Day', 'Hike · Elevation');
@@ -175,7 +177,7 @@ void main() {
     tester,
   ) async {
     await launch(tester);
-    for (var i = 0; i < 4; i++) {
+    for (var i = 0; i < 6; i++) {
       await swipe(tester);
     }
     await tester.tap(find.bySemanticsLabel(RegExp('^Summit Day, ')).first);
@@ -197,7 +199,7 @@ void main() {
     showing('Sunrise Half', 'Run · Pace');
     await tester.pump(const Duration(seconds: 5));
     await tester.pumpAndSettle();
-    showing('Gym Hour', 'Workout · Calories as food');
+    showing('Fetch', 'Walk · Video');
   });
 
   testWidgets('a touch pauses it for 10 s', (tester) async {

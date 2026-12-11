@@ -47,6 +47,7 @@ void main() {
         'mtb-trail',
         'kettlebell',
         'cardio-room',
+        'muddy-paws',
       }.contains(t.id);
       expect(t.style.background, pale ? 0.3 : 0, reason: t.id);
       expect(t.style.colour, isNull, reason: 'theme colour kept');

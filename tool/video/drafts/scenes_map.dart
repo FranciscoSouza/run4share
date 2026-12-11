@@ -295,8 +295,15 @@ void paintMapVideo(SceneCanvas c, double t, MapLook look) {
       final y = 446.0 + n * 56;
       c
         ..rect(24, y - 25, 3.5, 40, look.accent, r: 2)
-        ..text(36, y, 34, value,
-            align: TextAlign.start, color: look.ink, maxWidth: 84)
+        ..text(
+          36,
+          y,
+          34,
+          value,
+          align: TextAlign.start,
+          color: look.ink,
+          maxWidth: 84,
+        )
         ..text(
           36,
           y + 15,

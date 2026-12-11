@@ -6,11 +6,11 @@ import 'dart:ui' as ui;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:run4share/app/material.dart';
 import 'package:run4share/features/video/scene_canvas.dart';
+import 'package:run4share/features/video/scenes_pets.dart';
 
+import '../../art/pictures.dart';
 import '../../preview/theme_preview_test.dart' show loadPreviewFonts;
-import 'pictures.dart';
 import 'scenes_map.dart';
-import 'scenes_pets.dart';
 
 void _dusk(SceneCanvas c) => draftPictures.first.paint(c);
 
@@ -60,45 +60,49 @@ const looks = [
 void _hills(SceneCanvas c) => savannah(c, 0);
 
 void main() {
-  testWidgets('render the map videos', (tester) async {
-    await tester.runAsync(() async {
-      await loadPreviewFonts();
-      final env = Platform.environment;
-      final out = env['OUT'] ?? 'build/preview';
-      if (env['ONLY'] case final only?) {
-        final look = looks.firstWhere((l) => l.id == only);
-        final file = File('$out/frames.rgba').openSync(mode: FileMode.write);
-        for (var i = 0; i < mapVideoLength * 30; i++) {
-          final recorder = ui.PictureRecorder();
-          final canvas = Canvas(recorder)..scale(1.5);
-          paintMapVideo(SceneCanvas(canvas), i / 30, look);
-          final picture = recorder.endRecording();
-          final image = await picture.toImage(540, 960);
-          file.writeFromSync(
-            (await image.toByteData())!.buffer.asUint8List(),
-          );
-          picture.dispose();
-          image.dispose();
+  testWidgets(
+    'render the map videos',
+    (tester) async {
+      await tester.runAsync(() async {
+        await loadPreviewFonts();
+        final env = Platform.environment;
+        final out = env['OUT'] ?? 'build/preview';
+        if (env['ONLY'] case final only?) {
+          final look = looks.firstWhere((l) => l.id == only);
+          final file = File('$out/frames.rgba').openSync(mode: FileMode.write);
+          for (var i = 0; i < mapVideoLength * 30; i++) {
+            final recorder = ui.PictureRecorder();
+            final canvas = Canvas(recorder)..scale(1.5);
+            paintMapVideo(SceneCanvas(canvas), i / 30, look);
+            final picture = recorder.endRecording();
+            final image = await picture.toImage(540, 960);
+            file.writeFromSync(
+              (await image.toByteData())!.buffer.asUint8List(),
+            );
+            picture.dispose();
+            image.dispose();
+          }
+          file.closeSync();
+          return;
         }
-        file.closeSync();
-        return;
-      }
-      final recorder = ui.PictureRecorder();
-      final canvas = Canvas(recorder);
-      for (final (x, look) in looks.indexed) {
-        for (final (y, t) in const [3.2, 9.6].indexed) {
-          canvas
-            ..save()
-            ..translate(x * 364, y * 644)
-            ..clipRect(const Rect.fromLTWH(0, 0, 360, 640));
-          paintMapVideo(SceneCanvas(canvas), t, look);
-          canvas.restore();
+        final recorder = ui.PictureRecorder();
+        final canvas = Canvas(recorder);
+        for (final (x, look) in looks.indexed) {
+          for (final (y, t) in const [3.2, 9.6].indexed) {
+            canvas
+              ..save()
+              ..translate(x * 364, y * 644)
+              ..clipRect(const Rect.fromLTWH(0, 0, 360, 640));
+            paintMapVideo(SceneCanvas(canvas), t, look);
+            canvas.restore();
+          }
         }
-      }
-      final image =
-          await recorder.endRecording().toImage(looks.length * 364, 1288);
-      final png = await image.toByteData(format: ui.ImageByteFormat.png);
-      File('$out/maps.png').writeAsBytesSync(png!.buffer.asUint8List());
-    });
-  }, timeout: const Timeout(Duration(minutes: 20)));
+        final image =
+            await recorder.endRecording().toImage(looks.length * 364, 1288);
+        final png = await image.toByteData(format: ui.ImageByteFormat.png);
+        File('$out/maps.png').writeAsBytesSync(png!.buffer.asUint8List());
+      });
+    },
+    timeout: const Timeout(Duration(minutes: 20)),
+  );
 }

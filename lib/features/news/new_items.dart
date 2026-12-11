@@ -89,6 +89,21 @@ const newItemVersions = <String, String>{
   'video:round-one': '2.1.0',
   'video:battle-ropes': '2.1.0',
   'video:neon-gym': '2.1.0',
+  // Pets and gear (phase 34). 2.1.0's tags shipped in 2.0.0 (4), so these
+  // have their own version: their 30 days start with them.
+  'template:good-dog': '2.2.0',
+  'template:cat-nap': '2.2.0',
+  'template:hidden-lion': '2.2.0',
+  'template:muddy-paws': '2.2.0',
+  'template:race-kit': '2.2.0',
+  'template:gel-wall': '2.2.0',
+  'template:heavy-metal': '2.2.0',
+  'video:fetch': '2.2.0',
+  'video:on-top': '2.2.0',
+  'video:king': '2.2.0',
+  'video:loud': '2.2.0',
+  'video:cap-on': '2.2.0',
+  'video:gel-boost': '2.2.0',
 };
 
 /// How long an unused item stays NEW.

@@ -13,15 +13,15 @@ import 'package:run4share/features/create/creation_draft.dart';
 import 'package:run4share/features/editor/sticker_data.dart';
 import 'package:run4share/features/editor/story_canvas.dart';
 import 'package:run4share/features/settings/units.dart';
-import 'package:run4share/features/templates/template_samples.dart';
 import 'package:run4share/features/templates/template_info.dart';
+import 'package:run4share/features/templates/template_samples.dart';
 import 'package:run4share/features/video/scene_canvas.dart';
 import 'package:run4share/features/video/scene_kit.dart';
 import 'package:run4share/l10n/app_localizations.dart';
 
 import '../../../test/helpers/pump_app.dart';
+import '../../art/pictures.dart';
 import '../../preview/theme_preview_test.dart' show loadPreviewFonts;
-import 'pictures.dart';
 
 class _Paint extends CustomPainter {
   const _Paint(this.draw);
@@ -78,23 +78,24 @@ void main() {
             home: RepaintBoundary(
               key: key,
               child: Material(
-                  child: StoryCanvas(
-                format: ShareFormat.story,
-                background: CustomPaint(
-                  painter: _Paint(draw),
-                  size: Size.infinite,
-                ),
-                theme: template.theme,
-                data: stickerDataFor(
-                  sampleActivityFor(
-                    template.sport,
-                    name: sportName(l10n, template.sport),
+                child: StoryCanvas(
+                  format: ShareFormat.story,
+                  background: CustomPaint(
+                    painter: _Paint(draw),
+                    size: Size.infinite,
                   ),
-                  format,
+                  theme: template.theme,
+                  data: stickerDataFor(
+                    sampleActivityFor(
+                      template.sport,
+                      name: sportName(l10n, template.sport),
+                    ),
+                    format,
+                  ),
+                  placement: StickerPlacement(center: template.stickerCenter),
+                  style: template.style,
                 ),
-                placement: StickerPlacement(center: template.stickerCenter),
-                style: template.style,
-              )),
+              ),
             ),
           ),
         ),

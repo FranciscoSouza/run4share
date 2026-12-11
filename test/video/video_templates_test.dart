@@ -39,8 +39,8 @@ void main() {
 
   group('catalogue', () {
     test('each has its own ID and a NEW tag; every sport has some', () {
-      expect(videoTemplates, hasLength(29));
-      expect(videoTemplates.map((t) => t.id).toSet(), hasLength(29));
+      expect(videoTemplates, hasLength(35));
+      expect(videoTemplates.map((t) => t.id).toSet(), hasLength(35));
       for (final t in videoTemplates) {
         expect(newItemVersions, contains(videoNewId(t.id)), reason: t.name);
       }
@@ -50,10 +50,10 @@ void main() {
       );
     });
 
-    test('only Above the Clouds and Lift Off are free', () {
+    test('only Above the Clouds, Lift Off and Fetch are free', () {
       expect(
         videoTemplates.where((t) => !t.pro).map((t) => t.id),
-        ['above-the-clouds', 'lift-off'],
+        ['above-the-clouds', 'lift-off', 'fetch'],
       );
     });
 

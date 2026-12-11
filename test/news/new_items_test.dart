@@ -189,9 +189,21 @@ void main() {
       expect(inTile('Sunrise Half', 'PRO'), findsNothing);
       expect(inTile('Summit Day', 'NEW'), findsOneWidget);
       expect(inTile('Summit Day', 'PRO'), findsOneWidget);
-      // Another Pro template still says PRO.
-      expect(inTile('Mountain Climb', 'PRO'), findsOneWidget);
       expect(inGrid('NEW'), findsNWidgets(2));
+      // Another Pro template, further down, still says PRO.
+      await tester.scrollUntilVisible(
+        find.bySemanticsLabel(RegExp('^Mountain Climb, ')),
+        200,
+        scrollable: find
+            .descendant(
+              of: find.byType(TemplatesScreen),
+              matching: find.byWidgetPredicate(
+                (w) => w is Scrollable && w.axis == Axis.vertical,
+              ),
+            )
+            .first,
+      );
+      expect(inTile('Mountain Climb', 'PRO'), findsOneWidget);
     });
   });
 }

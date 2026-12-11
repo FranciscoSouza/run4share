@@ -4,6 +4,7 @@ import 'package:run4share/app/app_shell.dart';
 import 'package:run4share/app/material.dart';
 import 'package:run4share/features/activities/activity_form_screen.dart';
 import 'package:run4share/features/analytics/analytics.dart';
+import 'package:run4share/features/create/create_screen.dart';
 import 'package:run4share/features/create/crop_screen.dart';
 import 'package:run4share/features/create/route_background_screen.dart';
 import 'package:run4share/features/creations/creation_detail_screen.dart';
@@ -30,7 +31,6 @@ import 'package:run4share/features/templates/template_preview_screen.dart';
 import 'package:run4share/features/templates/templates_screen.dart';
 import 'package:run4share/features/video/own_video_finish_screen.dart';
 import 'package:run4share/features/video/own_video_moment_screen.dart';
-import 'package:run4share/features/video/own_video_pick_screen.dart';
 import 'package:run4share/features/video/own_video_stats_screen.dart';
 import 'package:run4share/features/video/video_activity_screen.dart';
 import 'package:run4share/features/video/video_preview_screen.dart';
@@ -73,23 +73,31 @@ abstract final class AppRoutes {
   static String creation(int id) => '/creation/$id';
   static const invite = '/invite';
   static const pro = '/pro';
-  static String template(String id) => '/template/$id';
+  static String template(String id, {int? activityId}) =>
+      '/template/$id${_of(activityId)}';
 
-  /// Every template (Home's See all).
+  /// Every template (Home's See all); with an activity, those it can fill.
   static const templates = '/templates';
+  static String templatesFor(int activityId) => '$templates${_of(activityId)}';
+
+  /// Where every post starts: the workout, then what to make of it. Without
+  /// an activity it takes the newest.
+  static String create({int? activityId}) => '/create${_of(activityId)}';
+
+  static String _of(int? activityId) =>
+      activityId == null ? '' : '?activity=$activityId';
   static String templateActivity(String id) => '/template/$id/activity';
 
   /// The draft as an MP4: a video template, or a photo that moves.
   static const videoShare = '/create/video';
 
   /// A video template, and choosing its activity; then the editor.
-  static String video(String id) => '/video/$id';
+  static String video(String id, {int? activityId}) =>
+      '/video/$id${_of(activityId)}';
   static String videoActivity(String id) => '/video/$id/activity';
 
-  /// The user's own clip with their stats: the activity, the system
-  /// picker, then the steps with the clip in `ownVideoProvider`.
-  static const ownVideo = '/own-video';
-  static String ownVideoPick(int activityId) => '/own-video/pick/$activityId';
+  /// The user's own clip with their stats: the steps after the picker
+  /// ([choosePhoto]), with the clip in `ownVideoProvider`.
   static const ownVideoMoment = '/own-video/moment';
   static const ownVideoStats = '/own-video/stats';
   static const ownVideoFinish = '/own-video/finish';
@@ -111,6 +119,10 @@ String _topPath(RouteMatchList matches) => switch (matches.lastOrNull) {
       _ => matches.fullPath,
     };
 
+/// The workout a page was opened with.
+int? _activityOf(GoRouterState state) =>
+    int.tryParse(state.uri.queryParameters['activity'] ?? '');
+
 final _rootKey = GlobalKey<NavigatorState>(debugLabel: 'root');
 
 /// Two tabs (Activities, My Creations) in a shell, and Settings above it.
@@ -125,7 +137,14 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.templates,
         parentNavigatorKey: _rootKey,
-        builder: (context, state) => const TemplatesScreen(),
+        builder: (context, state) =>
+            TemplatesScreen(activityId: _activityOf(state)),
+      ),
+      GoRoute(
+        path: '/create',
+        parentNavigatorKey: _rootKey,
+        builder: (context, state) =>
+            CreateScreen(activityId: _activityOf(state)),
       ),
       GoRoute(
         path: AppRoutes.onboarding,
@@ -224,8 +243,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/template/:id',
         parentNavigatorKey: _rootKey,
-        builder: (context, state) =>
-            TemplatePreviewScreen(templateId: state.pathParameters['id']!),
+        builder: (context, state) => TemplatePreviewScreen(
+          templateId: state.pathParameters['id']!,
+          activityId: _activityOf(state),
+        ),
         routes: [
           GoRoute(
             path: 'activity',
@@ -235,18 +256,6 @@ final routerProvider = Provider<GoRouter>((ref) {
             ),
           ),
         ],
-      ),
-      GoRoute(
-        path: AppRoutes.ownVideo,
-        parentNavigatorKey: _rootKey,
-        builder: (context, state) => const OwnVideoActivityScreen(),
-      ),
-      GoRoute(
-        path: '/own-video/pick/:activityId',
-        parentNavigatorKey: _rootKey,
-        builder: (context, state) => OwnVideoPickScreen(
-          activityId: int.tryParse(state.pathParameters['activityId']!) ?? 0,
-        ),
       ),
       GoRoute(
         path: AppRoutes.ownVideoMoment,
@@ -281,8 +290,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/video/:id',
         parentNavigatorKey: _rootKey,
-        builder: (context, state) =>
-            VideoPreviewScreen(templateId: state.pathParameters['id']!),
+        builder: (context, state) => VideoPreviewScreen(
+          templateId: state.pathParameters['id']!,
+          activityId: _activityOf(state),
+        ),
         routes: [
           GoRoute(
             path: 'activity',

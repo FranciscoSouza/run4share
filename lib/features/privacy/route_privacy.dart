@@ -8,8 +8,19 @@ import 'package:run4share/data/database.dart';
 /// The choice, as JSON.
 const routePrivacyPreference = 'route.privacy';
 
-/// How much to hide around the start and the finish, in metres.
-const routeHideChoices = [200, 500, 1000];
+/// How much of the line is cut off at each end. A share of the route, not a
+/// distance (Francisco, 11 Dec 2026: circles of fixed metres ate most of a
+/// small map, or all of one run back and forth on one road), so the gap
+/// looks the same on every map.
+enum RouteCut {
+  small(0.03),
+  medium(0.06),
+  large(0.1);
+
+  const RouteCut(this.share);
+
+  final double share;
+}
 
 /// Whether shared routes leave out the parts near the start and the finish,
 /// which often are someone's home (Francisco, 10 Dec 2026: off by default,
@@ -18,7 +29,7 @@ const routeHideChoices = [200, 500, 1000];
 class RoutePrivacy {
   const RoutePrivacy({
     this.hide = false,
-    this.metres = 500,
+    this.cut = RouteCut.medium,
     this.asked = false,
     this.angle = 0,
   });
@@ -27,10 +38,15 @@ class RoutePrivacy {
   factory RoutePrivacy.parse(String? saved) {
     try {
       if (jsonDecode(saved ?? '') case final Map<String, dynamic> json) {
-        final metres = json['metres'];
         return RoutePrivacy(
           hide: json['hide'] == true,
-          metres: routeHideChoices.contains(metres) ? metres as int : 500,
+          cut: RouteCut.values.asNameMap()[json['cut']] ??
+              // Saved by test versions, in metres.
+              switch (json['metres']) {
+                200 => RouteCut.small,
+                1000 => RouteCut.large,
+                _ => RouteCut.medium,
+              },
           asked: json['asked'] == true,
           angle: (json['angle'] as num?)?.toDouble() ?? 0,
         );
@@ -42,31 +58,41 @@ class RoutePrivacy {
   }
 
   final bool hide;
-  final int metres;
+  final RouteCut cut;
 
   /// Answered once, in the sheet or in Settings.
   final bool asked;
 
-  /// Which way the hidden circles are moved off the start and the finish
-  /// (radians), chosen once per phone: see [RouteHole].
+  /// How unevenly the two ends are cut, 0 to 2 pi, chosen once per phone:
+  /// with equal cuts home would be exactly in the middle of a loop's gap.
   final double angle;
+
+  /// Metres cut off the start and the finish of a route of [length] metres.
+  (double, double) cuts(double length) {
+    final each = math.max(_least, length * cut.share);
+    final more = 0.3 * (angle / (2 * math.pi)).clamp(0.0, 1.0);
+    return (each * (1 + more), each * (1.3 - more));
+  }
+
+  /// A short walk hides a street's length anyway.
+  static const _least = 100.0;
 
   String toJson() => jsonEncode({
         'hide': hide,
-        'metres': metres,
+        'cut': cut.name,
         'asked': asked,
         'angle': angle,
       });
 
   RoutePrivacy copyWith({
     bool? hide,
-    int? metres,
+    RouteCut? cut,
     bool? asked,
     double? angle,
   }) =>
       RoutePrivacy(
         hide: hide ?? this.hide,
-        metres: metres ?? this.metres,
+        cut: cut ?? this.cut,
         asked: asked ?? this.asked,
         angle: angle ?? this.angle,
       );
@@ -75,133 +101,61 @@ class RoutePrivacy {
   bool operator ==(Object other) =>
       other is RoutePrivacy &&
       other.hide == hide &&
-      other.metres == metres &&
+      other.cut == cut &&
       other.asked == asked &&
       other.angle == angle;
 
   @override
-  int get hashCode => Object.hash(hide, metres, asked, angle);
-}
-
-/// A hidden circle. Its middle is off the place it hides, so the cut ends of
-/// the line don't point at the front door; it is larger to make up for it,
-/// so everything within [RoutePrivacy.metres] of the place is always covered.
-@immutable
-class RouteHole {
-  RouteHole((double, double) place, RoutePrivacy privacy)
-      : radius = privacy.metres * 1.3,
-        centre = _move(place, privacy.metres * 0.3, privacy.angle);
-
-  final (double, double) centre;
-
-  /// In metres.
-  final double radius;
-
-  bool covers((double, double) point) {
-    final x = (point.$2 - centre.$2) * _metresPerLng(centre.$1);
-    final y = (point.$1 - centre.$1) * _metresPerDegree;
-    return x * x + y * y <= radius * radius;
-  }
-
-  static (double, double) _move(
-    (double, double) place,
-    double metres,
-    double angle,
-  ) =>
-      (
-        place.$1 + metres * math.sin(angle) / _metresPerDegree,
-        place.$2 + metres * math.cos(angle) / _metresPerLng(place.$1),
-      );
+  int get hashCode => Object.hash(hide, cut, asked, angle);
 }
 
 const _metresPerDegree = 111195.0;
 
-double _metresPerLng(double lat) =>
-    _metresPerDegree * math.max(0.01, math.cos(lat * math.pi / 180));
+/// How far along the line each of [points] is, in metres.
+List<double> routeMetres(List<(double, double)> points) {
+  if (points.isEmpty) return const [];
+  final perLng = _metresPerDegree *
+      math.max(0.01, math.cos(points.first.$1 * math.pi / 180));
+  final along = <double>[0];
+  for (var i = 1; i < points.length; i++) {
+    final x = (points[i].$2 - points[i - 1].$2) * perLng;
+    final y = (points[i].$1 - points[i - 1].$1) * _metresPerDegree;
+    along.add(along.last + math.sqrt(x * x + y * y));
+  }
+  return along;
+}
 
-/// The circles hidden on [points].
-List<RouteHole> routeHoles(
-  List<(double, double)> points,
-  RoutePrivacy privacy,
-) =>
-    !privacy.hide || points.isEmpty
-        ? const []
-        : [
-            RouteHole(points.first, privacy),
-            RouteHole(points.last, privacy),
-          ];
-
-/// What's left of [points] to draw: the whole route in one part, or the
-/// parts outside the hidden circles, wherever the route passes through
-/// them, not only at its ends. Empty when nothing is left.
-List<List<(double, double)>> visibleRoute(
+/// What's left of [points] to draw: the whole line, or the line without its
+/// first and last part. The middle always stays, also where it passes the
+/// start again. Empty when too little would be left.
+List<(double, double)> visibleRoute(
   List<(double, double)> points,
   RoutePrivacy privacy,
 ) {
   if (points.length < 2) return const [];
-  final holes = routeHoles(points, privacy);
-  if (holes.isEmpty) return [points];
-  final parts = <List<(double, double)>>[];
-  var part = <(double, double)>[];
-  void close() {
-    if (part.length > 1) parts.add(part);
-    part = [];
+  if (!privacy.hide) return points;
+  final along = routeMetres(points);
+  final length = along.last;
+  final (start, end) = privacy.cuts(length);
+  final last = length - end;
+  if (last - start < length * 0.3 || length <= 0) return const [];
+  (double, double) at(double metres) {
+    var i = 1;
+    while (i < points.length - 1 && along[i] < metres) {
+      i++;
+    }
+    final step = along[i] - along[i - 1];
+    final t = step <= 0 ? 0.0 : (metres - along[i - 1]) / step;
+    final (a, b) = (points[i - 1], points[i]);
+    return (a.$1 + (b.$1 - a.$1) * t, a.$2 + (b.$2 - a.$2) * t);
   }
 
-  for (var i = 1; i < points.length; i++) {
-    final a = points[i - 1];
-    final b = points[i];
-    (double, double) at(double t) =>
-        (a.$1 + (b.$1 - a.$1) * t, a.$2 + (b.$2 - a.$2) * t);
-    var from = 0.0;
-    for (final (start, end) in _hidden(a, b, holes)) {
-      if (start > from) {
-        if (part.isEmpty) part.add(at(from));
-        part.add(at(start));
-      }
-      close();
-      from = math.max(from, end);
-    }
-    if (from < 1) {
-      if (part.isEmpty) part.add(at(from));
-      part.add(b);
-    }
-  }
-  close();
-  return parts;
-}
-
-/// The stretches of the line from [a] to [b] inside any of [holes], as
-/// fractions of it, in order. A long line between two visible points can
-/// still cross a hole.
-List<(double, double)> _hidden(
-  (double, double) a,
-  (double, double) b,
-  List<RouteHole> holes,
-) {
-  final found = <(double, double)>[];
-  for (final hole in holes) {
-    final (lat, lng) = hole.centre;
-    final perLng = _metresPerLng(lat);
-    final ax = (a.$2 - lng) * perLng;
-    final ay = (a.$1 - lat) * _metresPerDegree;
-    final dx = (b.$2 - a.$2) * perLng;
-    final dy = (b.$1 - a.$1) * _metresPerDegree;
-    final c = ax * ax + ay * ay - hole.radius * hole.radius;
-    final length = dx * dx + dy * dy;
-    if (length == 0) {
-      if (c <= 0) found.add((0, 1));
-      continue;
-    }
-    final half = ax * dx + ay * dy;
-    final root = half * half - length * c;
-    if (root <= 0) continue;
-    final start = (-half - math.sqrt(root)) / length;
-    final end = (-half + math.sqrt(root)) / length;
-    if (end <= 0 || start >= 1) continue;
-    found.add((math.max(0, start), math.min(1, end)));
-  }
-  return found..sort((x, y) => x.$1.compareTo(y.$1));
+  return [
+    at(start),
+    for (final (i, p) in points.indexed)
+      if (along[i] > start && along[i] < last) p,
+    at(last),
+  ];
 }
 
 /// The saved choice, read in `main()` before the first frame.
@@ -229,7 +183,7 @@ class RoutePrivacyNotifier extends Notifier<RoutePrivacy> {
         ),
       );
 
-  Future<void> setMetres(int metres) => _save(state.copyWith(metres: metres));
+  Future<void> setCut(RouteCut cut) => _save(state.copyWith(cut: cut));
 
   Future<void> _save(RoutePrivacy next) async {
     state = next;

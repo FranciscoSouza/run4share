@@ -11,8 +11,8 @@ import 'package:run4share/features/onboarding/onboarding_art.dart';
 import 'package:run4share/features/pro/pro.dart';
 import 'package:run4share/features/settings/units.dart';
 import 'package:run4share/features/stickers/activity_labels.dart';
-import 'package:run4share/features/stickers/extra_sticker_view.dart';
 import 'package:run4share/features/templates/template_samples.dart';
+import 'package:run4share/features/video/video_template_view.dart';
 import 'package:run4share/l10n/app_localizations.dart';
 
 import '../helpers/pump_app.dart';
@@ -40,7 +40,7 @@ void main() {
       testWidgets('every page draws in ${locale.languageCode}, ${units.name}', (
         tester,
       ) async {
-        for (var page = 1; page <= 4; page++) {
+        for (var page = 1; page <= 5; page++) {
           await tester.pumpWidget(
             ProviderScope(
               overrides: [
@@ -64,9 +64,8 @@ void main() {
           await tester.pump();
           expect(tester.takeException(), isNull, reason: 'page $page');
         }
-        // Pro art draws without Pro: the receipt is there.
-        expect(find.byType(StickerView), findsOneWidget);
-        expect(find.byType(ExtraStickerView), findsNWidgets(2));
+        // Pro videos draw without Pro.
+        expect(find.byType(VideoTemplateView), findsNWidgets(6));
       });
     }
   }

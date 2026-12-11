@@ -9,6 +9,7 @@ import 'package:run4share/app/router.dart';
 import 'package:run4share/data/activity_repository.dart';
 import 'package:run4share/data/database.dart';
 import 'package:run4share/features/analytics/analytics.dart';
+import 'package:run4share/features/create/create_screen.dart';
 import 'package:run4share/features/create/creation_draft.dart';
 import 'package:run4share/features/health/health_connect_sync.dart';
 import 'package:run4share/features/photos/photo_library.dart';
@@ -324,8 +325,12 @@ void main() {
           .bySourceId(ActivitySource.appleHealth, 'w1'),
     );
     expect(activity, isNotNull);
-    // The same as tapping its card: the picker, then the crop step.
-    expect(photos.picks, 1);
+    // The same as tapping its card: Create, with that workout.
+    expect(
+      tester.widget<CreateScreen>(find.byType(CreateScreen)).activityId,
+      activity!.id,
+    );
+    expect(photos.picks, 0);
     expect(container.read(templateChoiceProvider), isNull);
     expect(analytics.names, contains(AnalyticsEvent.reminderOpen));
   });
@@ -342,7 +347,7 @@ void main() {
       },
     );
     await settle(tester, rounds: 20);
-    expect(photos.picks, 1);
+    expect(find.byType(CreateScreen), findsOneWidget);
   });
 
   testWidgets('a workout deleted since: Home', (tester) async {

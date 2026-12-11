@@ -6,73 +6,19 @@ import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:run4share/app/material.dart';
-import 'package:run4share/app/router.dart';
 import 'package:run4share/app/theme/app_colors.dart';
 import 'package:run4share/app/theme/app_spacing.dart';
 import 'package:run4share/app/theme/app_text.dart';
 import 'package:run4share/features/analytics/analytics.dart';
 import 'package:run4share/features/editor/sticker_theme.dart';
-import 'package:run4share/features/news/new_items.dart';
 import 'package:run4share/features/pro/pro.dart';
 import 'package:run4share/features/templates/template_canvas.dart';
-import 'package:run4share/features/templates/template_info.dart';
+import 'package:run4share/features/templates/template_cards.dart';
 import 'package:run4share/features/video/video_template_view.dart';
 import 'package:run4share/features/video/video_templates.dart';
 import 'package:run4share/l10n/l10n.dart';
 import 'package:run4share/shared/widgets/new_badge.dart';
 import 'package:run4share/shared/widgets/play_mark.dart';
-
-/// One card of the carousel: a photo template or a video one.
-sealed class FeaturedCard {
-  const FeaturedCard();
-
-  String get id;
-  String get name;
-  String get itemId;
-  String get route;
-  String what(AppLocalizations l10n, {required bool isPro});
-  bool locked({required bool isPro});
-}
-
-class FeaturedPhoto extends FeaturedCard {
-  const FeaturedPhoto(this.template);
-
-  final StoryTemplate template;
-
-  @override
-  String get id => template.id;
-  @override
-  String get name => template.name;
-  @override
-  String get itemId => templateNewId(id);
-  @override
-  String get route => AppRoutes.template(id);
-  @override
-  String what(AppLocalizations l10n, {required bool isPro}) =>
-      templateWhat(l10n, template, isPro: isPro);
-  @override
-  bool locked({required bool isPro}) => templateLocked(template, isPro: isPro);
-}
-
-class FeaturedVideo extends FeaturedCard {
-  const FeaturedVideo(this.template);
-
-  final VideoTemplate template;
-
-  @override
-  String get id => template.id;
-  @override
-  String get name => template.name;
-  @override
-  String get itemId => videoNewId(id);
-  @override
-  String get route => AppRoutes.video(id);
-  @override
-  String what(AppLocalizations l10n, {required bool isPro}) =>
-      videoWhat(l10n, template, isPro: isPro);
-  @override
-  bool locked({required bool isPro}) => template.pro && !isPro;
-}
 
 /// Videos on Home and the photo template each comes before. One per sport,
 /// plus City Lights (Francisco, 8 Dec 2026: "add one more template") and
@@ -344,7 +290,7 @@ class _FeaturedTemplatesState extends ConsumerState<FeaturedTemplates>
                               'template_id': card.id,
                               'from': 'home',
                             });
-                            unawaited(context.push(card.route));
+                            unawaited(context.push(card.route()));
                           } else {
                             pages.animateToPage(
                               i,

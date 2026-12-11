@@ -438,21 +438,36 @@
   "onboardingSeePro": "See what's in Pro",
   "onboardingSeeProPrice": "See what's in Pro · {price}",
   "onboardingPageOf": "Page {page} of {total}",
-  "onboardingTitle1": "Your run. Your story.",
-  "onboardingBody1": "Turn every workout into an image worth sharing: your photo, your stats, your style.",
+  "onboardingTitle1": "Your workout. Your story.",
+  "onboardingBody1": "Turn it into an image, a video or a sticker worth sharing, with your photos or ours.",
   "onboardingTitle2": "Ready the moment you finish",
-  "onboardingBody2": "Connect once and your latest workouts are waiting, with their route, splits and charts.",
-  "onboardingByHand": "Or add it by hand",
-  "onboardingTitle3": "Full image or just the sticker",
-  "onboardingBody3": "Save to Photos, post to Instagram, or export only the sticker on a clear background to paste anywhere.",
-  "onboardingFullImage": "Full image",
-  "onboardingStickerOnly": "Sticker only",
-  "onboardingTitle4": "Pay once. Keep it forever.",
-  "onboardingBody4": "Charts, route styles, Pro themes and stickers, and no watermark. One payment, no subscription.",
-  "onboardingArtLabel1": "A running photo with the distance and a pace chart",
-  "onboardingArtLabel2": "A photo with the route, distance and pace",
-  "onboardingArtLabel3": "The same stats as a full image and as a sticker alone",
-  "onboardingArtLabel4": "Pro receipt theme, a Record label and a heart-rate chart",
+  "onboardingBody2": "Connect Strava or {source} once. Your latest workouts are waiting here, ready to turn into a post.",
+  "@onboardingBody2": {
+    "placeholders": {
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "onboardingTitle3": "Make it move",
+  "onboardingBody3": "Watch your route draw itself, pick a moving scene, or add your stats to your own video.",
+  "onboardingTitle4": "Step in front of your numbers",
+  "onboardingBody4": "Put your stats behind you or your bike. The photo is processed on your phone.",
+  "onboardingArtLabel1": "Three moving posts with a workout's distance and time",
+  "onboardingArtLabel2": "A run, a ride and a strength workout, each with a ready picture",
+  "onboardingArtLabel3": "Two moving scenes and a route drawing itself on a map",
+  "onboardingArtLabel4": "A distance that starts in front of a bike and slides behind it",
+  "onboardingTitle5": "Pay once. Keep it forever.",
+  "onboardingBody5": "Every video and template, charts, motion, depth, and no watermark. No subscription.",
+  "onboardingArtLabel5": "Six Pro video templates",
+  "onboardingMorningRun": "Morning Run",
+  "onboardingEveningRide": "Evening Ride",
+  "onboardingStrength": "Strength",
+  "whatsNewTitle": "What's new",
+  "whatsNewMap": "Map video: your route draws itself",
+  "whatsNewTemplates": "13 new templates with pets and gear",
+  "whatsNewReminder": "A nudge when your workout is ready to share",
+  "whatsNewPrivacy": "Hide where your route starts and ends",
   "settingsShowIntro": "Show introduction again",
   "@onboardingSeeProPrice": {
     "placeholders": {
@@ -752,8 +767,6 @@
   "@routeThumbnailLabel": {
     "description": "Route on a background (activity card's route tile)."
   },
-  "templatesPhotos": "Photos",
-  "templatesVideos": "Videos",
   "videoLabel": "Video",
   "videoSample": "Sample data · 9:16 · {seconds} seconds",
   "videoStep2": "Add stickers if you like, then share",
@@ -826,9 +839,6 @@
       }
     }
   },
-  "ownVideoTitle": "Your own video",
-  "ownVideoUse": "Use your own video",
-  "ownVideoUseHint": "Pick a clip and choose the stats on it",
   "ownVideoMoment": "Choose the moment",
   "ownVideoRange": "{from} to {to}",
   "ownVideoSeconds": "{count, plural, =1{1 second} other{{count} seconds}}",
@@ -968,16 +978,9 @@
   "routeHideSubtitle": "On everything you share",
   "routeHidePreview": "What people will see",
   "routeHideAmount": "How much to hide",
-  "routeHideWhy": "Many workouts start at home. A route posted in public can show strangers where you live. This hides the parts near your start and finish. Your distance and time stay the same.",
+  "routeHideWhy": "Many workouts start at home. A route posted in public can show strangers where you live. This cuts off the first and last part of the line, in proportion to the route. If you pass home again on the way, that part still shows. Your distance and time stay the same.",
   "routeAskTitle": "Your route can show where you live",
-  "routeAskBody": "We can hide the parts within {distance} of your start and finish. You can change this at any time in Settings.",
-  "@routeAskBody": {
-    "placeholders": {
-      "distance": {
-        "type": "String"
-      }
-    }
-  },
+  "routeAskBody": "We can cut off the first and last part of the line. You can change this, and how much, at any time in Settings.",
   "routeAskWhole": "Whole route",
   "routeAskHidden": "Ends hidden",
   "routeAskHide": "Hide start and end",
@@ -1002,7 +1005,6 @@
   "proBenefitStyles": "All themes, stickers and photo styles",
   "mapVideoTitle": "Map video",
   "mapVideoUse": "Make a map video",
-  "mapVideoUseHint": "Your route draws itself while your stats count",
   "mapVideoNoRoute": "No route in this activity",
   "mapYours": "Yours",
   "mapMyPhoto": "My photo",
@@ -1071,5 +1073,38 @@
       }
     }
   },
-  "reminderRefreshOff": "One more step: turn on Background App Refresh, so reminders can reach you."
+  "reminderRefreshOff": "One more step: turn on Background App Refresh, so reminders can reach you.",
+  "createTitle": "Create",
+  "createChange": "Change",
+  "createOwn": "Make your own",
+  "createMapHint": "Your route draws itself",
+  "createPhotoOrVideo": "Your photo or video",
+  "createPhotoHint": "Put your stats on it",
+  "createTemplates": "Start from a template",
+  "createNoWorkouts": "Every post starts from a workout. Add one by hand, or connect an app under Activities.",
+  "homeAddByHand": "Add by hand",
+  "templatesMoving": "Moving",
+  "templatesStill": "Still",
+  "templateYours": "Your workout · {format} · shows {metrics}",
+  "videoYours": "Your workout · 9:16 · {seconds} seconds",
+  "@templateYours": {
+    "placeholders": {
+      "format": {
+        "type": "String"
+      },
+      "metrics": {
+        "type": "String"
+      }
+    }
+  },
+  "@videoYours": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "routeCutSmall": "Small",
+  "routeCutMedium": "Medium",
+  "routeCutLarge": "Large"
 }

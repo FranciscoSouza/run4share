@@ -21,6 +21,7 @@ import 'package:run4share/features/health/connect_health.dart';
 import 'package:run4share/features/health/health_connect_sync.dart';
 import 'package:run4share/features/home/featured_templates.dart';
 import 'package:run4share/features/home/strava_photo_strip.dart';
+import 'package:run4share/features/news/whats_new_card.dart';
 import 'package:run4share/features/settings/units.dart';
 import 'package:run4share/features/strava/strava_connection.dart';
 import 'package:run4share/l10n/l10n.dart';
@@ -118,6 +119,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       padding: const EdgeInsets.only(bottom: AppSpacing.xl),
       children: [
         if (sync.syncing) _PullingBanner(text: l10n.homePulling),
+        const WhatsNewCard(),
         Padding(
           padding: const EdgeInsets.only(right: AppSpacing.sm),
           child: Row(
@@ -367,40 +369,47 @@ class _ActivitiesHeader extends ConsumerWidget {
     final theme = Theme.of(context);
     final status = _status(context, ref.watch(clockProvider)());
     return Padding(
-      padding: const EdgeInsets.only(left: AppSpacing.page, right: 4),
+      padding: const EdgeInsets.only(
+        left: AppSpacing.page,
+        right: AppSpacing.sm,
+      ),
       child: Row(
         children: [
           Expanded(
-            child: Semantics(
-              header: true,
-              child: Text(
-                l10n.homeYourActivities,
-                style: theme.textTheme.headlineSmall,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
-          ),
-          if (status != null)
-            Flexible(
-              child: Padding(
-                padding: const EdgeInsets.only(left: AppSpacing.sm),
-                child: Text(
-                  status,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: sync.failed
-                        ? theme.colorScheme.error
-                        : theme.colorScheme.onSurfaceVariant,
+            flex: 3,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Semantics(
+                  header: true,
+                  child: Text(
+                    l10n.homeYourActivities,
+                    style: theme.textTheme.headlineSmall,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
                 ),
-              ),
+                if (status != null)
+                  Text(
+                    status,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: sync.failed
+                          ? theme.colorScheme.error
+                          : theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+              ],
             ),
-          IconButton.filledTonal(
-            icon: const Icon(AppIcons.plus),
-            tooltip: l10n.homeAddManually,
-            onPressed: () => context.push(AppRoutes.newActivity),
+          ),
+          // In words: the tab bar's Create has the plus.
+          Flexible(
+            flex: 2,
+            child: TextButton(
+              onPressed: () => context.push(AppRoutes.newActivity),
+              child: Text(l10n.homeAddByHand, textAlign: TextAlign.center),
+            ),
           ),
         ],
       ),
@@ -471,7 +480,9 @@ class _ActivityTile extends ConsumerWidget {
               'source': activity.source.name,
               'sport': activity.sportType,
             });
-          unawaited(context.push(AppRoutes.choosePhoto(activity.id)));
+          unawaited(
+            context.push(AppRoutes.create(activityId: activity.id)),
+          );
         },
         // The route and the Strava photos on the activity, to use as the
         // background (the route: on any card that has one).

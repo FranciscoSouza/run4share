@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:run4share/app/app_icons.dart';
 import 'package:run4share/app/material.dart';
+import 'package:run4share/app/router.dart';
 import 'package:run4share/app/theme/app_theme.dart';
 import 'package:run4share/data/activity_repository.dart';
 import 'package:run4share/features/analytics/analytics.dart';
@@ -122,7 +123,10 @@ class _MapShareScreenState extends ConsumerState<MapShareScreen> {
     try {
       final video = await _make(map);
       if (video == null || !mounted) return;
-      await video.run(ref, l10n, action, say: say);
+      final saved = await video.run(ref, l10n, action, say: say);
+      if (saved != null && mounted) {
+        unawaited(context.push(AppRoutes.saved(saved)));
+      }
     } on Object catch (error) {
       // Leaving the screen cancels it: nothing to say then.
       if (!mounted) return;

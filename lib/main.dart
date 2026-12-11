@@ -12,6 +12,7 @@ import 'package:run4share/features/analytics/start_analytics.dart';
 import 'package:run4share/features/health/health_connect_sync.dart';
 import 'package:run4share/features/lab/lab.dart';
 import 'package:run4share/features/news/new_items.dart';
+import 'package:run4share/features/news/whats_new.dart';
 import 'package:run4share/features/onboarding/onboarding.dart';
 import 'package:run4share/features/photos/photo_library.dart';
 import 'package:run4share/features/privacy/route_privacy.dart';
@@ -30,6 +31,22 @@ Future<void> main() async {
   // splash doesn't rotate either.
   await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
   final db = AppDatabase();
+  final onboardingDone = await onboardingAlreadyDone(db);
+  // Done only because data exists (an update): remember it, so next time
+  // it's a single read.
+  if (onboardingDone &&
+      await db.readPreference(onboardingPreference) != 'true') {
+    await db.writePreference(onboardingPreference, 'true');
+  }
+  // Before anything reads the saved login or the test switches. A failure
+  // here must not keep the app from opening.
+  if (!onboardingDone) {
+    try {
+      await forgetEarlierInstall(SecureStravaSessionStore(), SecureLabStore());
+    } on Object catch (error) {
+      debugPrint('Earlier install not forgotten: $error');
+    }
+  }
   // Read before the first frame so the app starts with saved settings.
   final units =
       Units.values.asNameMap()[await db.readPreference(unitsPreference)] ??
@@ -54,14 +71,10 @@ Future<void> main() async {
   final newItems = NewItemsRecord.parse(
     await db.readPreference(newItemsPreference),
   );
-  final onboardingDone =
-      await onboardingAlreadyDone(db, SecureStravaSessionStore());
-  // Done only because data exists (an update): remember it, so next time
-  // it's a single read.
-  if (onboardingDone &&
-      await db.readPreference(onboardingPreference) != 'true') {
-    await db.writePreference(onboardingPreference, 'true');
-  }
+  final whatsNew = showWhatsNew(
+    onboardingDone: onboardingDone,
+    seen: await db.readPreference(whatsNewPreference),
+  );
   final routePrivacy = RoutePrivacy.parse(
     await db.readPreference(routePrivacyPreference),
   );
@@ -80,6 +93,7 @@ Future<void> main() async {
         analyticsProvider.overrideWithValue(analytics),
         analyticsConsentAtLaunchProvider.overrideWithValue(consent),
         newItemsAtLaunchProvider.overrideWithValue(newItems),
+        whatsNewAtLaunchProvider.overrideWithValue(whatsNew),
         routePrivacyAtLaunchProvider.overrideWithValue(routePrivacy),
       ],
       child: const App(),

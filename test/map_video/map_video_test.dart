@@ -23,6 +23,7 @@ import 'package:run4share/features/photos/photo_library.dart';
 import 'package:run4share/features/privacy/route_privacy.dart';
 import 'package:run4share/features/pro/pro_screen.dart';
 import 'package:run4share/features/settings/units.dart';
+import 'package:run4share/features/share/saved_screen.dart';
 import 'package:run4share/features/stickers/activity_streams.dart';
 import 'package:run4share/features/stickers/polyline.dart';
 import 'package:run4share/features/templates/template_samples.dart';
@@ -128,44 +129,20 @@ void main() {
   });
 
   group('hidden ends', () {
-    const hide = RoutePrivacy(hide: true, metres: 200, asked: true, angle: 1);
+    const hide = RoutePrivacy(hide: true, asked: true, angle: 1);
 
     test('no point near the start or finish is drawn, nor a start mark', () {
       final whole = workout(run);
       final hidden = workout(run, privacy: hide);
       expect(whole.wholeRoute, isTrue);
       expect(hidden.wholeRoute, isFalse);
-      expect(hidden.points.length, lessThan(whole.points.length - 20));
+      // Cut open: its ends no longer meet.
+      expect(
+        (hidden.points.first - hidden.points.last).distance,
+        greaterThan(0.1),
+      );
       // The figures stay the same.
       expect(hidden.at(1).distance, whole.at(1).distance);
-    });
-
-    test('everything within the distance is covered, whichever way', () {
-      for (var angle = 0.0; angle < 6.3; angle += 0.4) {
-        final hole = RouteHole(
-          (51.5, -0.1),
-          RoutePrivacy(hide: true, metres: 200, angle: angle),
-        );
-        for (final (lat, lng) in [(1, 0), (-1, 0), (0, 1), (0, -1)]) {
-          // 199 m away.
-          final place = (51.5 + lat * 0.00179, -0.1 + lng * 0.002874);
-          expect(hole.covers(place), isTrue);
-        }
-        expect(hole.covers((51.51, -0.1)), isFalse);
-      }
-    });
-
-    test('a route that passes the start again is broken there', () {
-      // Out and back past the start, then out the other way.
-      final w = workout(
-        run.copyWith(
-          polyline: Value(
-            encodePolyline([(51.5, 0), (51.52, 0), (51.48, 0), (51.48, 0.03)]),
-          ),
-        ),
-        privacy: hide,
-      );
-      expect(w.breaks, hasLength(1));
     });
 
     test('nothing left: no map video', () {
@@ -336,6 +313,7 @@ void main() {
       await settle(tester, rounds: 30);
       expect(exporter.frames, 450);
       expect(share.savedVideos, hasLength(1));
+      expect(find.byType(SavedScreen), findsOneWidget);
       final event = analytics.last(AnalyticsEvent.export);
       expect(event['mode'], 'map_video');
       expect(event['from'], 'map_colour');
@@ -404,12 +382,10 @@ void main() {
       expect(c.read(routePrivacyProvider).hide, isTrue);
     });
 
-    testWidgets('from Templates: choose whose route', (tester) async {
+    testWidgets("from What's new: choose whose route", (tester) async {
       final c = await pump(tester);
-      c.read(routerProvider).push(AppRoutes.templates).ignore();
-      await settle(tester);
-      await tester.tap(find.text('Make a map video'));
-      await settle(tester);
+      c.read(routerProvider).push(AppRoutes.mapVideoActivity).ignore();
+      await settle(tester, rounds: 20);
       await tester.tap(find.text('Run 1'));
       await settle(tester);
       expect(find.byType(RouteBackgroundScreen), findsOneWidget);

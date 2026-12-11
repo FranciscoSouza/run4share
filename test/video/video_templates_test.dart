@@ -4,6 +4,7 @@ import 'dart:ui' as ui;
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:run4share/app/material.dart';
 import 'package:run4share/data/activity_repository.dart';
@@ -16,6 +17,7 @@ import 'package:run4share/features/editor/sticker_theme.dart';
 import 'package:run4share/features/news/new_items.dart';
 import 'package:run4share/features/pro/pro_screen.dart';
 import 'package:run4share/features/settings/units.dart';
+import 'package:run4share/features/share/saved_screen.dart';
 import 'package:run4share/features/templates/template_samples.dart';
 import 'package:run4share/features/templates/templates_screen.dart';
 import 'package:run4share/features/video/scene_canvas.dart';
@@ -232,9 +234,12 @@ void main() {
       expect(exporter.frames, 180);
       expect(exporter.drawn.first, hasLength(1080 * 1920 * 4));
       expect(share.savedVideos, hasLength(1));
+      expect(find.byType(SavedScreen), findsOneWidget);
       expect(find.text('Saved to Photos'), findsOneWidget);
 
       // Sharing reuses the file.
+      tester.element(find.byType(SavedScreen)).pop();
+      await settle(tester);
       await tapAndWait(tester, 'Instagram Stories');
       expect(exporter.drawn, hasLength(2));
       expect(share.shared, share.savedVideos);

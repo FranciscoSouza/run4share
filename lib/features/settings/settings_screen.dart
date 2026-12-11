@@ -448,7 +448,6 @@ class _RouteHideAmount extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
-    final units = ref.watch(unitsProvider);
     return Padding(
       padding: const EdgeInsets.all(AppSpacing.md),
       child: Column(
@@ -460,13 +459,14 @@ class _RouteHideAmount extends ConsumerWidget {
           const SizedBox(height: AppSpacing.sm),
           FittedBox(
             fit: BoxFit.scaleDown,
-            child: SegmentedToggle<int>(
+            child: SegmentedToggle<RouteCut>(
               options: [
-                for (final metres in routeHideChoices)
-                  (metres, routeHideDistance(context, units, metres)),
+                (RouteCut.small, l10n.routeCutSmall),
+                (RouteCut.medium, l10n.routeCutMedium),
+                (RouteCut.large, l10n.routeCutLarge),
               ],
-              selected: privacy.metres,
-              onChanged: ref.read(routePrivacyProvider.notifier).setMetres,
+              selected: privacy.cut,
+              onChanged: ref.read(routePrivacyProvider.notifier).setCut,
             ),
           ),
         ],

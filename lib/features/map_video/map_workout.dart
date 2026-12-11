@@ -27,7 +27,6 @@ typedef MapMoment = ({
 class MapWorkout {
   MapWorkout._({
     required this.points,
-    required this.breaks,
     required this.wholeRoute,
     required this.distance,
     required this.seconds,
@@ -51,32 +50,18 @@ class MapWorkout {
     if (line == null) return null;
     final decoded = decodePolyline(line);
     if (decoded.length < 2) return null;
-    final (route, metres) = _evenly(decoded);
+    final metres = routeMetres(decoded).last;
     if (metres <= 0) return null;
-    final holes = routeHoles(decoded, privacy);
-    final shown = <(double, double)>[];
-    final breaks = <int>{};
-    var gap = false;
-    for (final p in route) {
-      if (holes.any((h) => h.covers(p))) {
-        gap = true;
-        continue;
-      }
-      if (gap && shown.isNotEmpty) breaks.add(shown.length);
-      gap = false;
-      shown.add(p);
-    }
-    // A handful of points is a dot, not a route.
-    if (shown.length < 12) return null;
+    final shown = visibleRoute(decoded, privacy);
+    if (shown.isEmpty) return null;
     final distance = switch (activity.distance) {
       final d? when d > 0 => d,
       _ => metres,
     };
     final heart = activity.averageHeartrate;
     return MapWorkout._(
-      points: _fit(shown),
-      breaks: breaks,
-      wholeRoute: holes.isEmpty,
+      points: _fit(_evenly(shown)),
+      wholeRoute: !privacy.hide,
       distance: distance,
       seconds: activity.movingTime,
       climb: activity.elevationGain ?? 0,
@@ -86,15 +71,12 @@ class MapWorkout {
     );
   }
 
-  /// Points along the whole route before any are hidden.
+  /// Points along the visible route.
   static const _count = 900;
 
   /// The visible route, evenly spaced, in a box of 1 by 1 and in its
   /// middle.
   final List<Offset> points;
-
-  /// Points that don't join the one before: something is hidden there.
-  final Set<int> breaks;
 
   /// Nothing is hidden, so the start may be marked.
   final bool wholeRoute;
@@ -276,19 +258,9 @@ class MapWorkout {
 
   /// [_count] points the same distance apart along [line], and its length
   /// in metres.
-  static (List<(double, double)>, double) _evenly(
-    List<(double, double)> line,
-  ) {
-    const perDegree = 111195.0;
-    final perLng = perDegree * math.cos(line.first.$1 * math.pi / 180);
-    final ends = <double>[0];
-    for (var i = 1; i < line.length; i++) {
-      final x = (line[i].$2 - line[i - 1].$2) * perLng;
-      final y = (line[i].$1 - line[i - 1].$1) * perDegree;
-      ends.add(ends.last + math.sqrt(x * x + y * y));
-    }
+  static List<(double, double)> _evenly(List<(double, double)> line) {
+    final ends = routeMetres(line);
     final all = ends.last;
-    if (all <= 0) return (line, 0);
     final even = <(double, double)>[];
     var i = 1;
     for (var n = 0; n < _count; n++) {
@@ -301,7 +273,7 @@ class MapWorkout {
       final (a, b) = (line[i - 1], line[i]);
       even.add((a.$1 + (b.$1 - a.$1) * t, a.$2 + (b.$2 - a.$2) * t));
     }
-    return (even, all);
+    return even;
   }
 
   static List<Offset> _fit(List<(double, double)> route) {

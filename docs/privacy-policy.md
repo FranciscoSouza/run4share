@@ -209,7 +209,10 @@ digital services in your country).
   a random ID that isn't linked to you; email us to ask for their
   deletion.
 - Delete everything: uninstall run4share. This removes all its data from
-  your phone. Images and videos you saved to Photos stay in Photos.
+  your phone. Images and videos you saved to Photos stay in Photos. On
+  iPhone, iOS itself keeps the saved Strava login after an app is deleted;
+  run4share erases it if you install it again. To remove it straight away,
+  disconnect Strava in Settings before you uninstall.
 
 ## Changes
 

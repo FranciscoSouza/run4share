@@ -26,29 +26,6 @@ double metresBetween((double, double) a, (double, double) b) {
   return math.sqrt(x * x + y * y);
 }
 
-/// How near the drawn line comes to [place], also between its points.
-double nearest(List<List<(double, double)>> parts, (double, double) place) {
-  var best = double.infinity;
-  for (final part in parts) {
-    for (var i = 1; i < part.length; i++) {
-      for (var k = 0; k <= 50; k++) {
-        final t = k / 50;
-        best = math.min(
-          best,
-          metresBetween(
-            (
-              part[i - 1].$1 + (part[i].$1 - part[i - 1].$1) * t,
-              part[i - 1].$2 + (part[i].$2 - part[i - 1].$2) * t,
-            ),
-            place,
-          ),
-        );
-      }
-    }
-  }
-  return best;
-}
-
 void main() {
   final loop = decodePolyline(
     sampleActivityFor(SportKind.run, name: '').polyline!,
@@ -59,34 +36,60 @@ void main() {
         home.$2 + east / (111195 * math.cos(home.$1 * math.pi / 180)),
       );
 
-  test('nothing within the distance of either end is left, at any angle', () {
-    for (final metres in routeHideChoices) {
-      for (var angle = 0.0; angle < 6.3; angle += 0.5) {
-        final parts = visibleRoute(
-          loop,
-          RoutePrivacy(hide: true, metres: metres, angle: angle),
-        );
-        expect(parts, isNotEmpty);
-        expect(nearest(parts, loop.first), greaterThanOrEqualTo(metres - 1));
-        expect(nearest(parts, loop.last), greaterThanOrEqualTo(metres - 1));
+  double length(List<(double, double)> line) => routeMetres(line).last;
+
+  test('each end loses its share of the line, whatever the size of the map',
+      () {
+    // The same shape, 1 to 20 times the size.
+    List<(double, double)> scaled(double by) => [
+          for (final p in loop)
+            (
+              loop.first.$1 + (p.$1 - loop.first.$1) * by,
+              loop.first.$2 + (p.$2 - loop.first.$2) * by,
+            ),
+        ];
+    for (final cut in RouteCut.values) {
+      for (var angle = 0.0; angle < 6.3; angle += 0.9) {
+        final privacy = RoutePrivacy(hide: true, cut: cut, angle: angle);
+        for (final by in [1.0, 5.0, 20.0]) {
+          final whole = scaled(by);
+          final left = visibleRoute(whole, privacy);
+          // Both ends together: 2.3 shares of it.
+          expect(
+            1 - length(left) / length(whole),
+            closeTo(cut.share * 2.3, 0.01),
+          );
+          expect(left.first, isNot(whole.first));
+          expect(left.last, isNot(whole.last));
+        }
       }
     }
   });
 
   test('off: the route is drawn as it is', () {
-    expect(visibleRoute(loop, const RoutePrivacy()), [loop]);
+    expect(visibleRoute(loop, const RoutePrivacy()), loop);
   });
 
-  test('passing home again is hidden too, even between two far points', () {
-    // Out east, then one straight line right past home, then north.
-    final route = [home, at(0, 3000), at(50, -3000), at(3000, -3000)];
-    final parts = visibleRoute(route, const RoutePrivacy(hide: true));
-    expect(parts.length, 2);
-    expect(nearest(parts, home), greaterThanOrEqualTo(499));
+  test('back and forth on one road: only the ends go', () {
+    // 1 km up and down five times, which the old circles wiped out.
+    final route = [
+      for (var i = 0; i < 5; i++) ...[home, at(1000, 0)],
+      home,
+    ];
+    final left = visibleRoute(
+      route,
+      const RoutePrivacy(hide: true, cut: RouteCut.large),
+    );
+    expect(length(left), closeTo(7700, 20));
+    // Every turn in between is still there.
+    expect(left.length, 2 + 7);
   });
 
-  test('a short route, or one that never leaves, leaves nothing', () {
-    const privacy = RoutePrivacy(hide: true);
+  test('a short walk loses at least 100 m at each end; a tiny one all', () {
+    const privacy = RoutePrivacy(hide: true, cut: RouteCut.small);
+    final left = visibleRoute([home, at(1000, 0)], privacy);
+    expect(metresBetween(left.first, home), greaterThanOrEqualTo(99));
+    expect(metresBetween(left.last, at(1000, 0)), greaterThanOrEqualTo(99));
     expect(visibleRoute([home, at(100, 0), at(0, 100)], privacy), isEmpty);
     expect(visibleRoute([home, home, home], privacy), isEmpty);
     expect(visibleRoute([home], privacy), isEmpty);
@@ -99,10 +102,17 @@ void main() {
   });
 
   test('saved and read back; rubbish counts as never asked', () {
-    const choice = RoutePrivacy(hide: true, metres: 200, asked: true, angle: 2);
+    const choice = RoutePrivacy(
+      hide: true,
+      cut: RouteCut.small,
+      asked: true,
+      angle: 2,
+    );
     expect(RoutePrivacy.parse(choice.toJson()), choice);
     expect(RoutePrivacy.parse(null), const RoutePrivacy());
-    expect(RoutePrivacy.parse('{"metres":7}').metres, 500);
+    expect(RoutePrivacy.parse('{"cut":"huge"}').cut, RouteCut.medium);
+    // From a test version.
+    expect(RoutePrivacy.parse('{"metres":1000}').cut, RouteCut.large);
     expect(RoutePrivacy.parse('nope').asked, isFalse);
   });
 

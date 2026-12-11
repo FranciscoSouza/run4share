@@ -6,6 +6,7 @@ import 'package:run4share/features/home/featured_templates.dart';
 import 'package:run4share/features/pro/pro.dart';
 import 'package:run4share/features/pro/pro_screen.dart';
 import 'package:run4share/features/templates/template_activity_screen.dart';
+import 'package:run4share/features/templates/template_cards.dart';
 import 'package:run4share/features/templates/template_preview_screen.dart';
 import 'package:run4share/features/video/video_preview_screen.dart';
 import 'package:run4share/features/video/video_template_view.dart';

@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:image/image.dart' as img;
 import 'package:image_picker/image_picker.dart';
 import 'package:run4share/app/material.dart';
@@ -9,6 +10,7 @@ import 'package:run4share/data/creation_repository.dart';
 import 'package:run4share/data/database.dart';
 import 'package:run4share/features/activities/activity_format.dart';
 import 'package:run4share/features/analytics/analytics.dart';
+import 'package:run4share/features/create/create_screen.dart';
 import 'package:run4share/features/create/creation_draft.dart';
 import 'package:run4share/features/creations/creation_detail_screen.dart';
 import 'package:run4share/features/editor/story_canvas.dart';
@@ -16,6 +18,7 @@ import 'package:run4share/features/news/new_items.dart';
 import 'package:run4share/features/photos/photo_library.dart';
 import 'package:run4share/features/pro/pro.dart';
 import 'package:run4share/features/pro/pro_screen.dart';
+import 'package:run4share/features/share/saved_screen.dart';
 import 'package:run4share/features/stickers/data_sticker_views.dart';
 import 'package:run4share/features/stickers/sticker_facts.dart';
 import 'package:run4share/features/templates/template_samples.dart';
@@ -262,11 +265,10 @@ void main() {
     }
 
     Future<void> toMoment(WidgetTester tester) async {
-      await tester.tap(find.text('See all'));
+      photos.next = picked == null ? null : 'clip:$picked';
+      await tester.tap(find.text('Create'));
       await settle(tester);
-      await tester.tap(find.text('Use your own video'));
-      await settle(tester);
-      await tester.tap(find.text('Morning Run').last);
+      await tester.tap(find.text('Your photo or video'));
       await settle(tester);
     }
 
@@ -291,7 +293,7 @@ void main() {
           tester.element(find.byType(StoryCanvas).last),
         );
 
-    testWidgets('from Templates to a saved video, kept in My Creations', (
+    testWidgets('from Create to a saved video, kept in My Creations', (
       tester,
     ) async {
       await launch(tester);
@@ -343,7 +345,10 @@ void main() {
       expect(find.text('Ready: 15 seconds'), findsOneWidget);
       await tapAndWait(tester, 'Save to Photos');
       expect(share.savedVideos, [job.output]);
+      expect(find.byType(SavedScreen), findsOneWidget);
       expect(find.text('Saved to Photos'), findsOneWidget);
+      tester.element(find.byType(SavedScreen)).pop();
+      await settle(tester);
       await tapAndWait(tester, 'Instagram Stories');
       expect(share.copiedTexts, ['#run4share']);
       expect(share.shared, [job.output]);
@@ -534,10 +539,10 @@ void main() {
       picked = null;
       await toMoment(tester);
       expect(find.byType(OwnVideoMomentScreen), findsNothing);
-      expect(find.text('Choose an activity'), findsOneWidget);
-      picked = 'broken.mov';
+      expect(find.byType(CreateScreen), findsOneWidget);
+      photos.next = 'clip:broken.mov';
       exporter.clip = null;
-      await tester.tap(find.text('Morning Run').last);
+      await tester.tap(find.text('Your photo or video'));
       await settle(tester);
       expect(find.textContaining("can't be opened"), findsOneWidget);
       expect(find.byType(OwnVideoMomentScreen), findsNothing);
@@ -550,6 +555,8 @@ void main() {
       photos.next = 'clip:/tmp/mine.mov';
       await tester.showOnHome(find.text('Morning Run'));
       await tester.tap(find.text('Morning Run'));
+      await settle(tester);
+      await tester.tap(find.text('Your photo or video'));
       await settle(tester);
       expect(photos.offeredVideos, isTrue);
       expect(find.byType(OwnVideoMomentScreen), findsOneWidget);

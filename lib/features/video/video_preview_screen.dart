@@ -7,21 +7,34 @@ import 'package:run4share/app/material.dart';
 import 'package:run4share/app/router.dart';
 import 'package:run4share/app/theme/app_colors.dart';
 import 'package:run4share/app/theme/app_spacing.dart';
+import 'package:run4share/data/activity_repository.dart';
+import 'package:run4share/features/activities/activity_format.dart';
 import 'package:run4share/features/analytics/analytics.dart';
 import 'package:run4share/features/news/new_items.dart';
 import 'package:run4share/features/pro/pro.dart';
+import 'package:run4share/features/templates/template_cards.dart';
+import 'package:run4share/features/templates/template_start.dart';
+import 'package:run4share/features/video/scene_stats.dart';
 import 'package:run4share/features/video/video_template_view.dart';
 import 'package:run4share/features/video/video_templates.dart';
 import 'package:run4share/l10n/l10n.dart';
 import 'package:run4share/shared/widgets/buttons.dart';
 import 'package:run4share/shared/widgets/pro_badge.dart';
 
-/// A video template playing with sample figures, and the steps to use it.
+/// A video template playing with sample figures, or the chosen workout's,
+/// and the steps to use it.
 /// Anyone can look; using a Pro one needs Pro.
 class VideoPreviewScreen extends ConsumerWidget {
-  const VideoPreviewScreen({required this.templateId, super.key});
+  const VideoPreviewScreen({
+    required this.templateId,
+    this.activityId,
+    super.key,
+  });
 
   final String templateId;
+
+  /// The workout already chosen on Create; null: it's asked next.
+  final int? activityId;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -37,6 +50,15 @@ class VideoPreviewScreen extends ConsumerWidget {
     final isPro = ref.watch(isProProvider);
     final locked = template.pro && !isPro;
 
+    final id = activityId;
+    final activity =
+        id == null ? null : ref.watch(activityByIdProvider(id)).value;
+    final stats = activity == null
+        ? null
+        : SceneStats.of(activity, activityFormat(context, ref));
+    final fits = stats != null &&
+        FeaturedVideo(template).missing(l10n, stats.data) == null;
+
     void use() {
       ref.track(
         locked ? AnalyticsEvent.proGate : AnalyticsEvent.templateUse,
@@ -46,6 +68,15 @@ class VideoPreviewScreen extends ConsumerWidget {
       );
       if (!locked) {
         ref.read(newItemsProvider.notifier).used(videoNewId(template.id));
+      }
+      if (!locked && fits) {
+        startVideoTemplate(
+          context,
+          ref,
+          template: template,
+          activityId: activity!.id,
+        );
+        return;
       }
       unawaited(
         context.push(
@@ -87,6 +118,7 @@ class VideoPreviewScreen extends ConsumerWidget {
                           borderRadius: BorderRadius.circular(AppRadius.card),
                           child: VideoTemplateView(
                             template: template,
+                            stats: fits ? stats : null,
                             watermark: !isPro,
                           ),
                         ),
@@ -95,13 +127,17 @@ class VideoPreviewScreen extends ConsumerWidget {
                   ),
                   const SizedBox(height: AppSpacing.md),
                   Text(
-                    l10n.videoSample(videoTemplateLength.inSeconds),
+                    fits
+                        ? l10n.videoYours(videoTemplateLength.inSeconds)
+                        : l10n.videoSample(videoTemplateLength.inSeconds),
                     style: theme.textTheme.bodySmall?.copyWith(fontSize: 14),
                     textAlign: TextAlign.center,
                   ),
                   const SizedBox(height: AppSpacing.lg),
-                  for (final (i, step)
-                      in [l10n.templateStep1, l10n.videoStep2].indexed)
+                  for (final (i, step) in [
+                    if (!fits) l10n.templateStep1,
+                    l10n.videoStep2,
+                  ].indexed)
                     Padding(
                       padding: const EdgeInsets.symmetric(
                         vertical: AppSpacing.xs + 2,

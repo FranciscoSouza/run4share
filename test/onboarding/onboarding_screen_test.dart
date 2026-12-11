@@ -34,34 +34,37 @@ void main() {
     return ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
   }
 
-  Finder pageOf(int page) => find.bySemanticsLabel('Page $page of 4');
+  Finder pageOf(int page) => find.bySemanticsLabel('Page $page of 5');
 
   Future<void> next(WidgetTester tester) async {
     await tester.tap(find.text('Next'));
     await settle(tester);
   }
 
-  testWidgets('first launch opens it; Next walks the four pages', (
+  testWidgets('first launch opens it; Next walks the five pages', (
     tester,
   ) async {
     await launch(tester);
     expect(find.byType(OnboardingScreen), findsOneWidget);
-    expect(find.text('YOUR RUN. YOUR STORY.'), findsOneWidget);
+    expect(find.text('YOUR WORKOUT. YOUR STORY.'), findsOneWidget);
     expect(pageOf(1), findsOneWidget);
 
     await next(tester);
     expect(pageOf(2), findsOneWidget);
     expect(find.text('READY THE MOMENT YOU FINISH'), findsOneWidget);
-    // Tests run as Android: Strava, Health Connect, by hand.
-    expect(find.text('Health Connect'), findsOneWidget);
-    expect(find.text('Or add it by hand'), findsOneWidget);
+    // Tests run as Android.
+    expect(find.textContaining('Strava or Health Connect'), findsOneWidget);
 
     await next(tester);
     expect(pageOf(3), findsOneWidget);
-    expect(find.text('FULL IMAGE'), findsOneWidget);
+    expect(find.text('MAKE IT MOVE'), findsOneWidget);
 
     await next(tester);
     expect(pageOf(4), findsOneWidget);
+    expect(find.text('STEP IN FRONT OF YOUR NUMBERS'), findsOneWidget);
+
+    await next(tester);
+    expect(pageOf(5), findsOneWidget);
     expect(find.text('Get started'), findsOneWidget);
     expect(find.text('Skip'), findsNothing, reason: 'PRO badge instead');
     expect(find.text('PRO'), findsOneWidget);
@@ -90,7 +93,7 @@ void main() {
 
   testWidgets('Get started: Home', (tester) async {
     await launch(tester);
-    for (var i = 0; i < 3; i++) {
+    for (var i = 0; i < 4; i++) {
       await next(tester);
     }
     await tester.tap(find.text('Get started'));
@@ -103,7 +106,7 @@ void main() {
     tester,
   ) async {
     await launch(tester, price: r'US$ 2.99');
-    for (var i = 0; i < 3; i++) {
+    for (var i = 0; i < 4; i++) {
       await next(tester);
     }
     await tester.tap(find.text(r"See what's in Pro · US$ 2.99"));

@@ -46,12 +46,17 @@ class MapVideoView extends ConsumerStatefulWidget {
     required this.activity,
     required this.video,
     this.playing = true,
+    this.sample = false,
     super.key,
   });
 
   final Activity activity;
   final MapVideo video;
   final bool playing;
+
+  /// A made-up activity in the app's own pages: the whole route, without
+  /// the watermark.
+  final bool sample;
 
   @override
   ConsumerState<MapVideoView> createState() => _MapVideoViewState();
@@ -66,7 +71,8 @@ class _MapVideoViewState extends ConsumerState<MapVideoView> {
   Widget build(BuildContext context) {
     final video = widget.video;
     final units = ref.watch(unitsProvider);
-    final privacy = ref.watch(routePrivacyProvider);
+    final privacy =
+        widget.sample ? const RoutePrivacy() : ref.watch(routePrivacyProvider);
     final key = (
       widget.activity,
       units,
@@ -95,7 +101,7 @@ class _MapVideoViewState extends ConsumerState<MapVideoView> {
               video: video,
               photo: photo,
               moment: moment,
-              watermark: !ref.watch(isProProvider),
+              watermark: !widget.sample && !ref.watch(isProProvider),
             ),
             child: const SizedBox.expand(),
           ),

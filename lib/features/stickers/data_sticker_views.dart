@@ -152,20 +152,14 @@ class RouteSticker extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final parts = visibleRoute(decodePolyline(polyline), privacy);
-    if (parts.isEmpty) return const SizedBox.shrink();
+    final route = visibleRoute(decodePolyline(polyline), privacy);
+    if (route.isEmpty) return const SizedBox.shrink();
     const margin = 40.0;
-    final map = RouteProjection(parts.expand((p) => p).toList(), _box);
+    final map = RouteProjection(route, _box);
     return CustomPaint(
       size: Size(map.size.width + margin * 2, map.size.height + margin * 2),
       painter: _RoutePainter(
-        [
-          for (final part in parts)
-            [
-              for (final p in part)
-                map.offset(p) + const Offset(margin, margin),
-            ],
-        ],
+        [for (final p in route) map.offset(p) + const Offset(margin, margin)],
         style,
         colour,
         ends: !privacy.hide,
@@ -176,13 +170,13 @@ class RouteSticker extends StatelessWidget {
 
 class _RoutePainter extends CustomPainter {
   const _RoutePainter(
-    this.parts,
+    this.points,
     this.style,
     this.colour, {
     required this.ends,
   });
 
-  final List<List<Offset>> parts;
+  final List<Offset> points;
   final RouteStyle style;
   final Color colour;
 
@@ -191,10 +185,7 @@ class _RoutePainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final path = Path();
-    for (final part in parts) {
-      path.addPolygon(part, false);
-    }
+    final path = Path()..addPolygon(points, false);
     Paint stroke(double width, Color c, {double blur = 0}) => Paint()
       ..color = c
       ..style = PaintingStyle.stroke
@@ -228,9 +219,9 @@ class _RoutePainter extends CustomPainter {
     if (!ends) return;
     // Start: filled dot; finish: ring.
     canvas
-      ..drawCircle(parts.first.first, 18, Paint()..color = colour)
+      ..drawCircle(points.first, 18, Paint()..color = colour)
       ..drawCircle(
-        parts.last.last,
+        points.last,
         16,
         Paint()
           ..color = colour
@@ -241,7 +232,7 @@ class _RoutePainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_RoutePainter oldDelegate) =>
-      oldDelegate.parts != parts ||
+      oldDelegate.points != points ||
       oldDelegate.style != style ||
       oldDelegate.colour != colour ||
       oldDelegate.ends != ends;

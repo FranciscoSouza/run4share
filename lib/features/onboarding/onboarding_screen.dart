@@ -18,9 +18,10 @@ import 'package:run4share/l10n/l10n.dart';
 import 'package:run4share/shared/widgets/logo.dart';
 import 'package:run4share/shared/widgets/pro_badge.dart';
 
-const _pageCount = 4;
+const _pageCount = 5;
 
-/// The four-page introduction: first launch, or from Settings ([replay]).
+/// The five-page introduction (approved by Francisco, 10 Dec 2026): first
+/// launch, or from Settings ([replay]).
 class OnboardingScreen extends ConsumerStatefulWidget {
   const OnboardingScreen({this.replay = false, super.key});
 
@@ -42,20 +43,6 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   void initState() {
     super.initState();
     _offer = ref.read(proStoreProvider).offer().catchError((Object _) => null);
-  }
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    // The first page's picture, so it doesn't flash in.
-    if (onboardingPhotos.contains('page1.jpg')) {
-      unawaited(
-        precacheImage(
-          const AssetImage('assets/onboarding/page1.jpg'),
-          context,
-        ),
-      );
-    }
   }
 
   @override
@@ -152,7 +139,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                         });
                       },
                       children: [
-                        for (var i = 1; i <= _pageCount; i++) _Page(page: i),
+                        for (var i = 1; i <= _pageCount; i++)
+                          _Page(page: i, current: i == _page + 1),
                       ],
                     ),
                   ),
@@ -213,29 +201,36 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   }
 }
 
-/// Art on top (4:5, at most about half the height), then title and body.
+/// Art on top (at most about half the height), then title and body.
 /// The text scrolls rather than ever running under the bottom bar.
 class _Page extends ConsumerWidget {
-  const _Page({required this.page});
+  const _Page({required this.page, required this.current});
 
   final int page;
+
+  /// Only the page on show moves.
+  final bool current;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
+    final health = switch (healthSourceFor(ref.watch(platformProvider))) {
+      HealthSource.appleHealth => Brand.appleHealth,
+      _ => Brand.healthConnect,
+    };
     final (title, body) = switch (page) {
       1 => (l10n.onboardingTitle1, l10n.onboardingBody1),
-      2 => (l10n.onboardingTitle2, l10n.onboardingBody2),
+      2 => (l10n.onboardingTitle2, l10n.onboardingBody2(health)),
       3 => (l10n.onboardingTitle3, l10n.onboardingBody3),
-      _ => (l10n.onboardingTitle4, l10n.onboardingBody4),
+      4 => (l10n.onboardingTitle4, l10n.onboardingBody4),
+      _ => (l10n.onboardingTitle5, l10n.onboardingBody5),
     };
-    final health = healthSourceFor(ref.watch(platformProvider));
     return LayoutBuilder(
       builder: (context, constraints) {
         final width = constraints.maxWidth - 48;
         final height = (constraints.maxHeight * 0.48)
             .clamp(240.0, 420.0)
-            .clamp(0.0, width / 0.8);
+            .clamp(0.0, width / artSize.aspectRatio);
         return Padding(
           padding: const EdgeInsets.symmetric(horizontal: 24),
           child: Column(
@@ -245,8 +240,8 @@ class _Page extends ConsumerWidget {
               Center(
                 child: SizedBox(
                   height: height,
-                  width: height * 0.8,
-                  child: OnboardingArt(page: page),
+                  width: height * artSize.aspectRatio,
+                  child: OnboardingArt(page: page, playing: current),
                 ),
               ),
               const SizedBox(height: 28),
@@ -268,23 +263,6 @@ class _Page extends ConsumerWidget {
                           color: AppColors.neutral70,
                         ),
                       ),
-                      if (page == 2) ...[
-                        const SizedBox(height: 20),
-                        Wrap(
-                          spacing: 8,
-                          runSpacing: 8,
-                          children: [
-                            const _Chip(Brand.strava),
-                            if (health != null)
-                              _Chip(
-                                health == HealthSource.appleHealth
-                                    ? Brand.appleHealth
-                                    : Brand.healthConnect,
-                              ),
-                            _Chip(l10n.onboardingByHand),
-                          ],
-                        ),
-                      ],
                       const SizedBox(height: 8),
                     ],
                   ),
@@ -296,31 +274,6 @@ class _Page extends ConsumerWidget {
       },
     );
   }
-}
-
-/// A source name in a pill: text only (no logos, per Strava's rules).
-class _Chip extends StatelessWidget {
-  const _Chip(this.text);
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-        decoration: BoxDecoration(
-          color: AppColors.neutral10,
-          borderRadius: BorderRadius.circular(999),
-          border: Border.all(color: AppColors.neutral20),
-        ),
-        child: Text(
-          text,
-          style: AppText.secondary.copyWith(
-            fontSize: 13,
-            fontWeight: FontWeight.w500,
-            color: AppColors.neutral90,
-          ),
-        ),
-      );
 }
 
 class _Dots extends StatelessWidget {

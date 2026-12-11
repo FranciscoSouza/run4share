@@ -1,10 +1,9 @@
-// Renders the four onboarding pages at 390x844 with the real fonts, for a
+// Renders the five onboarding pages at 390x844 with the real fonts, for a
 // visual check. Not part of the suite: flutter test tool/preview/
 import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:flutter/rendering.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
@@ -13,31 +12,13 @@ import 'package:run4share/features/onboarding/onboarding_screen.dart';
 import 'package:run4share/l10n/app_localizations.dart';
 
 import '../../test/helpers/pump_app.dart';
-
-Future<void> _fonts() async {
-  for (final (family, files) in [
-    ('BarlowCondensed', ['SemiBold', 'Bold', 'ExtraBoldItalic']),
-    ('Inter', ['Regular', 'Medium', 'SemiBold']),
-  ]) {
-    final loader = FontLoader(family);
-    for (final f in files) {
-      loader.addFont(
-        Future.value(
-          ByteData.sublistView(
-            File('assets/fonts/$family-$f.ttf').readAsBytesSync(),
-          ),
-        ),
-      );
-    }
-    await loader.load();
-  }
-}
+import 'theme_preview_test.dart' show loadPreviewFonts;
 
 void main() {
   for (final lang
       in (Platform.environment['PREVIEW_LANGS'] ?? 'en').split(',')) {
     testWidgets('render onboarding $lang', (tester) async {
-      await tester.runAsync(_fonts);
+      await tester.runAsync(loadPreviewFonts);
       await initializeDateFormatting();
       final out =
           Directory(Platform.environment['PREVIEW_DIR'] ?? 'build/preview')
@@ -81,7 +62,7 @@ void main() {
         }
       }
 
-      for (var page = 1; page <= 4; page++) {
+      for (var page = 1; page <= 5; page++) {
         if (page > 1) {
           await tester.tap(find.byType(FilledButton));
           await tester.pumpAndSettle();

@@ -1,5 +1,4 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart' show NumberFormat;
 import 'package:run4share/app/app_icons.dart';
 import 'package:run4share/app/material.dart';
 import 'package:run4share/app/theme/app_colors.dart';
@@ -7,7 +6,6 @@ import 'package:run4share/app/theme/app_spacing.dart';
 import 'package:run4share/features/activities/activity_format.dart';
 import 'package:run4share/features/analytics/analytics.dart';
 import 'package:run4share/features/privacy/route_privacy.dart';
-import 'package:run4share/features/settings/units.dart';
 import 'package:run4share/features/stickers/data_sticker_views.dart';
 import 'package:run4share/features/stickers/polyline.dart';
 import 'package:run4share/features/templates/template_samples.dart';
@@ -33,20 +31,6 @@ Future<bool> askRoutePrivacy(BuildContext context, WidgetRef ref) async {
   });
   await ref.read(routePrivacyProvider.notifier).setHidden(hide: hide);
   return true;
-}
-
-/// "500 m" or "0.3 mi" for one of [routeHideChoices].
-String routeHideDistance(BuildContext context, Units units, int metres) {
-  final number = NumberFormat(
-    '0.#',
-    Localizations.localeOf(context).toString(),
-  );
-  return switch (units) {
-    Units.km => metres < 1000
-        ? '$metres m'
-        : '${number.format(metres / 1000)} ${context.l10n.unitKm}',
-    Units.mi => '${number.format(metres / 1609.344)} ${context.l10n.unitMi}',
-  };
 }
 
 class _Sheet extends ConsumerWidget {
@@ -96,13 +80,7 @@ class _Sheet extends ConsumerWidget {
             ),
             const SizedBox(height: AppSpacing.lg),
             Text(
-              l10n.routeAskBody(
-                routeHideDistance(
-                  context,
-                  ref.watch(unitsProvider),
-                  privacy.metres,
-                ),
-              ),
+              l10n.routeAskBody,
               style: theme.textTheme.bodyLarge?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
               ),
@@ -177,22 +155,16 @@ class _RoutePicturePainter extends CustomPainter {
       ..strokeWidth = 3.5
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round;
-    for (final part in visibleRoute(_sample, privacy)) {
-      canvas.drawPath(
-        Path()..addPolygon([for (final p in part) map.offset(p)], false),
-        line,
-      );
-    }
+    canvas.drawPath(
+      Path()
+        ..addPolygon(
+          [for (final p in visibleRoute(_sample, privacy)) map.offset(p)],
+          false,
+        ),
+      line,
+    );
+    if (privacy.hide) return;
     final home = map.offset(_sample.first);
-    if (privacy.hide) {
-      final hole = routeHoles(_sample, privacy).first;
-      canvas.drawCircle(
-        map.offset(hole.centre),
-        hole.radius * map.perMetre,
-        Paint()..color = colour.withValues(alpha: 0.16),
-      );
-      return;
-    }
     const icon = AppIcons.home;
     final text = TextPainter(
       text: TextSpan(

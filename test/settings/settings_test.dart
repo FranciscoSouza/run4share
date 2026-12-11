@@ -88,16 +88,16 @@ void main() {
       tester.element(find.byType(SettingsScreen)),
     );
     expect(container.read(routePrivacyProvider).hide, isFalse);
-    expect(find.text('500 m'), findsNothing);
+    expect(find.text('Medium'), findsNothing);
 
     await tapRow(tester, 'Hide route start and end');
     expect(container.read(routePrivacyProvider).hide, isTrue);
-    expect(container.read(routePrivacyProvider).metres, 500);
+    expect(container.read(routePrivacyProvider).cut, RouteCut.medium);
     expect(find.textContaining('where you live'), findsOneWidget);
 
-    await tapRow(tester, '1 km');
+    await tapRow(tester, 'Large');
     final choice = container.read(routePrivacyProvider);
-    expect(choice.metres, 1000);
+    expect(choice.cut, RouteCut.large);
     final saved = await tester.runAsync(
       () => container
           .read(appDatabaseProvider)

@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:run4share/app/app_icons.dart';
 import 'package:run4share/app/material.dart';
 import 'package:run4share/app/router.dart';
@@ -21,11 +22,11 @@ import 'package:run4share/features/stickers/extra_sticker_view.dart';
 import 'package:run4share/features/stickers/sticker_facts.dart';
 import 'package:run4share/features/video/clip_view.dart';
 import 'package:run4share/features/video/finished_video.dart';
+import 'package:run4share/features/video/open_clip.dart';
 import 'package:run4share/features/video/overlay_image.dart';
 import 'package:run4share/features/video/own_video.dart';
 import 'package:run4share/features/video/own_video_frame.dart';
 import 'package:run4share/features/video/own_video_moment_screen.dart';
-import 'package:run4share/features/video/own_video_pick_screen.dart';
 import 'package:run4share/features/video/stat_sticker.dart';
 import 'package:run4share/features/video/video_exporter.dart';
 import 'package:run4share/features/video/video_motion.dart';
@@ -193,7 +194,7 @@ class _OwnVideoFinishScreenState extends ConsumerState<OwnVideoFinishScreen> {
       _message = null;
     });
     try {
-      await _video!.run(
+      final saved = await _video!.run(
         ref,
         context.l10n,
         action,
@@ -201,6 +202,9 @@ class _OwnVideoFinishScreenState extends ConsumerState<OwnVideoFinishScreen> {
           if (mounted) setState(() => _message = text);
         },
       );
+      if (saved != null && mounted) {
+        unawaited(context.push(AppRoutes.saved(saved)));
+      }
     } on Object catch (error) {
       debugPrint('Own video not shared: $error');
     } finally {

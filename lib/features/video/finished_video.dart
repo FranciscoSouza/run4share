@@ -42,12 +42,14 @@ class FinishedVideo {
   /// Analytics parameters: never workout values.
   final Map<String, Object> tracked;
 
-  bool _kept = false;
+  /// Its creation, once it's in My Creations.
+  int? _creation;
 
   /// Saves or shares it, and keeps it in My Creations the first time.
   /// [say] gets what to tell the user: before the share sheet covers the
-  /// screen, for the hashtag.
-  Future<void> run(
+  /// screen, for the hashtag. Returns the creation to show on the Saved
+  /// screen, when it was saved to Photos.
+  Future<int?> run(
     WidgetRef ref,
     AppLocalizations l10n,
     VideoAction action, {
@@ -70,7 +72,9 @@ class FinishedVideo {
         case VideoAction.save:
           await actions.saveVideo(path);
           await rate.recordSave();
-          say(l10n.savedTitle);
+          // Without a creation there's no Saved screen: say it here.
+          if (_creation == null) say(l10n.savedTitle);
+          return _creation;
         case VideoAction.instagram:
           await actions.copyText(storyHashtag);
           say(l10n.shareHashtagCopied(storyHashtag));
@@ -89,6 +93,7 @@ class FinishedVideo {
             : l10n.shareSaveFailed,
       );
     }
+    return null;
   }
 
   /// Not being kept (a full phone) doesn't stop it being saved or shared.
@@ -97,8 +102,7 @@ class FinishedVideo {
     VideoExporter exporter,
     DateTime now,
   ) async {
-    if (_kept) return;
-    _kept = true;
+    if (_creation != null) return;
     try {
       final still = await exporter.thumbnails(
         path,
@@ -106,7 +110,7 @@ class FinishedVideo {
         height: 1280,
         exact: true,
       );
-      await creations.addVideo(
+      _creation = await creations.addVideo(
         path: path,
         still: still.single,
         width: width,
@@ -118,7 +122,6 @@ class FinishedVideo {
         now: now,
       );
     } on Object catch (error) {
-      _kept = false;
       debugPrint('Video not kept: $error');
     }
   }

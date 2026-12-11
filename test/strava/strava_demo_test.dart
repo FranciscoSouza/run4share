@@ -29,7 +29,7 @@ void main() {
     await tester.scrollUntilVisible(find.text('Strava demo data'), 200);
     expect(find.text('LABORATORY'), findsOneWidget);
 
-    await tester.ensureVisible(find.byType(Switch).first);
+    await tester.ensureVisible(find.text('Strava demo data'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Strava demo data'));
     await tester.pumpAndSettle();
@@ -72,7 +72,7 @@ void main() {
     await tester.tap(find.byTooltip('Settings'));
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(find.text('Strava demo data'), 200);
-    await tester.ensureVisible(find.byType(Switch).first);
+    await tester.ensureVisible(find.text('Strava demo data'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Strava demo data'));
     await tester.pumpAndSettle();

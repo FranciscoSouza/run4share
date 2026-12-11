@@ -1,12 +1,22 @@
 import 'dart:math' as math;
 
 import 'package:run4share/app/material.dart';
+import 'package:run4share/features/activities/activity_format.dart';
 import 'package:run4share/features/video/scene_canvas.dart';
 import 'package:run4share/features/video/scene_kit.dart';
 import 'package:run4share/features/video/scene_stats.dart';
+import 'package:run4share/features/video/video_templates.dart';
 
-// The welcome's Depth page (draft): the number starts flat on the picture,
-// then goes behind the bike. 6 seconds, looped.
+/// The introduction's Depth page: not a template, nobody can pick it.
+const depthScene = VideoTemplate(
+  id: 'welcome-depth',
+  name: 'Depth',
+  sport: SportKind.ride,
+  paint: paintStepBehind,
+);
+
+/// The number starts flat on the picture,
+/// then goes behind the bike (approved 10 Dec 2026). 6 seconds, looped.
 void paintStepBehind(SceneCanvas c, double t, SceneStats s) {
   c
     ..rect(0, 0, 360, 640, const Color(0xFF24366F))

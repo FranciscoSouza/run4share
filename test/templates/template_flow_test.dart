@@ -65,7 +65,7 @@ void main() {
     // Story Hero is a free template, under See all.
     await tester.tap(find.text('See all'));
     await settle(tester);
-    await tester.tap(find.text('Photos'));
+    await tester.tap(find.text('Still'));
     await settle(tester);
     await tester.scrollUntilVisible(
       find.bySemanticsLabel(RegExp('^Story Hero, ')),

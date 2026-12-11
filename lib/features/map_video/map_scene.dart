@@ -397,9 +397,7 @@ class MapScene {
       final path = Path()..moveTo(at(from).dx, at(from).dy);
       for (var i = from + 1; i <= to; i++) {
         final point = at(i);
-        workout.breaks.contains(i)
-            ? path.moveTo(point.dx, point.dy)
-            : path.lineTo(point.dx, point.dy);
+        path.lineTo(point.dx, point.dy);
       }
       return path;
     }

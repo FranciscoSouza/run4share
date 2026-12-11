@@ -1,3 +1,4 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:run4share/app/app_icons.dart';
 import 'package:run4share/app/brand.dart';
@@ -94,6 +95,13 @@ class ActivityFormat {
     return '$day · $time';
   }
 
+  /// "10.02 km · 46:56 · Thu 12 Nov", one line for a whole workout.
+  String summary(Activity activity) => [
+        for (final s in stats(activity).take(2))
+          if (s.unit == null) s.value else '${s.value} ${s.unit}',
+        DateFormat('EEE d MMM', _locale).format(activity.startLocal),
+      ].join(' · ');
+
   String sourceName(ActivitySource source) => switch (source) {
         ActivitySource.strava => Brand.strava,
         ActivitySource.manual => l10n.sourceManual,
@@ -166,6 +174,14 @@ class ActivityFormat {
         footer: footer,
       );
 }
+
+/// Figures in the user's language and units.
+ActivityFormat activityFormat(BuildContext context, WidgetRef ref) =>
+    ActivityFormat(
+      l10n: context.l10n,
+      locale: Localizations.localeOf(context).toString(),
+      units: ref.watch(unitsProvider),
+    );
 
 /// The Lucide icon for a sport.
 IconData sportIcon(SportKind kind) => switch (kind) {

@@ -9,10 +9,12 @@ import 'package:run4share/data/database.dart';
 import 'package:run4share/features/activities/strava_sync.dart';
 import 'package:run4share/features/create/creation_draft.dart';
 import 'package:run4share/features/editor/sticker_theme.dart';
+import 'package:run4share/features/photos/template_pictures.dart';
 import 'package:run4share/features/privacy/route_privacy.dart';
 import 'package:run4share/features/settings/units.dart';
 import 'package:run4share/features/stickers/extra_sticker_view.dart';
 import 'package:run4share/features/templates/template_info.dart';
+import 'package:run4share/features/video/video_templates.dart';
 import 'package:run4share/l10n/l10n.dart';
 
 /// Sets the draft for [activityId] on [photoId] and opens the editor:
@@ -76,6 +78,52 @@ Future<void> startDraft(
     );
   }
   await editor;
+}
+
+/// [template] with the activity [activityId]: straight to the editor on
+/// the chosen one of its pictures, else through the gallery and crop.
+Future<void> startTemplate(
+  BuildContext context,
+  WidgetRef ref, {
+  required StoryTemplate template,
+  required int activityId,
+}) async {
+  final picture = ref.read(templatePictureProvider);
+  ref.read(templateChoiceProvider.notifier).choose(template.id);
+  if (picture == null) {
+    await context.push(AppRoutes.choosePhoto(activityId));
+    return;
+  }
+  await startDraft(
+    context,
+    ref,
+    activityId: activityId,
+    photoId: templatePictureId(picture),
+    format: template.format,
+    // The pictures are already 9:16.
+    crop: const Rect.fromLTWH(0, 0, 1, 1),
+  );
+}
+
+/// The video [template] with an activity's figures, in the editor.
+void startVideoTemplate(
+  BuildContext context,
+  WidgetRef ref, {
+  required VideoTemplate template,
+  required int activityId,
+}) {
+  ref.read(templateChoiceProvider.notifier).choose(null);
+  ref.read(creationDraftProvider.notifier).set(
+        CreationDraft(
+          activityId: activityId,
+          photoId: '$scenePrefix${template.id}',
+          format: ShareFormat.story,
+          crop: const Rect.fromLTWH(0, 0, 1, 1),
+          // Not on the scene until one is chosen.
+          themeId: stickerThemes.first.id,
+        ),
+      );
+  unawaited(context.push(AppRoutes.editor));
 }
 
 /// The template's extras this activity can draw. Strava's streams (heart

@@ -15,9 +15,9 @@ import 'package:run4share/features/reminders/reminder_ask_sheet.dart';
 import 'package:run4share/l10n/l10n.dart';
 import 'package:run4share/shared/widgets/buttons.dart';
 
-/// After Save to Photos: the image, where to go next, and at most one
-/// question: the reminder, "Help improve run4share?" (once each), or now
-/// and then "Enjoying run4share?".
+/// After Save to Photos: the image or a video's still, where to go next,
+/// and at most one question: the reminder, "Help improve run4share?" (once
+/// each), or now and then "Enjoying run4share?".
 class SavedScreen extends ConsumerStatefulWidget {
   const SavedScreen({required this.creationId, super.key});
 

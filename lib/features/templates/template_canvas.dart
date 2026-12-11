@@ -1,5 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:run4share/app/material.dart';
+import 'package:run4share/data/activity_repository.dart';
+import 'package:run4share/data/database.dart';
 import 'package:run4share/features/activities/activity_format.dart';
 import 'package:run4share/features/create/creation_draft.dart';
 import 'package:run4share/features/editor/sticker_data.dart';
@@ -7,6 +9,7 @@ import 'package:run4share/features/editor/sticker_theme.dart';
 import 'package:run4share/features/editor/story_canvas.dart';
 import 'package:run4share/features/settings/units.dart';
 import 'package:run4share/features/stickers/extra_sticker_view.dart';
+import 'package:run4share/features/stickers/sticker_facts.dart';
 import 'package:run4share/features/templates/template_info.dart';
 import 'package:run4share/features/templates/template_samples.dart';
 import 'package:run4share/l10n/l10n.dart';
@@ -19,6 +22,7 @@ class TemplateCanvas extends ConsumerWidget {
     this.watermark = true,
     this.decodeWidth,
     this.picture,
+    this.activity,
     super.key,
   });
 
@@ -28,6 +32,9 @@ class TemplateCanvas extends ConsumerWidget {
   final String? picture;
   final bool watermark;
 
+  /// Whose figures are on it; null: the sport's sample.
+  final Activity? activity;
+
   /// Decodes the photo this many pixels wide (small cards); null is full
   /// size.
   final int? decodeWidth;
@@ -36,11 +43,24 @@ class TemplateCanvas extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final units = ref.watch(unitsProvider);
-    final facts = sampleFactsFor(
-      template.sport,
-      name: sportName(l10n, template.sport),
-      units: units,
-    );
+    final activity = this.activity;
+    final facts = activity == null
+        ? sampleFactsFor(
+            template.sport,
+            name: sportName(l10n, template.sport),
+            units: units,
+          )
+        : ref.watch(stickerFactsProvider(activity.id)) ??
+            StickerFacts(activity: activity, units: units);
+    // Of a real workout, only the extras it can draw.
+    final extras = activity == null
+        ? null
+        : templateExtrasFor(
+            template,
+            facts,
+            history: ref.watch(activitiesProvider).value ?? const [],
+            l10n: l10n,
+          ).$1;
     final data = stickerDataFor(
       facts.activity,
       ActivityFormat(
@@ -71,7 +91,19 @@ class TemplateCanvas extends ConsumerWidget {
       placement: StickerPlacement(center: template.stickerCenter),
       style: template.style,
       extras: [
-        for (final (i, extra) in template.extras.indexed)
+        for (final extra in extras ?? const <ExtraSticker>[])
+          CanvasItem(
+            id: extra.id,
+            placement: extra.placement,
+            child: ExtraStickerView(
+              kind: extra.kind,
+              value: extra.value,
+              facts: facts,
+            ),
+          ),
+        for (final (i, extra) in extras == null
+            ? template.extras.indexed
+            : const <TemplateExtra>[].indexed)
           CanvasItem(
             id: i + 1,
             placement: StickerPlacement(

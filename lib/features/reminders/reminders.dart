@@ -189,7 +189,7 @@ final reminderOpenerProvider = Provider<void>((ref) {
     }
     // Not found (deleted since): Home is the answer.
     if (activity == null || !ref.mounted) return;
-    unawaited(router.push(AppRoutes.choosePhoto(activity.id)));
+    unawaited(router.push(AppRoutes.create(activityId: activity.id)));
   }
 
   final taps = service.opened.listen((_) => unawaited(_guard(open)));

@@ -3,10 +3,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:run4share/app/clock.dart';
 import 'package:run4share/data/activity_repository.dart';
 import 'package:run4share/data/database.dart';
+import 'package:run4share/features/create/create_screen.dart';
 import 'package:run4share/features/create/creation_draft.dart';
 import 'package:run4share/features/create/crop_screen.dart';
 import 'package:run4share/features/editor/editor_screen.dart';
-import 'package:run4share/features/home/home_screen.dart';
 import 'package:run4share/features/photos/photo_library.dart';
 import 'package:run4share/features/photos/photo_step_screen.dart';
 
@@ -53,6 +53,8 @@ void main() {
     );
     await tester.showOnHome(find.text('Lunch Run'));
     await tester.tap(find.text('Lunch Run'));
+    await settle(tester);
+    await tester.tap(find.text('Your photo or video'));
     await settle(tester, rounds: 15);
   }
 
@@ -73,10 +75,10 @@ void main() {
     expect(container.read(creationDraftProvider)!.photoId, 'photo:test-1');
   });
 
-  testWidgets('backing out of the picker goes back home', (tester) async {
+  testWidgets('backing out of the picker goes back to Create', (tester) async {
     await pump(tester, picked: null);
     expect(photos.picks, 1);
-    expect(find.byType(HomeScreen), findsOneWidget);
+    expect(find.byType(CreateScreen), findsOneWidget);
     expect(find.byType(CropScreen), findsNothing);
   });
 }

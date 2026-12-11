@@ -1046,17 +1046,18 @@ https://claude.ai/artifact/JooFRQAE8ghcjSsWovkgMf except the music player
 **Phase 33 status (privacy and fixes):** code done on
 `phase-33-privacy-fixes`, not committed; Francisco approved it on their
 iPhone (10 Dec 2026).
-- Route privacy (`lib/features/privacy/`): Settings › Privacy hides what is
-  within 200 m / 500 m / 1 km of the route's start and finish on everything
-  shared. Off by default; a sheet asks the first time a route is used
-  (route background, route sticker, or Share with a route on it; after
-  "Hide", Share stops once so the change is seen). Preference
-  `route.privacy`.
-- `visibleRoute` cuts every pass through the hidden circles, not only the
-  ends. The circles are 1.3x larger and moved 0.3x in a direction chosen
-  once per phone, so the cut doesn't point at the door. No start or finish
-  marks while hidden. Home's small route stays whole (only the user sees
-  it). A route with nothing left isn't offered, and the app says why.
+- Route privacy (`lib/features/privacy/`): Settings › Privacy cuts the first
+  and last part of the route off everything shared. Off by default; a sheet
+  asks the first time a route is used (route background, route sticker, or
+  Share with a route on it; after "Hide", Share stops once so the change is
+  seen). Preference `route.privacy`.
+- `visibleRoute` cuts along the line, in proportion to it (`RouteCut`: Small
+  3 %, Medium 6 %, Large 10 % per end, at least 100 m; one end up to 1.3x,
+  so home isn't in the middle of a loop's gap). Francisco, 11 Dec 2026:
+  the first version's fixed circles ate small maps and whole out-and-back
+  routes; don't bring them back. Passing home again midway still shows, and
+  Settings says so. No start or finish marks while hidden. Home's small
+  route stays whole (only the user sees it).
 - `StickerFacts.hasRoute` is the check for "can show a route", not
   `activity.polyline != null`.
 - Editor: Undo and Redo took the title's place. History lives in
@@ -1106,10 +1107,11 @@ too, not committed; Francisco approved it on their iPhone (11 Dec 2026).
   `map_screens_preview_test.dart` the screens; `tool/video/device_check.dart`
   with `MAP_ONLY=true` makes two real files.
 - Uncommitted work by phase, as git trees for separate commits: 33
-  `1a7ee586`, 33 + 34 `d3294721`, 33 + 34 + 35 `5b25adda`.
+  `1a7ee586`, 33 + 34 `d3294721`, 33 + 34 + 35 `5b25adda`, all four
+  with 36 `1aafab1c`.
 
 **Phase 36 status (reminders):** code done, on `phase-33-privacy-fixes`
-too, not committed (11 Dec 2026); not confirmed on a phone yet.
+too, not committed; Francisco approved it on their iPhone (11 Dec 2026).
 - "Your 10.02 km morning run is ready to share.": one notification per new
   Apple Health / Health Connect workout, made on the phone, no server, no
   plugin. `lib/features/reminders/`, channel `run4share/reminder`
@@ -1132,6 +1134,44 @@ too, not committed (11 Dec 2026); not confirmed on a phone yet.
   yes. Add the first to Play's Health Connect declaration before release
   (`docs/google-play.md`).
 - `tool/reminders/device_check.dart` saves a run to try it in a simulator.
+
+**Phase 37 status (welcome, What's new, Saved for videos):** code done, on
+`phase-33-privacy-fixes` too, not committed; Francisco approved it on their
+iPhone (11 Dec 2026).
+- Welcome: five pages for new users (`lib/features/onboarding/`), art drawn
+  live from the app's videos, only the page on show moves. `depth_scene.dart`
+  is page 4's bike, not a template. The old photos (`assets/onboarding/`)
+  are gone. French welcome now says "vous", like most of the app.
+- A fresh install is one without `onboarding.done`, activities or creations.
+  The Strava login doesn't count (fixed 11 Dec 2026, found by Francisco):
+  the iPhone's keychain outlives a deleted app. `forgetEarlierInstall` then
+  erases that login and the Laboratory switches, before `main()` reads them.
+- "What's new" card on top of Home for people updating, until it's closed
+  or its "Make a map video" is used (`lib/features/news/whats_new*.dart`,
+  preference `news.seen`, `whatsNewVersion`). It had no approved design:
+  built from the app's tokens. Next release: change the version and texts
+  together. New users never get it.
+- Saving any video opens the Saved screen, as for photos, with the same one
+  question at most (reminder, then analytics, then rating from the 3rd save).
+- `tool/preview/{onboarding,whats_new}_preview_test.dart` render them.
+
+**Create screen (11 Dec 2026):** code done, on `phase-33-privacy-fixes`
+too, not committed; Francisco approved it on their iPhone. Chosen from
+https://claude.ai/artifact/P2ySHQcr4ai5tPFxDohBsP.
+- Every post starts from the workout: `CreateScreen` (`/create?activity=`,
+  `lib/features/create/create_screen.dart`). Opened by tapping a workout, by
+  its reminder, or by the round Create button in the tab bar (not a tab;
+  newest workout, "Change" takes another).
+- It shows the workout, then Map video (only with a route) and Your photo or
+  video (one picker), then templates that workout can fill (`cardsFor`: its
+  sport first, free before Pro, two moving per still).
+- `?activity=` goes on to See all and the previews: they show that workout's
+  figures and don't ask for one. Without it (Home's carousel) they still ask.
+  `startTemplate` / `startVideoTemplate` are shared by both ways.
+- Templates has only templates, in Moving | Still; its two "make" cards and
+  the own-video activity step are gone. Home's "+" is now "Add by hand".
+- `FeaturedCard` and `TemplateTile` are in `templates/template_cards.dart`.
+- `tool/preview/create_preview_test.dart` renders the screens.
 
 ## Decisions already taken (do not reopen without asking)
 

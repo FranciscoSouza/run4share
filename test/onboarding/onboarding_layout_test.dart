@@ -21,11 +21,11 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.byType(OnboardingScreen), findsOneWidget);
 
-        for (var page = 1; page <= 4; page++) {
+        for (var page = 1; page <= 5; page++) {
           expect(tester.takeException(), isNull, reason: 'page $page');
           final button = tester.getRect(find.byType(FilledButton));
           final dots = tester.getRect(
-            find.bySemanticsLabel('Page $page of 4'),
+            find.bySemanticsLabel('Page $page of 5'),
           );
           for (final text in find
               .descendant(
@@ -43,7 +43,7 @@ void main() {
             );
           }
           expect(dots.bottom, lessThanOrEqualTo(button.top));
-          if (page < 4) {
+          if (page < 5) {
             await tester.tap(find.byType(FilledButton));
             await tester.pumpAndSettle();
           }

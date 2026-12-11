@@ -8,7 +8,7 @@ import 'package:run4share/app/router.dart';
 import 'package:run4share/features/analytics/analytics.dart';
 import 'package:run4share/features/create/creation_draft.dart';
 import 'package:run4share/features/photos/photo_library.dart';
-import 'package:run4share/features/video/own_video_pick_screen.dart';
+import 'package:run4share/features/video/open_clip.dart';
 
 /// Step 1 of making a post: the system picker opens straight
 /// away (no permission, Google Play's photo policy). A chosen photo goes

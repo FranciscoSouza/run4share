@@ -14,6 +14,7 @@ import 'package:run4share/features/pro/free_items.dart';
 import 'package:run4share/features/stickers/activity_labels.dart';
 import 'package:run4share/features/stickers/extra_sticker_view.dart';
 import 'package:run4share/features/stickers/sticker_catalogue.dart';
+import 'package:run4share/features/templates/template_start.dart';
 import 'package:run4share/features/video/video_templates.dart';
 import 'package:run4share/l10n/l10n.dart';
 
@@ -62,13 +63,15 @@ bool templateLocked(StoryTemplate template, {required bool isPro}) =>
 
 /// "Use this template": Pro without Pro → the Pro screen, else choosing
 /// an activity, then straight to the editor on [picture] (one of the
-/// template's pictures), or through the gallery and crop when null.
+/// template's pictures), or through the gallery and crop when null. With
+/// [activityId] the activity is chosen already.
 void useTemplate(
   BuildContext context,
   WidgetRef ref,
   StoryTemplate template, {
   required bool isPro,
   required String? picture,
+  int? activityId,
 }) {
   final locked = templateLocked(template, isPro: isPro);
   ref.track(
@@ -83,6 +86,17 @@ void useTemplate(
   if (!locked) {
     ref.read(newItemsProvider.notifier).used(templateNewId(template.id));
     ref.read(templatePictureProvider.notifier).choose(picture);
+    if (activityId != null) {
+      unawaited(
+        startTemplate(
+          context,
+          ref,
+          template: template,
+          activityId: activityId,
+        ),
+      );
+      return;
+    }
   }
   unawaited(
     context.push(

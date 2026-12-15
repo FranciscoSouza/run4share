@@ -1190,8 +1190,8 @@ build over 1.0.1 (data kept). Francisco confirmed it on the Galaxy
 **Phase 38 status (iPhone Duo):** code done on `phase-38-iphone-duo`
 (15 Dec 2026), from the design Francisco approved
 (https://claude.ai/artifact/RJbwHsy9TJpSZTRZqAJYbL, pictures in
-`design/iphone-duo/`). Seen working on Xcode's iPhone Duo simulator by
-Claude; nobody has a real Duo, so never tried on one.
+`design/iphone-duo/`). Francisco approved the screens in Xcode's iPhone Duo
+simulator (15 Dec 2026); nobody has a real Duo, so never tried on one.
 - `context.windowShape` (`lib/app/window_shape.dart`): phone, closed
   (466x678), wide (951x669), tall (669x951). It comes from the window's
   size, iPhone only; Android foldables later. Ordinary phones and Android

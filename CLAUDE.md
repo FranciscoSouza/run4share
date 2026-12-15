@@ -1212,6 +1212,18 @@ simulator (15 Dec 2026); nobody has a real Duo, so never tried on one.
   de; `DUO_DIR=<folder>` also writes a picture of each.
 - "Add by hand" on Home now lines up with the right edge, on phones too.
 
+**Release 2.3.0 (6) (15 Dec 2026):** submitted to both stores (iPhone Duo
+layouts), public on approval. New store pictures, approved by Francisco: 7
+per language, made by `tool/store/render_pieces_test.dart` and
+`make_store_set.py`; the App Store takes the 6.3 size, Play has only en-US
+and pt-BR.
+- Play's AI asset declaration: screenshots and both banners are labelled
+  (Francisco). Label new ones too; each listing change asks again.
+- App Store Connect carries the last What's New over: replace it. New
+  pictures keep the order they are uploaded in; Play's don't.
+- The AAB and the iOS upload are Francisco's steps (10 MB browser limit;
+  keychain). App Store Connect has an iPhone Duo screenshot slot, empty.
+
 ## Decisions already taken (do not reopen without asking)
 
 - Clean start: nothing from `~/development/src/run_sharing` (older

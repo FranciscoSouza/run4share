@@ -1,0 +1,1 @@
+Pantalla de inicio más ordenada: “Añadir a mano” ahora se alinea con tus actividades. Y pequeñas mejoras internas.

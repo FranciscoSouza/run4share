@@ -1,0 +1,1 @@
+Tela inicial mais organizada: “Adicionar à mão” agora fica alinhado com suas atividades. E pequenas melhorias por trás das cenas.

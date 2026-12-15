@@ -1,0 +1,1 @@
+A tidier Home screen: “Add by hand” now lines up with your activities. Plus small improvements behind the scenes.

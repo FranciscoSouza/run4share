@@ -11,24 +11,29 @@ import 'package:run4share/app/platform.dart';
 import 'package:run4share/app/router.dart';
 import 'package:run4share/app/tab_scroll.dart';
 import 'package:run4share/app/theme/app_spacing.dart';
+import 'package:run4share/app/window_shape.dart';
 import 'package:run4share/data/activity_repository.dart';
 import 'package:run4share/data/database.dart';
 import 'package:run4share/features/activities/activity_format.dart';
 import 'package:run4share/features/activities/strava_sync.dart';
 import 'package:run4share/features/analytics/analytics.dart';
+import 'package:run4share/features/create/create_screen.dart';
 import 'package:run4share/features/create/creation_draft.dart';
 import 'package:run4share/features/health/connect_health.dart';
 import 'package:run4share/features/health/health_connect_sync.dart';
 import 'package:run4share/features/home/featured_templates.dart';
 import 'package:run4share/features/home/strava_photo_strip.dart';
 import 'package:run4share/features/news/whats_new_card.dart';
+import 'package:run4share/features/pro/pro.dart';
 import 'package:run4share/features/settings/units.dart';
 import 'package:run4share/features/strava/strava_connection.dart';
+import 'package:run4share/features/templates/template_cards.dart';
 import 'package:run4share/l10n/l10n.dart';
 import 'package:run4share/shared/widgets/app_header.dart';
 import 'package:run4share/shared/widgets/buttons.dart';
 import 'package:run4share/shared/widgets/grouped_list.dart';
 import 'package:run4share/shared/widgets/pills.dart';
+import 'package:run4share/shared/widgets/side_rail.dart';
 import 'package:run4share/shared/widgets/sport_filter.dart';
 
 /// Activities tab: popular templates, then the activity list (synced from
@@ -47,6 +52,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
   /// The sport filter's choice; null: All.
   SportKind? _sport;
+
+  /// The workout shown beside the list on an open Duo; null: the first.
+  int? _selected;
 
   @override
   void initState() {
@@ -77,7 +85,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     });
 
     final l10n = context.l10n;
-    final textTheme = Theme.of(context).textTheme;
     final connection = ref.watch(stravaConnectionProvider);
     final checking = connection.isLoading && !connection.hasValue;
     final stravaConnected = connection.value != null;
@@ -112,7 +119,21 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     // Pinned: the header stays while the page scrolls under it
     // (Francisco, 18 Nov 2026). No Connect Strava button in it: the
     // sources list and Settings offer it (Francisco, 29 Nov 2026).
-    const header = AppHeader();
+    final shape = context.windowShape;
+    final wide = shape.isWide;
+    // An open Duo has two halves, each with its own edges.
+    final selected = !wide
+        ? null
+        : shown.where((a) => a.id == _selected).firstOrNull ??
+            shown.firstOrNull;
+    final tiles = [
+      for (final activity in shown)
+        _ActivityTile(
+          activity: activity,
+          selected: wide ? activity.id == selected?.id : null,
+          onSelect: () => setState(() => _selected = activity.id),
+        ),
+    ];
     final list = ListView(
       controller: ref.watch(tabScrollProvider).of(activitiesTab),
       physics: const AlwaysScrollableScrollPhysics(),
@@ -120,26 +141,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       children: [
         if (sync.syncing) _PullingBanner(text: l10n.homePulling),
         const WhatsNewCard(),
-        Padding(
-          padding: const EdgeInsets.only(right: AppSpacing.sm),
-          child: Row(
-            children: [
-              Expanded(
-                child: _Heading(
-                  l10n.homeTemplatesTitle,
-                  style: textTheme.headlineSmall,
-                ),
-              ),
-              TextButton(
-                onPressed: () => context.push(AppRoutes.templates),
-                child: Text(l10n.homeSeeAll),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: AppSpacing.sm),
-        const FeaturedTemplates(),
-        const SizedBox(height: AppSpacing.xl),
+        if (!wide) ...[
+          const _TemplatesHeading(),
+          const SizedBox(height: AppSpacing.sm),
+          if (shape.isTall) const _FeaturedRow() else const FeaturedTemplates(),
+          const SizedBox(height: AppSpacing.xl),
+        ],
         if (activities == null || checking)
           const SizedBox.shrink()
         else if (connected || hasActivities) ...[
@@ -173,7 +180,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       : l10n.homeNoActivitiesYet,
             )
           else
-            for (final activity in shown) _ActivityTile(activity: activity),
+            ...shape.isTall ? _inPairs(tiles) : tiles,
           if (activities.any((a) => a.source == ActivitySource.strava))
             const _PoweredByStrava(),
           if (stravaConnected && sync.loadingOlder)
@@ -189,12 +196,33 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           ..._sources(context, connect: connect, addManually: true),
       ],
     );
+    final body = _page(list, stravaConnected: stravaConnected, hub: hub);
+    if (!wide) return body;
+    return TwoPanes(
+      left: body,
+      right: selected != null
+          ? WorkoutChoices(activity: selected)
+          // Nothing to make a post from yet: what posts look like.
+          : activities == null || checking
+              ? const SizedBox.shrink()
+              : const _TemplatesPane(),
+    );
+  }
+
+  /// [list] under the pinned header, with pull to refresh once there's a
+  /// source.
+  Widget _page(
+    Widget list, {
+    required bool stravaConnected,
+    required HubState hub,
+  }) {
+    final connected = stravaConnected || hub.connected;
 
     return SafeArea(
       bottom: false,
       child: Column(
         children: [
-          header,
+          const AppHeader(),
           Expanded(
             child: NotificationListener<ScrollNotification>(
               onNotification: stravaConnected ? _onScroll : null,
@@ -213,6 +241,22 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       ),
     );
   }
+
+  /// Two cards a row, where a window is wide enough.
+  static List<Widget> _inPairs(List<Widget> tiles) => [
+        for (var i = 0; i < tiles.length; i += 2)
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(child: tiles[i]),
+              Expanded(
+                child: i + 1 < tiles.length
+                    ? tiles[i + 1]
+                    : const SizedBox.shrink(),
+              ),
+            ],
+          ),
+      ];
 
   List<Widget> _sources(
     BuildContext context, {
@@ -268,6 +312,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           ],
         ),
       ),
+      if (addManually && context.windowShape.isWide) ...[
+        const SizedBox(height: AppSpacing.md),
+        const _NeverPosts(),
+      ],
       if (addManually) ...[
         const SizedBox(height: AppSpacing.lg),
         Padding(
@@ -279,8 +327,121 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             onPressed: () => context.push(AppRoutes.newActivity),
           ),
         ),
+        if (context.windowShape.isWide) const _NoActivitiesYet(),
       ],
     ];
+  }
+}
+
+/// A promise from the Strava screen, where there's room for it here too.
+class _NeverPosts extends StatelessWidget {
+  const _NeverPosts();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
+      child: Row(
+        children: [
+          Icon(AppIcons.shield, size: 22, color: theme.colorScheme.primary),
+          const SizedBox(width: AppSpacing.md),
+          Expanded(
+            child: Text.rich(
+              TextSpan(
+                children: [
+                  TextSpan(
+                    text: '${l10n.connectNeverPosts}. ',
+                    style: TextStyle(
+                      fontWeight: FontWeight.w600,
+                      color: theme.colorScheme.onSurface,
+                    ),
+                  ),
+                  TextSpan(text: l10n.connectNeverPostsDetail),
+                ],
+              ),
+              style: theme.textTheme.bodySmall,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Where the workouts will be, on an open Duo's first Home.
+class _NoActivitiesYet extends StatelessWidget {
+  const _NoActivitiesYet();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final colour = theme.colorScheme.outlineVariant;
+    Widget bar(double part, double height) => FractionallySizedBox(
+          widthFactor: part,
+          child: Container(
+            height: height,
+            decoration: BoxDecoration(
+              color: colour,
+              borderRadius: BorderRadius.circular(height / 2),
+            ),
+          ),
+        );
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.page,
+        AppSpacing.lg,
+        AppSpacing.page,
+        0,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Semantics(
+            header: true,
+            child: Text(
+              l10n.homeYourActivities,
+              style: theme.textTheme.headlineSmall,
+            ),
+          ),
+          Text(l10n.homeNoActivitiesYet, style: theme.textTheme.bodySmall),
+          for (var i = 0; i < 2; i++)
+            Container(
+              margin: const EdgeInsets.only(top: AppSpacing.md),
+              padding: const EdgeInsets.all(AppSpacing.md),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(AppRadius.card),
+                border: Border.all(color: colour),
+              ),
+              child: Row(
+                children: [
+                  Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      color: colour,
+                      borderRadius: BorderRadius.circular(AppRadius.tile),
+                    ),
+                  ),
+                  const SizedBox(width: AppSpacing.md),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        bar(0.4, 12),
+                        const SizedBox(height: AppSpacing.sm),
+                        bar(0.65, 10),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
   }
 }
 
@@ -404,11 +565,14 @@ class _ActivitiesHeader extends ConsumerWidget {
             ),
           ),
           // In words: the tab bar's Create has the plus.
-          Flexible(
+          Expanded(
             flex: 2,
-            child: TextButton(
-              onPressed: () => context.push(AppRoutes.newActivity),
-              child: Text(l10n.homeAddByHand, textAlign: TextAlign.center),
+            child: Align(
+              alignment: Alignment.centerRight,
+              child: TextButton(
+                onPressed: () => context.push(AppRoutes.newActivity),
+                child: Text(l10n.homeAddByHand, textAlign: TextAlign.center),
+              ),
             ),
           ),
         ],
@@ -419,10 +583,120 @@ class _ActivitiesHeader extends ConsumerWidget {
 
 enum _ActivityAction { edit, delete }
 
+/// "Make posts like these", with See all.
+class _TemplatesHeading extends StatelessWidget {
+  const _TemplatesHeading();
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.only(right: AppSpacing.sm),
+        child: Row(
+          children: [
+            Expanded(
+              child: _Heading(
+                context.l10n.homeTemplatesTitle,
+                style: Theme.of(context).textTheme.headlineSmall,
+              ),
+            ),
+            TextButton(
+              onPressed: () => context.push(AppRoutes.templates),
+              child: Text(context.l10n.homeSeeAll),
+            ),
+          ],
+        ),
+      );
+}
+
+/// An open Duo's right half while there are no workouts: the featured
+/// templates, large.
+class _TemplatesPane extends StatelessWidget {
+  const _TemplatesPane();
+
+  @override
+  Widget build(BuildContext context) => SafeArea(
+        bottom: false,
+        child: LayoutBuilder(
+          // All but the heading, the dots and the name under it.
+          builder: (context, box) => SingleChildScrollView(
+            padding: const EdgeInsets.only(top: AppSpacing.md),
+            child: Column(
+              children: [
+                const _TemplatesHeading(),
+                const SizedBox(height: AppSpacing.md),
+                FeaturedTemplates(
+                  centred: true,
+                  cardWidth: ((box.maxHeight - 190) * 9 / 16).clamp(140, 256),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+}
+
+/// The featured templates four across, where a carousel of small cards
+/// would leave the sides empty (an open Duo, tall).
+class _FeaturedRow extends ConsumerWidget {
+  const _FeaturedRow();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final isPro = ref.watch(isProProvider);
+    return LayoutBuilder(
+      builder: (context, box) {
+        final width =
+            (box.maxWidth - AppSpacing.page * 2 - AppSpacing.md * 3) / 4;
+        return SizedBox(
+          height: width * 16 / 9 + 34,
+          child: ListView.separated(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
+            itemCount: featuredCards.length,
+            separatorBuilder: (_, __) => const SizedBox(width: AppSpacing.md),
+            itemBuilder: (context, i) {
+              final card = featuredCards[i];
+              return Tooltip(
+                message: card.what(l10n, isPro: isPro),
+                excludeFromSemantics: true,
+                child: SizedBox(
+                  width: width,
+                  child: TemplateTile(
+                    card: card,
+                    isPro: isPro,
+                    // One moving picture is enough.
+                    playing: i == 0,
+                    onTap: () {
+                      ref.track(AnalyticsEvent.templateOpen, {
+                        'template_id': card.id,
+                        'from': 'home',
+                      });
+                      unawaited(context.push(card.route()));
+                    },
+                  ),
+                ),
+              );
+            },
+          ),
+        );
+      },
+    );
+  }
+}
+
 class _ActivityTile extends ConsumerWidget {
-  const _ActivityTile({required this.activity});
+  const _ActivityTile({
+    required this.activity,
+    required this.selected,
+    required this.onSelect,
+  });
 
   final Activity activity;
+
+  /// Whether what's beside the list is about it; null: there's nothing
+  /// beside it, and a tap opens Create.
+  final bool? selected;
+  final VoidCallback onSelect;
 
   Future<void> _delete(BuildContext context, WidgetRef ref) async {
     final l10n = context.l10n;
@@ -480,14 +754,19 @@ class _ActivityTile extends ConsumerWidget {
               'source': activity.source.name,
               'sport': activity.sportType,
             });
+          if (selected != null) return onSelect();
           unawaited(
             context.push(AppRoutes.create(activityId: activity.id)),
           );
         },
         // The route and the Strava photos on the activity, to use as the
         // background (the route: on any card that has one).
-        footer:
-            hasPhotoRow(activity) ? StravaPhotoStrip(activity: activity) : null,
+        // Beside an open Duo's list, Create has that row.
+        footer: selected == null && hasPhotoRow(activity)
+            ? StravaPhotoStrip(activity: activity)
+            : null,
+        selected: selected ?? false,
+        compact: context.windowShape != WindowShape.phone,
         trailing: manual
             ? PopupMenuButton<_ActivityAction>(
                 icon: const Icon(AppIcons.more),

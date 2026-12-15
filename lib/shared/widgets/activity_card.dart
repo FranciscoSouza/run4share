@@ -27,6 +27,8 @@ class ActivityCard extends StatelessWidget {
     this.onTap,
     this.trailing,
     this.footer,
+    this.selected = false,
+    this.compact = false,
   });
 
   final IconData icon;
@@ -41,21 +43,29 @@ class ActivityCard extends StatelessWidget {
   /// Extra line under the figures, e.g. why it can't be chosen.
   final Widget? footer;
 
+  /// Outlined: what's beside it is about this one (an open Duo).
+  final bool selected;
+
+  /// Less air, where cards share a screen with more.
+  final bool compact;
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     return Material(
-      color: scheme.surfaceContainerLowest,
+      color: selected ? AppColors.primary98 : scheme.surfaceContainerLowest,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppRadius.card),
-        side: BorderSide(color: scheme.outlineVariant),
+        side: selected
+            ? BorderSide(color: scheme.primary, width: 2)
+            : BorderSide(color: scheme.outlineVariant),
       ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.lg),
+          padding: EdgeInsets.all(compact ? AppSpacing.md : AppSpacing.lg),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -96,7 +106,7 @@ class ActivityCard extends StatelessWidget {
                 ],
               ),
               if (stats.isNotEmpty) ...[
-                const SizedBox(height: AppSpacing.md + 2),
+                SizedBox(height: compact ? AppSpacing.xs : AppSpacing.md + 2),
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -115,6 +125,21 @@ class ActivityCard extends StatelessWidget {
       ),
     );
   }
+}
+
+/// A row of figures, e.g. all a workout has.
+class ActivityFigures extends StatelessWidget {
+  const ActivityFigures({required this.stats, super.key});
+
+  final List<ActivityStat> stats;
+
+  @override
+  Widget build(BuildContext context) => Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          for (final stat in stats) Expanded(child: _Stat(stat: stat)),
+        ],
+      );
 }
 
 class _Stat extends StatelessWidget {

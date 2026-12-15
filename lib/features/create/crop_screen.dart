@@ -4,11 +4,11 @@ import 'dart:typed_data';
 import 'package:crop_your_image/crop_your_image.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:run4share/app/app_icons.dart';
 import 'package:run4share/app/material.dart';
 import 'package:run4share/app/theme/app_colors.dart';
 import 'package:run4share/app/theme/app_spacing.dart';
 import 'package:run4share/app/theme/app_theme.dart';
+import 'package:run4share/app/window_shape.dart';
 import 'package:run4share/data/database.dart';
 import 'package:run4share/features/analytics/analytics.dart';
 import 'package:run4share/features/create/creation_draft.dart';
@@ -16,7 +16,9 @@ import 'package:run4share/features/editor/sticker_theme.dart';
 import 'package:run4share/features/photos/photo_library.dart';
 import 'package:run4share/features/templates/template_start.dart';
 import 'package:run4share/l10n/l10n.dart';
+import 'package:run4share/shared/widgets/buttons.dart';
 import 'package:run4share/shared/widgets/pills.dart';
+import 'package:run4share/shared/widgets/stage_page.dart';
 
 /// Longest side of the photo loaded for cropping. The crop is stored as
 /// fractions, so later steps can use the full-resolution original.
@@ -136,24 +138,79 @@ class _CropScreenState extends ConsumerState<CropScreen> {
       child: Builder(
         builder: (context) {
           final theme = Theme.of(context);
-          return Scaffold(
-            appBar: AppBar(
-              leading: IconButton(
-                icon: const Icon(AppIcons.back, size: 30),
-                tooltip: MaterialLocalizations.of(context).backButtonTooltip,
-                onPressed: () => context.pop(),
+          final cropper = switch ((bytes, format)) {
+            (final Uint8List data, final ShareFormat f) => Crop(
+                image: data,
+                controller: _controller,
+                onCropped: (_) {},
+                aspectRatio: f.ratio,
+                initialRectBuilder: InitialRectBuilder.withSizeAndRatio(
+                  size: 1,
+                  aspectRatio: f.ratio,
+                ),
+                interactive: true,
+                fixCropRect: true,
+                baseColor: AppColors.neutral0,
+                maskColor: AppColors.neutral0.withValues(alpha: 0.6),
+                cornerDotBuilder: (size, edge) => const SizedBox.shrink(),
+                overlayBuilder: (context, rect) => const _CropFrame(),
+                progressIndicator: const Center(
+                  child: CircularProgressIndicator(),
+                ),
+                onMoved: (frame, imageRect) => _frame = Rect.fromLTRB(
+                  frame.left,
+                  frame.top,
+                  frame.right,
+                  frame.bottom,
+                ),
+                onImageMoved: (photo) => _photoOnScreen = photo,
               ),
-              title: Text(l10n.cropTitle),
-              actions: [
-                Padding(
-                  padding: const EdgeInsets.only(right: AppSpacing.md),
-                  child: AppPill(
-                    label: l10n.actionNext,
-                    onPressed: bytes == null ? null : _next,
+            _ when _failed => Center(
+                child: Text(
+                  l10n.photoLoadFailed,
+                  style: theme.textTheme.bodyMedium,
+                ),
+              ),
+            _ => const StageLoading(),
+          };
+          final formats = Row(
+            children: [
+              for (final f in ShareFormat.values) ...[
+                if (f != ShareFormat.values.first)
+                  const SizedBox(width: AppSpacing.md),
+                Expanded(
+                  child: _FormatCard(
+                    format: f,
+                    selected: f == format,
+                    onTap: () => _setFormat(f),
                   ),
                 ),
               ],
-            ),
+            ],
+          );
+          if (context.windowShape.hasRail) {
+            return StagePage(
+              stage: cropper,
+              title: l10n.cropTitle,
+              subtitle: l10n.cropHint,
+              controls: [if (!widget.replace) formats],
+              footer: AppButton(
+                label: l10n.actionNext,
+                onPressed: bytes == null ? null : _next,
+              ),
+            );
+          }
+          return BarOrRail(
+            title: l10n.cropTitle,
+            actions: [
+              Padding(
+                padding: const EdgeInsets.only(right: AppSpacing.md),
+                child: AppPill(
+                  label: l10n.actionNext,
+                  onPressed: bytes == null ? null : _next,
+                ),
+              ),
+            ],
             body: SafeArea(
               top: false,
               child: Column(
@@ -164,46 +221,7 @@ class _CropScreenState extends ConsumerState<CropScreen> {
                         horizontal: AppSpacing.xl,
                         vertical: AppSpacing.sm,
                       ),
-                      child: switch ((bytes, format)) {
-                        (final Uint8List data, final ShareFormat f) => Crop(
-                            image: data,
-                            controller: _controller,
-                            onCropped: (_) {},
-                            aspectRatio: f.ratio,
-                            initialRectBuilder:
-                                InitialRectBuilder.withSizeAndRatio(
-                              size: 1,
-                              aspectRatio: f.ratio,
-                            ),
-                            interactive: true,
-                            fixCropRect: true,
-                            baseColor: AppColors.neutral0,
-                            maskColor:
-                                AppColors.neutral0.withValues(alpha: 0.6),
-                            cornerDotBuilder: (size, edge) =>
-                                const SizedBox.shrink(),
-                            overlayBuilder: (context, rect) =>
-                                const _CropFrame(),
-                            progressIndicator: const Center(
-                              child: CircularProgressIndicator(),
-                            ),
-                            onMoved: (frame, imageRect) =>
-                                _frame = Rect.fromLTRB(
-                              frame.left,
-                              frame.top,
-                              frame.right,
-                              frame.bottom,
-                            ),
-                            onImageMoved: (photo) => _photoOnScreen = photo,
-                          ),
-                        _ when _failed => Center(
-                            child: Text(
-                              l10n.photoLoadFailed,
-                              style: theme.textTheme.bodyMedium,
-                            ),
-                          ),
-                        _ => const Center(child: CircularProgressIndicator()),
-                      },
+                      child: cropper,
                     ),
                   ),
                   Padding(
@@ -226,21 +244,7 @@ class _CropScreenState extends ConsumerState<CropScreen> {
                         AppSpacing.lg,
                         AppSpacing.lg,
                       ),
-                      child: Row(
-                        children: [
-                          for (final f in ShareFormat.values) ...[
-                            if (f != ShareFormat.values.first)
-                              const SizedBox(width: AppSpacing.md),
-                            Expanded(
-                              child: _FormatCard(
-                                format: f,
-                                selected: f == format,
-                                onTap: () => _setFormat(f),
-                              ),
-                            ),
-                          ],
-                        ],
-                      ),
+                      child: formats,
                     ),
                 ],
               ),

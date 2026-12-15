@@ -108,6 +108,7 @@ class StoryCanvas extends StatefulWidget {
     this.onTool,
     this.activeTool,
     this.handleLabels = const HandleLabels(),
+    this.oneHandle = false,
     super.key,
   });
 
@@ -157,6 +158,10 @@ class StoryCanvas extends StatefulWidget {
   /// The open style panel, to highlight its handle.
   final StickerTool? activeTool;
   final HandleLabels handleLabels;
+
+  /// Just one handle, which sizes and turns: the other controls are beside
+  /// the picture (an open Duo).
+  final bool oneHandle;
 
   @override
   State<StoryCanvas> createState() => _StoryCanvasState();
@@ -280,6 +285,23 @@ class _StoryCanvasState extends State<StoryCanvas> {
     );
   }
 
+  void _onResizeAndTurn(DragUpdateDetails details, Offset centerLocal) {
+    final id = _active;
+    final start = _start;
+    if (id == null || start == null) return;
+    final v = details.globalPosition - _toGlobal(centerLocal);
+    _emit(
+      id,
+      start.copyWith(
+        scale: (start.scale * v.distance / _startDistance).clamp(
+          StickerPlacement.minScale,
+          StickerPlacement.maxScale,
+        ),
+        rotation: snapRotation(start.rotation + v.direction - _startAngle),
+      ),
+    );
+  }
+
   Offset _centerOf(CanvasItem item, Size size) => Offset(
         item.placement.center.dx * size.width,
         item.placement.center.dy * size.height,
@@ -374,57 +396,67 @@ class _StoryCanvasState extends State<StoryCanvas> {
               transform: matrix,
               child: CustomPaint(
                 size: Size(half.dx * 2 + pad * 2, half.dy * 2 + pad * 2),
-                painter: const _DashedFrame(stem: 44),
+                painter: _DashedFrame(stem: widget.oneHandle ? 0 : 44),
               ),
             ),
           ),
         ),
       ),
-      _Handle(
-        at: at(0, -half.dy - pad - 44),
-        icon: AppIcons.refresh,
-        label: labels.rotate,
-        onPanStart: (d) => _onHandleStart(item, d, center),
-        onPanUpdate: (d) => _onRotate(d, center),
-      ),
-      _Handle(
-        at: at(half.dx + pad, -half.dy - pad),
-        icon: AppIcons.trash,
-        label: labels.remove,
-        onTap: () => widget.onRemove?.call(item.id),
-      ),
-      // Paint is dark or light; it has no colour to choose.
-      if (placement.surface.look == SurfaceLook.sticker)
+      if (widget.oneHandle)
         _Handle(
-          at: at(-half.dx - pad, -half.dy - pad),
-          icon: AppIcons.textColour,
-          label: labels.textColour,
-          active: widget.activeTool == StickerTool.textColour,
-          onTap: () => widget.onTool?.call(item.id, StickerTool.textColour),
-        ),
-      _Handle(
-        at: at(-half.dx - pad, half.dy + pad),
-        icon: AppIcons.contrast,
-        label: labels.surface,
-        active: widget.activeTool == StickerTool.surface,
-        onTap: () => widget.onTool?.call(item.id, StickerTool.surface),
-      ),
-      if (widget.layers)
+          at: at(half.dx + pad, half.dy + pad),
+          icon: AppIcons.resize,
+          label: labels.resize,
+          onPanStart: (d) => _onHandleStart(item, d, center),
+          onPanUpdate: (d) => _onResizeAndTurn(d, center),
+        )
+      else ...[
         _Handle(
-          // Below the corners when a narrow sticker leaves no room.
-          at: at(0, half.dy + pad + (half.dx + pad < 44 ? 44 : 0)),
-          icon: AppIcons.layers,
-          label: labels.layer,
-          active: widget.activeTool == StickerTool.layer,
-          onTap: () => widget.onTool?.call(item.id, StickerTool.layer),
+          at: at(0, -half.dy - pad - 44),
+          icon: AppIcons.refresh,
+          label: labels.rotate,
+          onPanStart: (d) => _onHandleStart(item, d, center),
+          onPanUpdate: (d) => _onRotate(d, center),
         ),
-      _Handle(
-        at: at(half.dx + pad, half.dy + pad),
-        icon: AppIcons.resize,
-        label: labels.resize,
-        onPanStart: (d) => _onHandleStart(item, d, center),
-        onPanUpdate: (d) => _onResize(d, center),
-      ),
+        _Handle(
+          at: at(half.dx + pad, -half.dy - pad),
+          icon: AppIcons.trash,
+          label: labels.remove,
+          onTap: () => widget.onRemove?.call(item.id),
+        ),
+        // Paint is dark or light; it has no colour to choose.
+        if (placement.surface.look == SurfaceLook.sticker)
+          _Handle(
+            at: at(-half.dx - pad, -half.dy - pad),
+            icon: AppIcons.textColour,
+            label: labels.textColour,
+            active: widget.activeTool == StickerTool.textColour,
+            onTap: () => widget.onTool?.call(item.id, StickerTool.textColour),
+          ),
+        _Handle(
+          at: at(-half.dx - pad, half.dy + pad),
+          icon: AppIcons.contrast,
+          label: labels.surface,
+          active: widget.activeTool == StickerTool.surface,
+          onTap: () => widget.onTool?.call(item.id, StickerTool.surface),
+        ),
+        if (widget.layers)
+          _Handle(
+            // Below the corners when a narrow sticker leaves no room.
+            at: at(0, half.dy + pad + (half.dx + pad < 44 ? 44 : 0)),
+            icon: AppIcons.layers,
+            label: labels.layer,
+            active: widget.activeTool == StickerTool.layer,
+            onTap: () => widget.onTool?.call(item.id, StickerTool.layer),
+          ),
+        _Handle(
+          at: at(half.dx + pad, half.dy + pad),
+          icon: AppIcons.resize,
+          label: labels.resize,
+          onPanStart: (d) => _onHandleStart(item, d, center),
+          onPanUpdate: (d) => _onResize(d, center),
+        ),
+      ],
     ];
   }
 

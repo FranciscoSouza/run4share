@@ -13,6 +13,7 @@ import 'package:run4share/app/theme/app_colors.dart';
 import 'package:run4share/app/theme/app_spacing.dart';
 import 'package:run4share/app/theme/app_text.dart';
 import 'package:run4share/app/theme/app_theme.dart';
+import 'package:run4share/app/window_shape.dart';
 import 'package:run4share/data/activity_repository.dart';
 import 'package:run4share/data/creation_repository.dart';
 import 'package:run4share/features/activities/activity_format.dart';
@@ -28,13 +29,16 @@ import 'package:run4share/features/photos/photo_library.dart';
 import 'package:run4share/features/pro/pro.dart';
 import 'package:run4share/features/rate/rate_prompt.dart';
 import 'package:run4share/features/settings/units.dart';
+import 'package:run4share/features/share/rail_done.dart';
 import 'package:run4share/features/share/share_action_button.dart';
 import 'package:run4share/features/share/share_actions.dart';
 import 'package:run4share/features/stickers/extra_sticker_view.dart';
 import 'package:run4share/features/stickers/sticker_facts.dart';
 import 'package:run4share/l10n/l10n.dart';
+import 'package:run4share/shared/widgets/buttons.dart';
 import 'package:run4share/shared/widgets/checkerboard.dart';
 import 'package:run4share/shared/widgets/logo.dart';
+import 'package:run4share/shared/widgets/stage_page.dart';
 
 /// Width of exported images: Instagram's 1080 for every format.
 const exportWidth = 1080;
@@ -235,17 +239,10 @@ class _ShareScreenState extends ConsumerState<ShareScreen> {
       data: AppTheme.dark,
       child: Builder(
         builder: (context) {
-          return Scaffold(
-            appBar: AppBar(
-              leading: IconButton(
-                icon: const Icon(AppIcons.back, size: 30),
-                tooltip: MaterialLocalizations.of(context).backButtonTooltip,
-                onPressed: () => context.pop(),
-              ),
-              title: Text(l10n.actionShare),
-            ),
+          return BarOrRail(
+            title: l10n.actionShare,
             body: draft == null || data == null || theme == null
-                ? const Center(child: CircularProgressIndicator())
+                ? const StageLoading()
                 : FutureBuilder<Uint8List?>(
                     future: _photo,
                     builder: (context, snapshot) {
@@ -255,6 +252,100 @@ class _ShareScreenState extends ConsumerState<ShareScreen> {
                               bytes != null &&
                               // Not without the person in front.
                               !(cutOut?.isLoading ?? false);
+                      final preview = !ready
+                          ? const CircularProgressIndicator()
+                          : _stickerOnly
+                              ? _StickerOnlyPreview(
+                                  boundary: _boundary,
+                                  theme: theme,
+                                  data: data,
+                                  style: draft.style,
+                                  watermark: !isPro,
+                                )
+                              : _ImagePreview(
+                                  boundary: _boundary,
+                                  draft: draft,
+                                  bytes: bytes,
+                                  theme: theme,
+                                  data: data,
+                                  watermark: !isPro,
+                                  facts: facts!,
+                                  cutOut: cutOut?.value,
+                                );
+                      final options = _Options(
+                        isPro: isPro,
+                        stickerOnly: _stickerOnly,
+                        onStickerOnly: (value) =>
+                            setState(() => _stickerOnly = value),
+                      );
+                      final actions = [
+                        (_Action.save, AppIcons.download, l10n.shareSave),
+                        (
+                          _Action.instagram,
+                          AppIcons.story,
+                          l10n.shareInstagram,
+                        ),
+                        // The sticker alone can be pasted straight into a
+                        // story.
+                        if (_stickerOnly)
+                          (_Action.copy, AppIcons.copy, l10n.shareCopy),
+                        (_Action.more, AppIcons.moreHorizontal, l10n.shareMore),
+                      ];
+                      VoidCallback? tap(_Action action) => ready
+                          ? () => _run(action, draft, activity!.name)
+                          : null;
+                      final icons = Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                        children: [
+                          for (final (action, icon, label) in actions)
+                            Expanded(
+                              child: ShareActionButton(
+                                icon: icon,
+                                label: label,
+                                primary: action == _Action.save,
+                                busy: _busy == action,
+                                onTap: tap(action),
+                              ),
+                            ),
+                        ],
+                      );
+                      final shape = context.windowShape;
+                      if (shape.hasRail) {
+                        return StagePage(
+                          stage: preview,
+                          title: l10n.actionShare,
+                          subtitle: '${activity!.name} · '
+                              '${draft.format.width}:${draft.format.height}',
+                          controls: [options],
+                          footer: !shape.isWide
+                              ? icons
+                              : Column(
+                                  children: [
+                                    for (final (action, icon, label) in actions)
+                                      Padding(
+                                        padding: const EdgeInsets.only(
+                                          top: AppSpacing.sm,
+                                        ),
+                                        child: AppButton(
+                                          label: label,
+                                          icon: icon,
+                                          variant: action == _Action.save
+                                              ? AppButtonVariant.primary
+                                              : AppButtonVariant.secondary,
+                                          onPressed: _busy == null
+                                              ? tap(action)
+                                              : null,
+                                        ),
+                                      ),
+                                  ],
+                                ),
+                          railBottom: [
+                            RailDone(
+                              enabled: _creations.isNotEmpty && _busy == null,
+                            ),
+                          ],
+                        );
+                      }
                       return SafeArea(
                         top: false,
                         child: Column(
@@ -266,35 +357,11 @@ class _ShareScreenState extends ConsumerState<ShareScreen> {
                                   vertical: AppSpacing.lg,
                                 ),
                                 child: Center(
-                                  child: !ready
-                                      ? const CircularProgressIndicator()
-                                      : _stickerOnly
-                                          ? _StickerOnlyPreview(
-                                              boundary: _boundary,
-                                              theme: theme,
-                                              data: data,
-                                              style: draft.style,
-                                              watermark: !isPro,
-                                            )
-                                          : _ImagePreview(
-                                              boundary: _boundary,
-                                              draft: draft,
-                                              bytes: bytes,
-                                              theme: theme,
-                                              data: data,
-                                              watermark: !isPro,
-                                              facts: facts!,
-                                              cutOut: cutOut?.value,
-                                            ),
+                                  child: preview,
                                 ),
                               ),
                             ),
-                            _Options(
-                              isPro: isPro,
-                              stickerOnly: _stickerOnly,
-                              onStickerOnly: (value) =>
-                                  setState(() => _stickerOnly = value),
-                            ),
+                            options,
                             Padding(
                               padding: const EdgeInsets.fromLTRB(
                                 AppSpacing.lg,
@@ -302,72 +369,7 @@ class _ShareScreenState extends ConsumerState<ShareScreen> {
                                 AppSpacing.lg,
                                 AppSpacing.lg,
                               ),
-                              child: Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceEvenly,
-                                children: [
-                                  Expanded(
-                                    child: ShareActionButton(
-                                      icon: AppIcons.download,
-                                      label: l10n.shareSave,
-                                      primary: true,
-                                      busy: _busy == _Action.save,
-                                      onTap: ready
-                                          ? () => _run(
-                                                _Action.save,
-                                                draft,
-                                                activity!.name,
-                                              )
-                                          : null,
-                                    ),
-                                  ),
-                                  Expanded(
-                                    child: ShareActionButton(
-                                      icon: AppIcons.story,
-                                      label: l10n.shareInstagram,
-                                      busy: _busy == _Action.instagram,
-                                      onTap: ready
-                                          ? () => _run(
-                                                _Action.instagram,
-                                                draft,
-                                                activity!.name,
-                                              )
-                                          : null,
-                                    ),
-                                  ),
-                                  // The sticker alone can be pasted straight
-                                  // into a story.
-                                  if (_stickerOnly)
-                                    Expanded(
-                                      child: ShareActionButton(
-                                        icon: AppIcons.copy,
-                                        label: l10n.shareCopy,
-                                        busy: _busy == _Action.copy,
-                                        onTap: ready
-                                            ? () => _run(
-                                                  _Action.copy,
-                                                  draft,
-                                                  activity!.name,
-                                                )
-                                            : null,
-                                      ),
-                                    ),
-                                  Expanded(
-                                    child: ShareActionButton(
-                                      icon: AppIcons.moreHorizontal,
-                                      label: l10n.shareMore,
-                                      busy: _busy == _Action.more,
-                                      onTap: ready
-                                          ? () => _run(
-                                                _Action.more,
-                                                draft,
-                                                activity!.name,
-                                              )
-                                          : null,
-                                    ),
-                                  ),
-                                ],
-                              ),
+                              child: icons,
                             ),
                           ],
                         ),
@@ -511,7 +513,10 @@ class _Options extends ConsumerWidget {
       color: theme.colorScheme.onSurfaceVariant,
     );
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
+      // A rail page has its own margins.
+      padding: EdgeInsets.symmetric(
+        horizontal: context.windowShape.hasRail ? 0 : AppSpacing.page,
+      ),
       child: Material(
         color: theme.colorScheme.surfaceContainer,
         shape: RoundedRectangleBorder(

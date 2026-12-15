@@ -17,6 +17,16 @@ import UserNotifications
     return super.application(application, didFinishLaunchingWithOptions: launchOptions)
   }
 
+  /// Info.plist allows portrait only, for the launch screen too. A phone that
+  /// folds turns every way once it's running; Flutter decides which of these
+  /// it uses (lib/app/hinge.dart).
+  override func application(
+    _ application: UIApplication,
+    supportedInterfaceOrientationsFor window: UIWindow?
+  ) -> UIInterfaceOrientationMask {
+    HingeChannel.shared.folds ? .all : .portrait
+  }
+
   override func userNotificationCenter(
     _ center: UNUserNotificationCenter,
     didReceive response: UNNotificationResponse,
@@ -36,6 +46,7 @@ import UserNotifications
     else { return }
     videoChannel = VideoChannel(messenger: registrar.messenger())
     WorkoutReminder.shared.attach(registrar.messenger())
+    HingeChannel.shared.attach(registrar.messenger())
     let subjects = FlutterMethodChannel(
       name: "run4share/subject",
       binaryMessenger: registrar.messenger()

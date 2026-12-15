@@ -9,6 +9,7 @@ import 'package:run4share/app/router.dart';
 import 'package:run4share/app/theme/app_colors.dart';
 import 'package:run4share/app/theme/app_spacing.dart';
 import 'package:run4share/app/theme/app_theme.dart';
+import 'package:run4share/app/window_shape.dart';
 import 'package:run4share/data/activity_repository.dart';
 import 'package:run4share/data/database.dart';
 import 'package:run4share/features/activities/activity_format.dart';
@@ -32,9 +33,11 @@ import 'package:run4share/features/stickers/sticker_catalogue.dart';
 import 'package:run4share/features/strava/strava_models.dart';
 import 'package:run4share/features/templates/template_start.dart';
 import 'package:run4share/l10n/l10n.dart';
+import 'package:run4share/shared/widgets/buttons.dart';
 import 'package:run4share/shared/widgets/pills.dart';
 import 'package:run4share/shared/widgets/pro_badge.dart';
 import 'package:run4share/shared/widgets/sport_filter.dart';
+import 'package:run4share/shared/widgets/stage_page.dart';
 
 /// What goes behind the route (Francisco, Dec 2026: tap the route on an
 /// activity card). As a video the map draws itself over it, then
@@ -200,76 +203,92 @@ class _RouteBackgroundScreenState extends ConsumerState<RouteBackgroundScreen> {
     return Theme(
       data: AppTheme.dark,
       child: Builder(
-        builder: (context) => Scaffold(
-          appBar: AppBar(
-            leading: IconButton(
-              icon: const Icon(AppIcons.back, size: 30),
-              tooltip: MaterialLocalizations.of(context).backButtonTooltip,
-              onPressed: () => context.pop(),
-            ),
-            title: Text(l10n.routeBackgroundTitle),
-            actions: [
-              Padding(
-                padding: const EdgeInsets.only(right: AppSpacing.md),
-                child: AppPill(
-                  label: l10n.actionNext,
-                  onPressed:
-                      polyline == null || tooShort || _busy ? null : _next,
-                ),
+        builder: (context) => BarOrRail(
+          title: l10n.routeBackgroundTitle,
+          actions: [
+            Padding(
+              padding: const EdgeInsets.only(right: AppSpacing.md),
+              child: AppPill(
+                label: l10n.actionNext,
+                onPressed: polyline == null || tooShort || _busy ? null : _next,
               ),
-            ],
-          ),
+            ),
+          ],
           body: activity == null || polyline == null
-              ? const SizedBox.shrink()
-              : SafeArea(
-                  top: false,
-                  child: Column(
-                    children: [
-                      SegmentedButton<bool>(
-                        showSelectedIcon: false,
-                        segments: [
-                          ButtonSegment(
-                            value: true,
-                            icon: const Icon(AppIcons.video, size: 18),
-                            label: Text(l10n.videoLabel),
-                          ),
-                          ButtonSegment(
-                            value: false,
-                            icon: const Icon(AppIcons.image, size: 18),
-                            label: Text(l10n.editorPhoto),
-                          ),
-                        ],
-                        selected: {_video},
-                        onSelectionChanged: (s) => _setVideo(video: s.single),
+              ? const StageLoading()
+              : context.windowShape.hasRail
+                  ? StagePage(
+                      stage: ClipRRect(
+                        borderRadius: BorderRadius.circular(AppRadius.card),
+                        child: tooShort
+                            ? const RouteTooShort()
+                            : _preview(activity, polyline),
                       ),
-                      Expanded(
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: AppSpacing.xl,
-                            vertical: AppSpacing.sm,
-                          ),
-                          child: Center(
-                            child: ClipRRect(
-                              borderRadius:
-                                  BorderRadius.circular(AppRadius.card),
-                              child: tooShort
-                                  ? const RouteTooShort()
-                                  : _preview(activity, polyline),
+                      title: l10n.routeBackgroundTitle,
+                      subtitle: _isOwn ? l10n.mapDragHint : activity.name,
+                      controls: [
+                        _videoOrPhoto(context),
+                        _choices(context, activity),
+                      ],
+                      footer: AppButton(
+                        label: l10n.actionNext,
+                        onPressed: tooShort || _busy ? null : _next,
+                      ),
+                    )
+                  : SafeArea(
+                      top: false,
+                      child: Column(
+                        children: [
+                          _videoOrPhoto(context),
+                          Expanded(
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: AppSpacing.xl,
+                                vertical: AppSpacing.sm,
+                              ),
+                              child: Center(
+                                child: ClipRRect(
+                                  borderRadius:
+                                      BorderRadius.circular(AppRadius.card),
+                                  child: tooShort
+                                      ? const RouteTooShort()
+                                      : _preview(activity, polyline),
+                                ),
+                              ),
                             ),
                           ),
-                        ),
+                          if (_isOwn)
+                            Text(
+                              l10n.mapDragHint,
+                              style: Theme.of(context).textTheme.bodySmall,
+                            ),
+                          _choices(context, activity),
+                        ],
                       ),
-                      if (_isOwn)
-                        Text(
-                          l10n.mapDragHint,
-                          style: Theme.of(context).textTheme.bodySmall,
-                        ),
-                      _choices(context, activity),
-                    ],
-                  ),
-                ),
+                    ),
         ),
       ),
+    );
+  }
+
+  Widget _videoOrPhoto(BuildContext context) {
+    final l10n = context.l10n;
+    return SegmentedButton<bool>(
+      showSelectedIcon: false,
+      segments: [
+        ButtonSegment(
+          value: true,
+          icon: const Icon(AppIcons.video, size: 18),
+          label: Text(l10n.videoLabel),
+        ),
+        ButtonSegment(
+          value: false,
+          icon: const Icon(AppIcons.image, size: 18),
+          label: Text(l10n.editorPhoto),
+        ),
+      ],
+      selected: {_video},
+      onSelectionChanged: (s) => _setVideo(video: s.single),
     );
   }
 

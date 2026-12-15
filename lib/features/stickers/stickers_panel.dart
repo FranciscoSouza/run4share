@@ -14,6 +14,7 @@ import 'package:run4share/features/stickers/sticker_catalogue.dart';
 import 'package:run4share/l10n/l10n.dart';
 import 'package:run4share/shared/widgets/new_badge.dart';
 import 'package:run4share/shared/widgets/pro_badge.dart';
+import 'package:run4share/shared/widgets/side_panel.dart';
 
 /// The editor's sticker pickers. Labels and the neon route are free; the
 /// rest is Pro (each tile says which). Stickers: labels this activity
@@ -79,7 +80,9 @@ class _StickersPanelState extends State<StickersPanel> {
 
     return ConstrainedBox(
       constraints: BoxConstraints(
-        maxHeight: MediaQuery.sizeOf(context).height * 0.42,
+        maxHeight: SidePanel.of(context)
+            ? double.infinity
+            : MediaQuery.sizeOf(context).height * 0.42,
       ),
       child: SingleChildScrollView(
         padding: const EdgeInsets.only(bottom: AppSpacing.sm),
@@ -101,13 +104,7 @@ class _StickersPanelState extends State<StickersPanel> {
                     style: theme.textTheme.headlineSmall,
                   ),
                   const Spacer(),
-                  IconButton(
-                    icon: const Icon(AppIcons.down),
-                    tooltip: MaterialLocalizations.of(
-                      context,
-                    ).closeButtonTooltip,
-                    onPressed: widget.onClose,
-                  ),
+                  PanelClose(onClose: widget.onClose),
                 ],
               ),
             ),
@@ -340,6 +337,9 @@ class _Row extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (SidePanel.of(context)) {
+      return _SideGrid(height: 92, children: children);
+    }
     return SizedBox(
       height: 92,
       child: ListView(
@@ -355,6 +355,28 @@ class _Row extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The same tiles three across, on an open Duo.
+class _SideGrid extends StatelessWidget {
+  const _SideGrid({required this.height, required this.children});
+
+  final double height;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => GridView(
+        shrinkWrap: true,
+        physics: const NeverScrollableScrollPhysics(),
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
+        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: 3,
+          crossAxisSpacing: AppSpacing.sm,
+          mainAxisSpacing: AppSpacing.sm,
+          mainAxisExtent: height,
+        ),
+        children: children,
+      );
 }
 
 /// A sticker preview, drawn by the real renderer and scaled down.
@@ -447,23 +469,31 @@ class _FoodRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final tiles = [
+      _IconTile(
+        icon: AppIcons.surprise,
+        label: l10n.foodSurprise,
+        onTap: onSurprise,
+      ),
+      for (final food in Food.values)
+        _IconTile(
+          icon: food.icon,
+          label: foodName(l10n, food),
+          badge: !isPro && !food.free ? const ProBadge() : null,
+          onTap: () => onPick(food),
+        ),
+    ];
+    if (SidePanel.of(context)) return _SideGrid(height: 96, children: tiles);
     return SizedBox(
       height: 96,
       child: ListView(
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
         children: [
-          _IconTile(
-            icon: AppIcons.surprise,
-            label: l10n.foodSurprise,
-            onTap: onSurprise,
-          ),
-          for (final food in Food.values)
-            _IconTile(
-              icon: food.icon,
-              label: foodName(l10n, food),
-              badge: !isPro && !food.free ? const ProBadge() : null,
-              onTap: () => onPick(food),
+          for (final tile in tiles)
+            Padding(
+              padding: const EdgeInsets.only(right: AppSpacing.sm),
+              child: tile,
             ),
         ],
       ),
@@ -487,48 +517,44 @@ class _IconTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Padding(
-      padding: const EdgeInsets.only(right: AppSpacing.sm),
-      child: Semantics(
-        button: true,
-        label: label,
-        excludeSemantics: true,
-        child: Material(
-          color: AppColors.neutral20,
+    return Semantics(
+      button: true,
+      label: label,
+      excludeSemantics: true,
+      child: Material(
+        color: AppColors.neutral20,
+        borderRadius: BorderRadius.circular(AppRadius.thumb),
+        child: InkWell(
+          onTap: onTap,
           borderRadius: BorderRadius.circular(AppRadius.thumb),
-          child: InkWell(
-            onTap: onTap,
-            borderRadius: BorderRadius.circular(AppRadius.thumb),
-            child: SizedBox(
-              width: 96,
-              child: Stack(
-                children: [
-                  Positioned.fill(
-                    child: Padding(
-                      padding: const EdgeInsets.all(AppSpacing.sm),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Icon(icon, size: 32),
-                          const SizedBox(height: AppSpacing.xs),
-                          Text(
-                            label,
-                            maxLines: 2,
-                            textAlign: TextAlign.center,
-                            overflow: TextOverflow.ellipsis,
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              fontSize: 12,
-                              color: theme.colorScheme.onSurface,
-                            ),
+          child: SizedBox(
+            width: 96,
+            child: Stack(
+              children: [
+                Positioned.fill(
+                  child: Padding(
+                    padding: const EdgeInsets.all(AppSpacing.sm),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(icon, size: 32),
+                        const SizedBox(height: AppSpacing.xs),
+                        Text(
+                          label,
+                          maxLines: 2,
+                          textAlign: TextAlign.center,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            fontSize: 12,
+                            color: theme.colorScheme.onSurface,
                           ),
-                        ],
-                      ),
+                        ),
+                      ],
                     ),
                   ),
-                  if (badge != null)
-                    Positioned(top: 4, right: 4, child: badge!),
-                ],
-              ),
+                ),
+                if (badge != null) Positioned(top: 4, right: 4, child: badge!),
+              ],
             ),
           ),
         ),

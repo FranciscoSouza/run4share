@@ -16,7 +16,6 @@ import 'package:run4share/features/video/own_video_frame.dart';
 import 'package:run4share/features/video/trim_strip.dart';
 import 'package:run4share/features/video/video_exporter.dart';
 import 'package:run4share/l10n/l10n.dart';
-import 'package:run4share/shared/widgets/pills.dart';
 
 /// The most the strip shows at once: longer clips get a slider for where
 /// in the clip it is, so trimming stays precise.
@@ -108,9 +107,10 @@ class _OwnVideoMomentScreenState extends ConsumerState<OwnVideoMomentScreen> {
     final notifier = ref.read(ownVideoProvider.notifier);
     return OwnVideoFrame(
       title: l10n.ownVideoMoment,
-      action: AppPill(
+      action: (
         label: l10n.actionNext,
-        onPressed: video == null ? null : () => _next(video),
+        icon: AppIcons.right,
+        onTap: video == null ? null : () => _next(video),
       ),
       stage: video == null ? null : _stage(video, notifier),
       panel: (context) => video == null

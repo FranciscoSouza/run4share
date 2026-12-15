@@ -1187,6 +1187,31 @@ build over 1.0.1 (data kept). Francisco confirmed it on the Galaxy
   reminder were checked in an emulator with the same release build (no
   workout on the Galaxy has a route).
 
+**Phase 38 status (iPhone Duo):** code done on `phase-38-iphone-duo`
+(15 Dec 2026), from the design Francisco approved
+(https://claude.ai/artifact/RJbwHsy9TJpSZTRZqAJYbL, pictures in
+`design/iphone-duo/`). Seen working on Xcode's iPhone Duo simulator by
+Claude; nobody has a real Duo, so never tried on one.
+- `context.windowShape` (`lib/app/window_shape.dart`): phone, closed
+  (466x678), wide (951x669), tall (669x951). It comes from the window's
+  size, iPhone only; Android foldables later. Ordinary phones and Android
+  keep their layouts and stay portrait.
+- Wide and closed: controls are in `SideRail`, inside the 84 pt strip iOS
+  keeps for the clock and camera. Wide: two halves meeting at the fold
+  (`TwoPanes`, `StagePage`: picture left, controls right). Tall: bars as on
+  a phone, with more columns. Half-folded while tall: the editor's picture
+  is above the fold, its controls below.
+- New screens: use `BarOrRail` + `StagePage` (picture and controls) or wrap
+  the route in `PhoneWidth` (forms, lists).
+- `HingeChannel.swift` (`run4share/hinge`) reports the hinge;
+  `orientationsProvider` lets only a phone that folds turn. Info.plist is
+  untouched, so the launch screen is boxed for about a second on a Duo.
+- The Duo's editor shows one handle on the sticker; colour, background,
+  Surface, Layer and Remove are in the right half. NEW is a dot in the rail.
+- `test/app/duo_test.dart` opens every screen in all three shapes in en and
+  de; `DUO_DIR=<folder>` also writes a picture of each.
+- "Add by hand" on Home now lines up with the right edge, on phones too.
+
 ## Decisions already taken (do not reopen without asking)
 
 - Clean start: nothing from `~/development/src/run_sharing` (older

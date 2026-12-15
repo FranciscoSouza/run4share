@@ -48,7 +48,13 @@ final List<FeaturedCard> featuredCards = [
 /// opens the template (there's no separate button, Francisco 29 Nov 2026);
 /// tapping a neighbour brings it to the centre.
 class FeaturedTemplates extends ConsumerStatefulWidget {
-  const FeaturedTemplates({super.key});
+  const FeaturedTemplates({this.cardWidth, this.centred = false, super.key});
+
+  /// The centred card's; null: a third of the room, compact.
+  final double? cardWidth;
+
+  /// The name under the dots in the middle, not at the start.
+  final bool centred;
 
   /// Time between automatic advances.
   static const advanceEvery = Duration(seconds: 5);
@@ -110,7 +116,8 @@ class _FeaturedTemplatesState extends ConsumerState<FeaturedTemplates>
   /// not the full 1080 px: decoding and drawing three full-size photos on
   /// every frame of a swipe is what made it stutter.
   int get _decodeWidth =>
-      (_maxCard * MediaQuery.devicePixelRatioOf(context)).ceil();
+      ((widget.cardWidth ?? _maxCard) * MediaQuery.devicePixelRatioOf(context))
+          .ceil();
 
   @override
   void didChangeDependencies() {
@@ -228,7 +235,7 @@ class _FeaturedTemplatesState extends ConsumerState<FeaturedTemplates>
         final width = constraints.maxWidth;
         // Compact (Francisco, 18 Nov 2026): about a third of the width, so
         // the activities show under it.
-        final card = (width * 0.34).clamp(120.0, _maxCard);
+        final card = widget.cardWidth ?? (width * 0.34).clamp(120.0, _maxCard);
         final pages = _controllerFor(math.min(1, (card + _gap) / width));
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -325,10 +332,13 @@ class _FeaturedTemplatesState extends ConsumerState<FeaturedTemplates>
                         horizontal: AppSpacing.page,
                       ),
                       child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                        crossAxisAlignment: widget.centred
+                            ? CrossAxisAlignment.stretch
+                            : CrossAxisAlignment.start,
                         children: [
                           Text(
                             current.name,
+                            textAlign: widget.centred ? TextAlign.center : null,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: AppText.section.copyWith(
@@ -338,6 +348,7 @@ class _FeaturedTemplatesState extends ConsumerState<FeaturedTemplates>
                           ),
                           Text(
                             current.what(l10n, isPro: isPro),
+                            textAlign: widget.centred ? TextAlign.center : null,
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                             style: AppText.body.copyWith(

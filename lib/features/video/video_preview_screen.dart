@@ -5,14 +5,15 @@ import 'package:go_router/go_router.dart';
 import 'package:run4share/app/app_icons.dart';
 import 'package:run4share/app/material.dart';
 import 'package:run4share/app/router.dart';
-import 'package:run4share/app/theme/app_colors.dart';
 import 'package:run4share/app/theme/app_spacing.dart';
+import 'package:run4share/app/window_shape.dart';
 import 'package:run4share/data/activity_repository.dart';
 import 'package:run4share/features/activities/activity_format.dart';
 import 'package:run4share/features/analytics/analytics.dart';
 import 'package:run4share/features/news/new_items.dart';
 import 'package:run4share/features/pro/pro.dart';
 import 'package:run4share/features/templates/template_cards.dart';
+import 'package:run4share/features/templates/template_preview_screen.dart';
 import 'package:run4share/features/templates/template_start.dart';
 import 'package:run4share/features/video/scene_stats.dart';
 import 'package:run4share/features/video/video_template_view.dart';
@@ -20,6 +21,7 @@ import 'package:run4share/features/video/video_templates.dart';
 import 'package:run4share/l10n/l10n.dart';
 import 'package:run4share/shared/widgets/buttons.dart';
 import 'package:run4share/shared/widgets/pro_badge.dart';
+import 'package:run4share/shared/widgets/stage_page.dart';
 
 /// A video template playing with sample figures, or the chosen workout's,
 /// and the steps to use it.
@@ -28,10 +30,14 @@ class VideoPreviewScreen extends ConsumerWidget {
   const VideoPreviewScreen({
     required this.templateId,
     this.activityId,
+    this.embedded = false,
     super.key,
   });
 
   final String templateId;
+
+  /// Beside the list of templates, on an open Duo.
+  final bool embedded;
 
   /// The workout already chosen on Create; null: it's asked next.
   final int? activityId;
@@ -85,6 +91,49 @@ class VideoPreviewScreen extends ConsumerWidget {
       );
     }
 
+    final player = Semantics(
+      image: true,
+      label: template.name,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(AppRadius.card),
+        child: VideoTemplateView(
+          template: template,
+          stats: fits ? stats : null,
+          watermark: !isPro,
+        ),
+      ),
+    );
+    final about = fits
+        ? l10n.videoYours(videoTemplateLength.inSeconds)
+        : l10n.videoSample(videoTemplateLength.inSeconds);
+    final steps = [
+      for (final (i, step) in [
+        if (!fits) l10n.templateStep1,
+        l10n.videoStep2,
+      ].indexed)
+        StepRow(number: i + 1, text: step),
+    ];
+    final button = AppButton(label: l10n.templateUse, onPressed: use);
+    final badge = locked ? const ProBadge() : null;
+    if (embedded) {
+      return StageColumn(
+        stage: player,
+        title: template.name,
+        badge: badge,
+        subtitle: about,
+        footer: button,
+      );
+    }
+    if (context.windowShape.hasRail) {
+      return StagePage(
+        stage: player,
+        title: template.name,
+        badge: badge,
+        subtitle: about,
+        controls: context.windowShape.isWide ? steps : const [],
+        footer: button,
+      );
+    }
     return Scaffold(
       appBar: AppBar(
         leading: back,
@@ -111,68 +160,23 @@ class VideoPreviewScreen extends ConsumerWidget {
                   Center(
                     child: ConstrainedBox(
                       constraints: const BoxConstraints(maxHeight: 432),
-                      child: Semantics(
-                        image: true,
-                        label: template.name,
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(AppRadius.card),
-                          child: VideoTemplateView(
-                            template: template,
-                            stats: fits ? stats : null,
-                            watermark: !isPro,
-                          ),
-                        ),
-                      ),
+                      child: player,
                     ),
                   ),
                   const SizedBox(height: AppSpacing.md),
                   Text(
-                    fits
-                        ? l10n.videoYours(videoTemplateLength.inSeconds)
-                        : l10n.videoSample(videoTemplateLength.inSeconds),
+                    about,
                     style: theme.textTheme.bodySmall?.copyWith(fontSize: 14),
                     textAlign: TextAlign.center,
                   ),
                   const SizedBox(height: AppSpacing.lg),
-                  for (final (i, step) in [
-                    if (!fits) l10n.templateStep1,
-                    l10n.videoStep2,
-                  ].indexed)
-                    Padding(
-                      padding: const EdgeInsets.symmetric(
-                        vertical: AppSpacing.xs + 2,
-                      ),
-                      child: Row(
-                        children: [
-                          Container(
-                            width: 30,
-                            height: 30,
-                            alignment: Alignment.center,
-                            decoration: const BoxDecoration(
-                              color: AppColors.primary95,
-                              shape: BoxShape.circle,
-                            ),
-                            child: Text(
-                              '${i + 1}',
-                              style: theme.textTheme.bodyMedium?.copyWith(
-                                fontWeight: FontWeight.w600,
-                                color: AppColors.primary30,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: AppSpacing.md),
-                          Expanded(
-                            child: Text(step, style: theme.textTheme.bodyLarge),
-                          ),
-                        ],
-                      ),
-                    ),
+                  ...steps,
                 ],
               ),
             ),
             Padding(
               padding: const EdgeInsets.all(AppSpacing.lg),
-              child: AppButton(label: l10n.templateUse, onPressed: use),
+              child: button,
             ),
           ],
         ),

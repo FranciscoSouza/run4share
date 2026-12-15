@@ -1,4 +1,3 @@
-import 'package:run4share/app/app_icons.dart';
 import 'package:run4share/app/material.dart';
 import 'package:run4share/app/theme/app_colors.dart';
 import 'package:run4share/app/theme/app_spacing.dart';
@@ -6,6 +5,7 @@ import 'package:run4share/features/create/creation_draft.dart';
 import 'package:run4share/features/news/new_items.dart';
 import 'package:run4share/l10n/l10n.dart';
 import 'package:run4share/shared/widgets/new_badge.dart';
+import 'package:run4share/shared/widgets/side_panel.dart';
 
 String colourName(AppLocalizations l10n, StickerColour colour) =>
     switch (colour) {
@@ -60,19 +60,6 @@ class _PanelHeader extends StatelessWidget {
   }
 }
 
-class _CloseButton extends StatelessWidget {
-  const _CloseButton({required this.onClose});
-
-  final VoidCallback onClose;
-
-  @override
-  Widget build(BuildContext context) => IconButton(
-        icon: const Icon(AppIcons.down),
-        tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
-        onPressed: onClose,
-      );
-}
-
 /// The design's six swatches.
 class TextColourPanel extends StatelessWidget {
   const TextColourPanel({
@@ -89,7 +76,6 @@ class TextColourPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final ring = Theme.of(context).colorScheme.onSurface;
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -99,46 +85,67 @@ class TextColourPanel extends StatelessWidget {
         ),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              for (final colour in StickerColour.values)
-                Semantics(
-                  button: true,
-                  selected: colour == selected,
-                  label: colourName(l10n, colour),
-                  excludeSemantics: true,
-                  child: GestureDetector(
-                    onTap: () => onChoose(colour),
-                    child: Container(
-                      width: 54,
-                      height: 54,
-                      padding: const EdgeInsets.all(4),
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        border: Border.all(
-                          color: colour == selected ? ring : Colors.transparent,
-                          width: 3,
-                        ),
-                      ),
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(
-                          color: colour.color,
-                          shape: BoxShape.circle,
-                          border: Border.all(
-                            color: AppColors.neutral20,
-                            width: 1.5,
-                          ),
-                        ),
-                      ),
+          child: ColourSwatches(selected: selected, onChoose: onChoose),
+        ),
+        const SizedBox(height: AppSpacing.lg),
+        PanelClose(onClose: onClose),
+      ],
+    );
+  }
+}
+
+/// The six colours in a row.
+class ColourSwatches extends StatelessWidget {
+  const ColourSwatches({
+    required this.selected,
+    required this.onChoose,
+    this.size = 54,
+    super.key,
+  });
+
+  final StickerColour selected;
+  final ValueChanged<StickerColour> onChoose;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final ring = Theme.of(context).colorScheme.onSurface;
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        for (final colour in StickerColour.values)
+          Semantics(
+            button: true,
+            selected: colour == selected,
+            label: colourName(l10n, colour),
+            excludeSemantics: true,
+            child: GestureDetector(
+              onTap: () => onChoose(colour),
+              child: Container(
+                width: size,
+                height: size,
+                padding: const EdgeInsets.all(4),
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                    color: colour == selected ? ring : Colors.transparent,
+                    width: 3,
+                  ),
+                ),
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: colour.color,
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                      color: AppColors.neutral20,
+                      width: 1.5,
                     ),
                   ),
                 ),
-            ],
+              ),
+            ),
           ),
-        ),
-        const SizedBox(height: AppSpacing.lg),
-        _CloseButton(onClose: onClose),
       ],
     );
   }
@@ -203,7 +210,7 @@ class SurfacePanel extends StatelessWidget {
               const SizedBox(width: AppSpacing.sm),
               ItemBadge(itemId: surfaceNewId, pro: !isPro, both: true),
               const Spacer(),
-              _CloseButton(onClose: onClose),
+              PanelClose(onClose: onClose),
             ],
           ),
           const SizedBox(height: AppSpacing.sm),

@@ -15,6 +15,7 @@ import 'package:run4share/l10n/l10n.dart';
 import 'package:run4share/shared/widgets/buttons.dart';
 import 'package:run4share/shared/widgets/new_badge.dart';
 import 'package:run4share/shared/widgets/pro_badge.dart';
+import 'package:run4share/shared/widgets/side_panel.dart';
 
 /// Title, badges and the close button, over [children].
 class _Panel extends StatelessWidget {
@@ -69,11 +70,7 @@ class _Panel extends StatelessWidget {
                   ),
                 ),
                 if (action case final action?) action,
-                IconButton(
-                  icon: const Icon(AppIcons.down),
-                  tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
-                  onPressed: onClose,
-                ),
+                PanelClose(onClose: onClose),
               ],
             ),
             const SizedBox(height: AppSpacing.sm),

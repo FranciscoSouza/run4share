@@ -82,11 +82,10 @@ Future<String?> fetchStravaPhoto(
 /// Any activity with a route gets the row, photos or not, Strava or not
 /// (Francisco, Dec 2026).
 class StravaPhotoStrip extends ConsumerWidget {
-  const StravaPhotoStrip({required this.activity, super.key});
+  const StravaPhotoStrip({required this.activity, this.size = 64, super.key});
 
   final Activity activity;
-
-  static const _size = 64.0;
+  final double size;
 
   Future<void> _use(
     BuildContext context,
@@ -112,10 +111,10 @@ class StravaPhotoStrip extends ConsumerWidget {
     final route = hasRoute(activity);
     if (photos.isEmpty && !route) return const SizedBox.shrink();
     final l10n = context.l10n;
-    final pixels = (_size * MediaQuery.devicePixelRatioOf(context)).round();
+    final pixels = (size * MediaQuery.devicePixelRatioOf(context)).round();
     final offset = route ? 1 : 0;
     return SizedBox(
-      height: _size,
+      height: size,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         itemCount: photos.length + offset,
@@ -125,7 +124,7 @@ class StravaPhotoStrip extends ConsumerWidget {
           if (route && i == 0) {
             return RouteThumbnail(
               polyline: polyline!,
-              size: _size,
+              size: size,
               onTap: () {
                 ref.track(AnalyticsEvent.routeOpen);
                 unawaited(
@@ -145,13 +144,13 @@ class StravaPhotoStrip extends ConsumerWidget {
                 borderRadius: BorderRadius.circular(AppRadius.thumb),
                 child: Image.network(
                   photos[index].url,
-                  width: _size,
-                  height: _size,
+                  width: size,
+                  height: size,
                   fit: BoxFit.cover,
                   cacheWidth: pixels,
-                  errorBuilder: (context, error, stack) => const ColoredBox(
+                  errorBuilder: (context, error, stack) => ColoredBox(
                     color: AppColors.neutral90,
-                    child: SizedBox.square(dimension: _size),
+                    child: SizedBox.square(dimension: size),
                   ),
                 ),
               ),

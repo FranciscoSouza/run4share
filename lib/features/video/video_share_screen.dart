@@ -5,7 +5,6 @@ import 'dart:ui' as ui;
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:run4share/app/app_icons.dart';
 import 'package:run4share/app/material.dart';
 import 'package:run4share/app/router.dart';
 import 'package:run4share/app/theme/app_theme.dart';
@@ -36,6 +35,7 @@ import 'package:run4share/features/video/video_render.dart';
 import 'package:run4share/features/video/video_share_body.dart';
 import 'package:run4share/features/video/video_templates.dart';
 import 'package:run4share/l10n/l10n.dart';
+import 'package:run4share/shared/widgets/stage_page.dart';
 
 /// The draft as a video, playing: a video template, or a photo whose
 /// stickers move. Save and the share buttons make the MP4 the first time.
@@ -346,23 +346,16 @@ class _VideoShareScreenState extends ConsumerState<VideoShareScreen> {
       data: AppTheme.dark,
       child: Builder(
         builder: (context) {
-          return Scaffold(
-            appBar: AppBar(
-              leading: IconButton(
-                icon: const Icon(AppIcons.back, size: 30),
-                tooltip: MaterialLocalizations.of(context).backButtonTooltip,
-                onPressed: () => context.pop(),
-              ),
-              title: Text(l10n.actionShare),
-            ),
+          return BarOrRail(
+            title: l10n.actionShare,
             body: draft == null || activity == null
-                ? const Center(child: CircularProgressIndicator())
+                ? const StageLoading()
                 : FutureBuilder(
                     future: _photo,
                     builder: (context, snapshot) {
                       final bytes = snapshot.data;
                       if (bytes == null || (cutOut?.isLoading ?? false)) {
-                        return const Center(child: CircularProgressIndicator());
+                        return const StageLoading();
                       }
                       return VideoShareBody(
                         label: videoTemplateById(draft.sceneId)?.name ??
@@ -375,6 +368,7 @@ class _VideoShareScreenState extends ConsumerState<VideoShareScreen> {
                         progress: _progress,
                         message: _message,
                         busy: _busy,
+                        made: _video != null,
                         onAction: (action) => _run(action, draft, bytes),
                       );
                     },

@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:run4share/app/app_shell.dart';
 import 'package:run4share/app/material.dart';
+import 'package:run4share/app/theme/app_colors.dart';
 import 'package:run4share/features/activities/activity_form_screen.dart';
 import 'package:run4share/features/analytics/analytics.dart';
 import 'package:run4share/features/create/create_screen.dart';
@@ -35,6 +36,7 @@ import 'package:run4share/features/video/own_video_stats_screen.dart';
 import 'package:run4share/features/video/video_activity_screen.dart';
 import 'package:run4share/features/video/video_preview_screen.dart';
 import 'package:run4share/features/video/video_share_screen.dart';
+import 'package:run4share/shared/widgets/side_rail.dart';
 
 /// Route paths, so screens never spell them out.
 abstract final class AppRoutes {
@@ -182,18 +184,22 @@ final routerProvider = Provider<GoRouter>((ref) {
         GoRoute(
           path: AppRoutes.videoTrial,
           parentNavigatorKey: _rootKey,
-          builder: (context, state) => const VideoTrialScreen(),
+          builder: (context, state) =>
+              const PhoneWidth(child: VideoTrialScreen()),
         ),
       GoRoute(
         path: AppRoutes.newActivity,
         parentNavigatorKey: _rootKey,
-        builder: (context, state) => const ActivityFormScreen(),
+        builder: (context, state) =>
+            const PhoneWidth(child: ActivityFormScreen()),
       ),
       GoRoute(
         path: '/activity/:id/edit',
         parentNavigatorKey: _rootKey,
-        builder: (context, state) => ActivityFormScreen(
-          activityId: int.tryParse(state.pathParameters['id'] ?? ''),
+        builder: (context, state) => PhoneWidth(
+          child: ActivityFormScreen(
+            activityId: int.tryParse(state.pathParameters['id'] ?? ''),
+          ),
         ),
       ),
       GoRoute(
@@ -204,17 +210,23 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.touchUp,
         parentNavigatorKey: _rootKey,
-        builder: (context, state) => const TouchUpScreen(),
+        builder: (context, state) => const PhoneWidth(
+          colour: AppColors.neutral0,
+          child: TouchUpScreen(),
+        ),
       ),
       GoRoute(
         path: AppRoutes.pro,
         parentNavigatorKey: _rootKey,
-        builder: (context, state) => const ProScreen(),
+        builder: (context, state) => const PhoneWidth(
+          colour: AppColors.neutral0,
+          child: ProScreen(),
+        ),
       ),
       GoRoute(
         path: AppRoutes.invite,
         parentNavigatorKey: _rootKey,
-        builder: (context, state) => const InviteScreen(),
+        builder: (context, state) => const PhoneWidth(child: InviteScreen()),
       ),
       GoRoute(
         path: AppRoutes.share,
@@ -229,8 +241,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/saved/:id',
         parentNavigatorKey: _rootKey,
-        builder: (context, state) => SavedScreen(
-          creationId: int.tryParse(state.pathParameters['id']!) ?? 0,
+        builder: (context, state) => PhoneWidth(
+          child: SavedScreen(
+            creationId: int.tryParse(state.pathParameters['id']!) ?? 0,
+          ),
         ),
       ),
       GoRoute(
@@ -251,8 +265,10 @@ final routerProvider = Provider<GoRouter>((ref) {
           GoRoute(
             path: 'activity',
             parentNavigatorKey: _rootKey,
-            builder: (context, state) => TemplateActivityScreen(
-              templateId: state.pathParameters['id']!,
+            builder: (context, state) => PhoneWidth(
+              child: TemplateActivityScreen(
+                templateId: state.pathParameters['id']!,
+              ),
             ),
           ),
         ],
@@ -275,7 +291,8 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.mapVideoActivity,
         parentNavigatorKey: _rootKey,
-        builder: (context, state) => const MapVideoActivityScreen(),
+        builder: (context, state) =>
+            const PhoneWidth(child: MapVideoActivityScreen()),
       ),
       GoRoute(
         path: AppRoutes.mapVideo,
@@ -298,8 +315,10 @@ final routerProvider = Provider<GoRouter>((ref) {
           GoRoute(
             path: 'activity',
             parentNavigatorKey: _rootKey,
-            builder: (context, state) =>
-                VideoActivityScreen(templateId: state.pathParameters['id']!),
+            builder: (context, state) => PhoneWidth(
+              child:
+                  VideoActivityScreen(templateId: state.pathParameters['id']!),
+            ),
           ),
         ],
       ),
@@ -330,8 +349,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/create/:activityId/photo',
         parentNavigatorKey: _rootKey,
-        builder: (context, state) => PhotoStepScreen(
-          activityId: int.tryParse(state.pathParameters['activityId']!) ?? 0,
+        builder: (context, state) => PhoneWidth(
+          child: PhotoStepScreen(
+            activityId: int.tryParse(state.pathParameters['activityId']!) ?? 0,
+          ),
         ),
         routes: [
           GoRoute(
@@ -348,7 +369,8 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.connectStrava,
         parentNavigatorKey: _rootKey,
-        builder: (context, state) => const ConnectStravaScreen(),
+        builder: (context, state) =>
+            const PhoneWidth(child: ConnectStravaScreen()),
       ),
     ],
   );

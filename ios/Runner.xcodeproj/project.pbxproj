@@ -22,6 +22,7 @@
 		97C147011CF9000F007C117D /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FF1CF9000F007C117D /* LaunchScreen.storyboard */; };
 		D20378156097F084ADD70459 /* VideoChannel.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC59AEC5C464EA4B4E6D9FB3 /* VideoChannel.swift */; };
 		DA007966A7B56722A706E3F8 /* VideoExporter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9EC131B7CDB7096E3CE33F00 /* VideoExporter.swift */; };
+		DEC80FA2EA74255B92C562A8 /* HingeChannel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3AE8D24D1C589E32D8523D4F /* HingeChannel.swift */; };
 		FD2F06F2EDFD937C0317C96B /* WorkoutReminder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2CFEC22D7FA785C9C6FAAD8F /* WorkoutReminder.swift */; };
 /* End PBXBuildFile section */
 
@@ -59,6 +60,7 @@
 		331C807B294A618700263BE5 /* RunnerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RunnerTests.swift; sourceTree = "<group>"; };
 		331C8081294A63A400263BE5 /* RunnerTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = RunnerTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		389D2FEA683E0EB017D70E42 /* Runner.entitlements */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.entitlements; path = Runner.entitlements; sourceTree = "<group>"; };
+		3AE8D24D1C589E32D8523D4F /* HingeChannel.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = HingeChannel.swift; sourceTree = "<group>"; };
 		3B3967151E833CAA004F5970 /* AppFrameworkInfo.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = AppFrameworkInfo.plist; path = Flutter/AppFrameworkInfo.plist; sourceTree = "<group>"; };
 		6C4268648BB6CF0DE965AF1F /* de */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.strings; name = de; path = de.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		74858FAD1ED2DC5600515810 /* Runner-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "Runner-Bridging-Header.h"; sourceTree = "<group>"; };
@@ -151,6 +153,7 @@
 				B6D48D8B33AFF004B158CB28 /* FrameWriter.swift */,
 				0E3F89AA67D2CB66E2D9E78E /* SubjectFinder.swift */,
 				2CFEC22D7FA785C9C6FAAD8F /* WorkoutReminder.swift */,
+				3AE8D24D1C589E32D8523D4F /* HingeChannel.swift */,
 			);
 			path = Runner;
 			sourceTree = "<group>";
@@ -345,6 +348,7 @@
 				502E35BA33F27790AB3532E2 /* FrameWriter.swift in Sources */,
 				71545FB3852BAC5D36098EE6 /* SubjectFinder.swift in Sources */,
 				FD2F06F2EDFD937C0317C96B /* WorkoutReminder.swift in Sources */,
+				DEC80FA2EA74255B92C562A8 /* HingeChannel.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

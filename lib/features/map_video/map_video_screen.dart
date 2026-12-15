@@ -5,8 +5,10 @@ import 'package:go_router/go_router.dart';
 import 'package:run4share/app/app_icons.dart';
 import 'package:run4share/app/material.dart';
 import 'package:run4share/app/router.dart';
+import 'package:run4share/app/theme/app_colors.dart';
 import 'package:run4share/app/theme/app_spacing.dart';
 import 'package:run4share/app/theme/app_theme.dart';
+import 'package:run4share/app/window_shape.dart';
 import 'package:run4share/data/activity_repository.dart';
 import 'package:run4share/data/database.dart';
 import 'package:run4share/features/activities/activity_format.dart';
@@ -19,8 +21,11 @@ import 'package:run4share/features/privacy/route_privacy_sheet.dart';
 import 'package:run4share/features/pro/pro.dart';
 import 'package:run4share/features/settings/units.dart';
 import 'package:run4share/l10n/l10n.dart';
+import 'package:run4share/shared/widgets/buttons.dart';
 import 'package:run4share/shared/widgets/pills.dart';
 import 'package:run4share/shared/widgets/pro_badge.dart';
+import 'package:run4share/shared/widgets/side_rail.dart';
+import 'package:run4share/shared/widgets/stage_page.dart';
 
 /// A map video's layout, figures, length and privacy, all in one place.
 /// Then Share.
@@ -33,6 +38,9 @@ class MapVideoScreen extends ConsumerStatefulWidget {
 
 class _MapVideoScreenState extends ConsumerState<MapVideoScreen> {
   bool _details = false;
+
+  /// Counts up to play it from the start.
+  int _again = 0;
 
   MapVideoNotifier get _video => ref.read(mapVideoProvider.notifier);
 
@@ -108,60 +116,107 @@ class _MapVideoScreenState extends ConsumerState<MapVideoScreen> {
     return Theme(
       data: AppTheme.dark,
       child: Builder(
-        builder: (context) => Scaffold(
-          appBar: AppBar(
-            leading: IconButton(
-              icon: const Icon(AppIcons.back, size: 30),
-              tooltip: MaterialLocalizations.of(context).backButtonTooltip,
-              onPressed: () => context.pop(),
-            ),
-            title: Text(l10n.mapVideoTitle),
-            actions: [
-              Padding(
-                padding: const EdgeInsets.only(right: AppSpacing.md),
-                child: AppPill(
-                  label: l10n.actionShare,
-                  onPressed: scene == null ? null : _share,
-                ),
+        builder: (context) => BarOrRail(
+          title: l10n.mapVideoTitle,
+          actions: [
+            Padding(
+              padding: const EdgeInsets.only(right: AppSpacing.md),
+              child: AppPill(
+                label: l10n.actionShare,
+                onPressed: scene == null ? null : _share,
               ),
-            ],
-          ),
+            ),
+          ],
           body: video == null || activity == null
-              ? const Center(child: CircularProgressIndicator())
-              : SafeArea(
-                  top: false,
-                  child: Column(
-                    children: [
-                      Expanded(
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: AppSpacing.xl,
-                            vertical: AppSpacing.sm,
-                          ),
-                          child: Center(
-                            child: Semantics(
-                              image: true,
-                              label: activity.name,
-                              child: ClipRRect(
-                                borderRadius:
-                                    BorderRadius.circular(AppRadius.card),
-                                child: MapVideoView(
-                                  activity: activity,
-                                  video: video,
-                                ),
+              ? const StageLoading()
+              : context.windowShape.hasRail
+                  ? _railPage(context, video, activity, scene)
+                  : SafeArea(
+                      top: false,
+                      child: Column(
+                        children: [
+                          Expanded(
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: AppSpacing.xl,
+                                vertical: AppSpacing.sm,
+                              ),
+                              child: Center(
+                                child: _picture(activity, video),
                               ),
                             ),
                           ),
-                        ),
+                          _controls(context, video, activity, scene),
+                        ],
                       ),
-                      _controls(context, video, activity, scene),
-                    ],
-                  ),
-                ),
+                    ),
         ),
       ),
     );
   }
+
+  Widget _picture(Activity activity, MapVideo video) => Semantics(
+        image: true,
+        label: activity.name,
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(AppRadius.card),
+          child: MapVideoView(
+            key: ValueKey(_again),
+            activity: activity,
+            video: video,
+          ),
+        ),
+      );
+
+  Widget _railPage(
+    BuildContext context,
+    MapVideo video,
+    Activity activity,
+    MapScene? scene,
+  ) =>
+      StagePage(
+        stage: _picture(activity, video),
+        title: context.l10n.mapVideoTitle,
+        subtitle: activity.name,
+        controls: [
+          if (context.windowShape.isWide) ...[
+            Text(
+              context.l10n.mapColours,
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            Row(
+              children: [
+                for (final (i, colour) in mapColours.indexed)
+                  Padding(
+                    padding: const EdgeInsets.only(right: AppSpacing.sm),
+                    child: _ColourChoice(
+                      colour: colour,
+                      label: context.l10n.routeBackgroundNumber(i + 1),
+                      selected: colour.photoId == video.photoId,
+                      onTap: () => ref.read(mapVideoProvider.notifier).video =
+                          video.copyWith(photoId: colour.photoId),
+                    ),
+                  ),
+              ],
+            ),
+            const SizedBox(height: AppSpacing.lg),
+          ],
+          _controls(context, video, activity, scene),
+        ],
+        footer: AppButton(
+          label: context.l10n.actionShare,
+          icon: AppIcons.share,
+          onPressed: scene == null ? null : _share,
+        ),
+        railBottom: [
+          RailButton(
+            icon: AppIcons.play,
+            label: context.l10n.videoPlayAgain,
+            onTap: () => setState(() => _again++),
+          ),
+        ],
+      );
 
   Widget _controls(
     BuildContext context,
@@ -172,11 +227,10 @@ class _MapVideoScreenState extends ConsumerState<MapVideoScreen> {
     final l10n = context.l10n;
     final isPro = ref.watch(isProProvider);
     return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        AppSpacing.page,
-        AppSpacing.sm,
-        AppSpacing.page,
-        AppSpacing.sm,
+      // A rail page has its own margins.
+      padding: EdgeInsets.symmetric(
+        horizontal: context.windowShape.hasRail ? 0 : AppSpacing.page,
+        vertical: AppSpacing.sm,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -257,4 +311,48 @@ class _MapVideoScreenState extends ConsumerState<MapVideoScreen> {
       ),
     );
   }
+}
+
+/// One of the plain colours behind the route.
+class _ColourChoice extends StatelessWidget {
+  const _ColourChoice({
+    required this.colour,
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final MapColour colour;
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+        button: true,
+        selected: selected,
+        label: label,
+        excludeSemantics: true,
+        child: GestureDetector(
+          onTap: onTap,
+          child: Container(
+            width: 52,
+            height: 52,
+            padding: const EdgeInsets.all(3),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(AppRadius.thumb),
+              border: Border.all(
+                color: selected ? AppColors.primary60 : Colors.transparent,
+                width: 3,
+              ),
+            ),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: colour.swatch,
+                borderRadius: BorderRadius.circular(AppRadius.thumb - 5),
+              ),
+            ),
+          ),
+        ),
+      );
 }

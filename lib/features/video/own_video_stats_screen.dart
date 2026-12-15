@@ -291,11 +291,7 @@ class _OwnVideoStatsScreenState extends ConsumerState<OwnVideoStatsScreen>
 
     return OwnVideoFrame(
       title: activity.name,
-      action: AppPill(
-        label: l10n.actionShare,
-        icon: AppIcons.share,
-        onPressed: _share,
-      ),
+      action: (label: l10n.actionShare, icon: AppIcons.share, onTap: _share),
       stage: ValueListenableBuilder(
         valueListenable: _shown,
         builder: (context, shown, clip) {

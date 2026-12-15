@@ -9,6 +9,7 @@ abstract final class AppColors {
   static const primary60 = Color(0xFF2E92CE);
   static const primary70 = Color(0xFF5FACDB);
   static const primary95 = Color(0xFFE1F0F9);
+  static const primary98 = Color(0xFFF2F8FC);
 
   // Neutral: surfaces and text (warm greys).
   static const neutral0 = Color(0xFF0D0C0A);

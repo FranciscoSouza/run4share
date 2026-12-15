@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:run4share/app/app_icons.dart';
 import 'package:run4share/app/material.dart';
 import 'package:run4share/app/theme/app_spacing.dart';
+import 'package:run4share/app/window_shape.dart';
 import 'package:run4share/data/activity_repository.dart';
 import 'package:run4share/features/activities/activity_format.dart';
 import 'package:run4share/features/analytics/analytics.dart';
@@ -12,8 +13,11 @@ import 'package:run4share/features/editor/sticker_data.dart';
 import 'package:run4share/features/editor/sticker_theme.dart';
 import 'package:run4share/features/pro/pro.dart';
 import 'package:run4share/features/templates/template_cards.dart';
+import 'package:run4share/features/templates/template_preview_screen.dart';
+import 'package:run4share/features/video/video_preview_screen.dart';
 import 'package:run4share/features/video/video_templates.dart';
 import 'package:run4share/l10n/l10n.dart';
+import 'package:run4share/shared/widgets/side_rail.dart';
 import 'package:run4share/shared/widgets/sport_filter.dart';
 
 /// Every template in two columns ("See all" on Home), with a sport filter
@@ -34,6 +38,9 @@ class _TemplatesScreenState extends ConsumerState<TemplatesScreen> {
   /// Null: All.
   SportKind? _sport;
   bool _moving = true;
+
+  /// The template shown beside the list on an open Duo; null: the first.
+  String? _shown;
 
   @override
   Widget build(BuildContext context) {
@@ -56,6 +63,129 @@ class _TemplatesScreenState extends ConsumerState<TemplatesScreen> {
             (_sport == null || filterSport(c.sport) == _sport))
           c,
     ];
+    final shape = context.windowShape;
+    final shown = !shape.isWide
+        ? null
+        : cards.where((c) => c.itemId == _shown).firstOrNull ??
+            cards.firstOrNull;
+    final inset = MediaQuery.paddingOf(context);
+    final body = Column(
+      children: [
+        if (shape.hasRail)
+          Padding(
+            padding: EdgeInsets.fromLTRB(
+              AppSpacing.page,
+              inset.top + AppSpacing.lg,
+              AppSpacing.page,
+              AppSpacing.sm,
+            ),
+            child: SizedBox(
+              width: double.infinity,
+              child: Semantics(
+                header: true,
+                child: Text(
+                  l10n.templatesTitle,
+                  style: Theme.of(context).textTheme.headlineSmall,
+                ),
+              ),
+            ),
+          ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.page,
+            0,
+            AppSpacing.page,
+            AppSpacing.sm,
+          ),
+          child: MovingOrStill(
+            moving: _moving,
+            onChanged: (moving) => setState(() => _moving = moving),
+          ),
+        ),
+        SportFilter(
+          sports: sports,
+          selected: _sport,
+          onChanged: (value) {
+            ref.track(AnalyticsEvent.sportFilter, {
+              'sport': value?.name ?? 'all',
+              'from': 'see_all',
+            });
+            setState(() => _sport = value);
+          },
+        ),
+        Expanded(
+          child: CustomScrollView(
+            // Each section starts at its top.
+            key: ValueKey(_moving),
+            slivers: [
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.page,
+                  AppSpacing.sm,
+                  AppSpacing.page,
+                  AppSpacing.xl,
+                ),
+                sliver: SliverGrid.builder(
+                  gridDelegate: templateGridFor(shape),
+                  itemCount: cards.length,
+                  itemBuilder: (context, index) {
+                    final card = cards[index];
+                    return TemplateTile(
+                      key: ValueKey(card.itemId),
+                      card: card,
+                      activity: activity,
+                      isPro: isPro,
+                      selected: card.itemId == shown?.itemId,
+                      // Beside its preview only that one moves.
+                      playing: !shape.isWide,
+                      onTap: () {
+                        ref.track(AnalyticsEvent.templateOpen, {
+                          'template_id': card.id,
+                          'from': 'see_all',
+                        });
+                        if (shape.isWide) {
+                          setState(() => _shown = card.itemId);
+                          return;
+                        }
+                        unawaited(
+                          context.push(card.route(activityId: activity?.id)),
+                        );
+                      },
+                    );
+                  },
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+    if (shape.hasRail) {
+      return RailScaffold(
+        top: const [RailBack()],
+        bottom: const [RailTabs()],
+        body: !shape.isWide
+            ? body
+            : TwoPanes(
+                left: body,
+                right: switch (shown) {
+                  null => const SizedBox.shrink(),
+                  final FeaturedVideo video => VideoPreviewScreen(
+                      key: ValueKey(video.itemId),
+                      templateId: video.id,
+                      activityId: activity?.id,
+                      embedded: true,
+                    ),
+                  final FeaturedCard photo => TemplatePreviewScreen(
+                      key: ValueKey(photo.itemId),
+                      templateId: photo.id,
+                      activityId: activity?.id,
+                      embedded: true,
+                    ),
+                },
+              ),
+      );
+    }
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
@@ -65,87 +195,7 @@ class _TemplatesScreenState extends ConsumerState<TemplatesScreen> {
         ),
         title: Text(l10n.templatesTitle),
       ),
-      body: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(
-              AppSpacing.page,
-              0,
-              AppSpacing.page,
-              AppSpacing.sm,
-            ),
-            child: SizedBox(
-              width: double.infinity,
-              child: SegmentedButton<bool>(
-                showSelectedIcon: false,
-                segments: [
-                  ButtonSegment(
-                    value: true,
-                    icon: const Icon(AppIcons.video, size: 18),
-                    label: Text(l10n.templatesMoving),
-                  ),
-                  ButtonSegment(
-                    value: false,
-                    icon: const Icon(AppIcons.image, size: 18),
-                    label: Text(l10n.templatesStill),
-                  ),
-                ],
-                selected: {_moving},
-                onSelectionChanged: (s) => setState(() => _moving = s.single),
-              ),
-            ),
-          ),
-          SportFilter(
-            sports: sports,
-            selected: _sport,
-            onChanged: (value) {
-              ref.track(AnalyticsEvent.sportFilter, {
-                'sport': value?.name ?? 'all',
-                'from': 'see_all',
-              });
-              setState(() => _sport = value);
-            },
-          ),
-          Expanded(
-            child: CustomScrollView(
-              // Each section starts at its top.
-              key: ValueKey(_moving),
-              slivers: [
-                SliverPadding(
-                  padding: const EdgeInsets.fromLTRB(
-                    AppSpacing.page,
-                    AppSpacing.sm,
-                    AppSpacing.page,
-                    AppSpacing.xl,
-                  ),
-                  sliver: SliverGrid.builder(
-                    gridDelegate: templateGrid,
-                    itemCount: cards.length,
-                    itemBuilder: (context, index) {
-                      final card = cards[index];
-                      return TemplateTile(
-                        key: ValueKey(card.itemId),
-                        card: card,
-                        activity: activity,
-                        isPro: isPro,
-                        onTap: () {
-                          ref.track(AnalyticsEvent.templateOpen, {
-                            'template_id': card.id,
-                            'from': 'see_all',
-                          });
-                          unawaited(
-                            context.push(card.route(activityId: activity?.id)),
-                          );
-                        },
-                      );
-                    },
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
+      body: body,
     );
   }
 }

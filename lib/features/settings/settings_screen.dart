@@ -11,6 +11,7 @@ import 'package:run4share/app/platform.dart';
 import 'package:run4share/app/router.dart';
 import 'package:run4share/app/system.dart';
 import 'package:run4share/app/theme/app_spacing.dart';
+import 'package:run4share/app/window_shape.dart';
 import 'package:run4share/features/analytics/analytics.dart';
 import 'package:run4share/features/health/connect_health.dart';
 import 'package:run4share/features/health/health_connect_sync.dart';
@@ -30,6 +31,7 @@ import 'package:run4share/l10n/l10n.dart';
 import 'package:run4share/shared/widgets/grouped_list.dart';
 import 'package:run4share/shared/widgets/pills.dart';
 import 'package:run4share/shared/widgets/segmented_toggle.dart';
+import 'package:run4share/shared/widgets/side_rail.dart';
 
 /// Settings, opened from the gear on either tab.
 class SettingsScreen extends ConsumerWidget {
@@ -49,6 +51,297 @@ class SettingsScreen extends ConsumerWidget {
     final reminders = ref.watch(remindersProvider);
     final canRemind = ref.watch(canRemindProvider).value ?? false;
 
+    final first = [
+      SectionLabel(l10n.settingsSectionSources),
+      GroupedListCard(
+        children: [
+          GroupedListTile(
+            icon: AppIcons.link,
+            title: Brand.strava,
+            subtitle: switch (strava) {
+              null => l10n.settingsNotConnected,
+              StravaSession(:final athleteName?) =>
+                l10n.stravaConnectedAs(athleteName),
+              _ => l10n.stravaConnected,
+            },
+            trailing: strava == null
+                ? _connect(
+                    l10n,
+                    () => context.push(AppRoutes.connectStrava),
+                  )
+                : AppPill(
+                    label: l10n.actionDisconnect,
+                    variant: AppPillVariant.destructive,
+                    onPressed: () => _disconnect(context, ref),
+                  ),
+          ),
+          if (healthSourceFor(ref.read(platformProvider)) case final source?)
+            GroupedListTile(
+              icon: source == HealthSource.appleHealth
+                  ? AppIcons.heart
+                  : AppIcons.pulse,
+              title: source == HealthSource.appleHealth
+                  ? Brand.appleHealth
+                  : Brand.healthConnect,
+              // Health Connect on Android, Apple Health on iPhone.
+              subtitle: hubConnected
+                  ? l10n.stravaConnected
+                  : l10n.settingsNotConnected,
+              trailing: hubConnected
+                  ? AppPill(
+                      label: l10n.actionDisconnect,
+                      variant: AppPillVariant.destructive,
+                      onPressed: () => _disconnectHub(context, ref),
+                    )
+                  : _connect(
+                      l10n,
+                      () => connectHealthConnect(context, ref),
+                    ),
+            ),
+        ],
+      ),
+      SectionLabel(l10n.settingsSectionPurchase),
+      GroupedListCard(
+        children: [
+          GroupedListTile(
+            icon: AppIcons.star,
+            title: Brand.pro,
+            subtitle: isPro ? l10n.proThanks : l10n.settingsProSubtitle,
+            trailing: isPro
+                ? Icon(AppIcons.check, color: theme.colorScheme.primary)
+                : AppPill(
+                    label: l10n.actionUnlock,
+                    onPressed: () {
+                      ref.track(AnalyticsEvent.proGate, {
+                        'feature': 'settings',
+                      });
+                      unawaited(context.push(AppRoutes.pro));
+                    },
+                  ),
+          ),
+          GroupedListTile(
+            icon: AppIcons.refresh,
+            title: l10n.settingsRestore,
+            onTap: () => _restore(context, ref),
+          ),
+        ],
+      ),
+      SectionLabel(l10n.settingsSectionPreferences),
+      GroupedListCard(
+        children: [
+          GroupedListTile(
+            icon: AppIcons.ruler,
+            title: l10n.settingsUnits,
+            trailing: SegmentedToggle<Units>(
+              options: [
+                (Units.km, l10n.unitKm),
+                (Units.mi, l10n.unitMi),
+              ],
+              selected: units,
+              onChanged: ref.read(unitsProvider.notifier).select,
+            ),
+          ),
+          GroupedListTile(
+            icon: AppIcons.globe,
+            title: l10n.settingsLanguage,
+            subtitle: ref.watch(languageProvider) == null
+                ? l10n.settingsLanguageSubtitle(l10n.languageName)
+                : l10n.languageName,
+            onTap: () => _chooseLanguage(context, ref),
+          ),
+          if (canRemind)
+            GroupedListTile(
+              icon: AppIcons.bell,
+              title: l10n.reminderTitle,
+              subtitle: l10n.reminderSubtitle(hubName(ref)),
+              onTap: () => _setReminders(context, ref, on: !reminders),
+              trailing: Switch(
+                value: reminders,
+                onChanged: (on) => _setReminders(context, ref, on: on),
+              ),
+            ),
+        ],
+      ),
+    ];
+    final second = [
+      SectionLabel(l10n.settingsSectionPrivacy),
+      GroupedListCard(
+        children: [
+          GroupedListTile(
+            icon: AppIcons.route,
+            title: l10n.routeHideTitle,
+            subtitle: l10n.routeHideSubtitle,
+            onTap: () => _hideRouteEnds(ref, hide: !privacy.hide),
+            trailing: Switch(
+              value: privacy.hide,
+              onChanged: (hide) => _hideRouteEnds(ref, hide: hide),
+            ),
+          ),
+          if (privacy.hide) _RouteHideAmount(privacy: privacy),
+          GroupedListTile(
+            icon: AppIcons.shield,
+            title: l10n.settingsPrivacy,
+            onTap: () {
+              ref.track(AnalyticsEvent.privacyOpen);
+              unawaited(
+                ref
+                    .read(systemActionsProvider)
+                    .openPage(AppLinks.privacyPolicy),
+              );
+            },
+          ),
+        ],
+      ),
+      Padding(
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.xs,
+          AppSpacing.sm,
+          AppSpacing.xs,
+          0,
+        ),
+        child: Text(l10n.routeHideWhy, style: theme.textTheme.bodySmall),
+      ),
+      SectionLabel(l10n.settingsSectionHelp),
+      GroupedListCard(
+        children: [
+          GroupedListTile(
+            icon: AppIcons.mail,
+            title: l10n.contactTitle,
+            subtitle: AppLinks.email,
+            onTap: () => contactUs(context, ref, from: 'settings'),
+          ),
+          GroupedListTile(
+            icon: AppIcons.intro,
+            title: l10n.settingsShowIntro,
+            onTap: () {
+              ref.track(AnalyticsEvent.introReplay);
+              unawaited(
+                context.push(AppRoutes.onboarding, extra: true),
+              );
+            },
+          ),
+        ],
+      ),
+      SectionLabel(l10n.settingsSectionAbout),
+      GroupedListCard(
+        children: [
+          GroupedListTile(
+            icon: AppIcons.sparkle,
+            title: l10n.settingsRate,
+            subtitle: ref.read(platformProvider) == TargetPlatform.iOS
+                ? l10n.settingsRateSubtitleApple
+                : l10n.settingsRateSubtitlePlay,
+            onTap: () {
+              ref.track(AnalyticsEvent.rateTap);
+              unawaited(
+                ref.read(systemActionsProvider).openStoreListing(),
+              );
+            },
+          ),
+          GroupedListTile(
+            icon: AppIcons.invite,
+            title: l10n.settingsInvite,
+            subtitle: l10n.settingsInviteSubtitle,
+            onTap: () => context.push(AppRoutes.invite),
+          ),
+          GroupedListTile(
+            icon: AppIcons.chart,
+            title: l10n.settingsAnalytics,
+            subtitle: l10n.settingsAnalyticsSubtitle,
+            onTap: () => _setAnalytics(
+              ref,
+              allow: ref.read(analyticsConsentProvider) != true,
+            ),
+            trailing: Switch(
+              value: ref.watch(analyticsConsentProvider) ?? false,
+              onChanged: (allow) => _setAnalytics(ref, allow: allow),
+            ),
+          ),
+        ],
+      ),
+      if (labVisible) ...[
+        SectionLabel(l10n.settingsSectionLab),
+        GroupedListCard(
+          children: [
+            GroupedListTile(
+              icon: AppIcons.flask,
+              title: l10n.labStravaDemo,
+              subtitle: l10n.labStravaDemoSubtitle,
+              onTap: () => _setStravaDemo(ref, enabled: !stravaDemo),
+              trailing: Switch(
+                value: stravaDemo,
+                onChanged: (enabled) => _setStravaDemo(ref, enabled: enabled),
+              ),
+            ),
+            GroupedListTile(
+              icon: AppIcons.star,
+              title: l10n.labPretendPro,
+              subtitle: l10n.labPretendProSubtitle,
+              onTap: () => ref
+                  .read(pretendProProvider.notifier)
+                  .setEnabled(enabled: !pretendPro),
+              trailing: Switch(
+                value: pretendPro,
+                onChanged: (enabled) => ref
+                    .read(pretendProProvider.notifier)
+                    .setEnabled(enabled: enabled),
+              ),
+            ),
+            // Phase 29's trial, English only: it goes when the real
+            // video screens are in.
+            GroupedListTile(
+              icon: AppIcons.video,
+              title: 'Video trial',
+              subtitle: 'Put stickers on a clip and time it',
+              onTap: () => context.push(AppRoutes.videoTrial),
+            ),
+          ],
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.xs,
+            AppSpacing.sm,
+            AppSpacing.xs,
+            0,
+          ),
+          child: Text(l10n.labFootnote, style: theme.textTheme.bodySmall),
+        ),
+      ],
+      Padding(
+        padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
+        child: Text(
+          l10n.settingsVersion(AppInfo.version),
+          style: theme.textTheme.bodySmall,
+          textAlign: TextAlign.center,
+        ),
+      ),
+    ];
+    final shape = context.windowShape;
+    if (shape.hasRail) {
+      Widget column(List<Widget> children) => ListView(
+            padding: EdgeInsets.fromLTRB(
+              AppSpacing.page,
+              MediaQuery.paddingOf(context).top + AppSpacing.lg,
+              AppSpacing.page,
+              MediaQuery.paddingOf(context).bottom + AppSpacing.lg,
+            ),
+            children: children,
+          );
+      final title = Semantics(
+        header: true,
+        child: Text(l10n.settingsTitle, style: theme.textTheme.displaySmall),
+      );
+      return RailScaffold(
+        top: const [RailBack()],
+        bottom: const [RailTabs()],
+        body: shape.isWide
+            ? TwoPanes(
+                left: column([title, ...first]),
+                right: column(second),
+              )
+            : column([title, ...first, ...second]),
+      );
+    }
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
@@ -62,271 +355,7 @@ class SettingsScreen extends ConsumerWidget {
         top: false,
         child: ListView(
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
-          children: [
-            SectionLabel(l10n.settingsSectionSources),
-            GroupedListCard(
-              children: [
-                GroupedListTile(
-                  icon: AppIcons.link,
-                  title: Brand.strava,
-                  subtitle: switch (strava) {
-                    null => l10n.settingsNotConnected,
-                    StravaSession(:final athleteName?) =>
-                      l10n.stravaConnectedAs(athleteName),
-                    _ => l10n.stravaConnected,
-                  },
-                  trailing: strava == null
-                      ? _connect(
-                          l10n,
-                          () => context.push(AppRoutes.connectStrava),
-                        )
-                      : AppPill(
-                          label: l10n.actionDisconnect,
-                          variant: AppPillVariant.destructive,
-                          onPressed: () => _disconnect(context, ref),
-                        ),
-                ),
-                if (healthSourceFor(ref.read(platformProvider))
-                    case final source?)
-                  GroupedListTile(
-                    icon: source == HealthSource.appleHealth
-                        ? AppIcons.heart
-                        : AppIcons.pulse,
-                    title: source == HealthSource.appleHealth
-                        ? Brand.appleHealth
-                        : Brand.healthConnect,
-                    // Health Connect on Android, Apple Health on iPhone.
-                    subtitle: hubConnected
-                        ? l10n.stravaConnected
-                        : l10n.settingsNotConnected,
-                    trailing: hubConnected
-                        ? AppPill(
-                            label: l10n.actionDisconnect,
-                            variant: AppPillVariant.destructive,
-                            onPressed: () => _disconnectHub(context, ref),
-                          )
-                        : _connect(
-                            l10n,
-                            () => connectHealthConnect(context, ref),
-                          ),
-                  ),
-              ],
-            ),
-            SectionLabel(l10n.settingsSectionPurchase),
-            GroupedListCard(
-              children: [
-                GroupedListTile(
-                  icon: AppIcons.star,
-                  title: Brand.pro,
-                  subtitle: isPro ? l10n.proThanks : l10n.settingsProSubtitle,
-                  trailing: isPro
-                      ? Icon(AppIcons.check, color: theme.colorScheme.primary)
-                      : AppPill(
-                          label: l10n.actionUnlock,
-                          onPressed: () {
-                            ref.track(AnalyticsEvent.proGate, {
-                              'feature': 'settings',
-                            });
-                            unawaited(context.push(AppRoutes.pro));
-                          },
-                        ),
-                ),
-                GroupedListTile(
-                  icon: AppIcons.refresh,
-                  title: l10n.settingsRestore,
-                  onTap: () => _restore(context, ref),
-                ),
-              ],
-            ),
-            SectionLabel(l10n.settingsSectionPreferences),
-            GroupedListCard(
-              children: [
-                GroupedListTile(
-                  icon: AppIcons.ruler,
-                  title: l10n.settingsUnits,
-                  trailing: SegmentedToggle<Units>(
-                    options: [
-                      (Units.km, l10n.unitKm),
-                      (Units.mi, l10n.unitMi),
-                    ],
-                    selected: units,
-                    onChanged: ref.read(unitsProvider.notifier).select,
-                  ),
-                ),
-                GroupedListTile(
-                  icon: AppIcons.globe,
-                  title: l10n.settingsLanguage,
-                  subtitle: ref.watch(languageProvider) == null
-                      ? l10n.settingsLanguageSubtitle(l10n.languageName)
-                      : l10n.languageName,
-                  onTap: () => _chooseLanguage(context, ref),
-                ),
-                if (canRemind)
-                  GroupedListTile(
-                    icon: AppIcons.bell,
-                    title: l10n.reminderTitle,
-                    subtitle: l10n.reminderSubtitle(hubName(ref)),
-                    onTap: () => _setReminders(context, ref, on: !reminders),
-                    trailing: Switch(
-                      value: reminders,
-                      onChanged: (on) => _setReminders(context, ref, on: on),
-                    ),
-                  ),
-              ],
-            ),
-            SectionLabel(l10n.settingsSectionPrivacy),
-            GroupedListCard(
-              children: [
-                GroupedListTile(
-                  icon: AppIcons.route,
-                  title: l10n.routeHideTitle,
-                  subtitle: l10n.routeHideSubtitle,
-                  onTap: () => _hideRouteEnds(ref, hide: !privacy.hide),
-                  trailing: Switch(
-                    value: privacy.hide,
-                    onChanged: (hide) => _hideRouteEnds(ref, hide: hide),
-                  ),
-                ),
-                if (privacy.hide) _RouteHideAmount(privacy: privacy),
-                GroupedListTile(
-                  icon: AppIcons.shield,
-                  title: l10n.settingsPrivacy,
-                  onTap: () {
-                    ref.track(AnalyticsEvent.privacyOpen);
-                    unawaited(
-                      ref
-                          .read(systemActionsProvider)
-                          .openPage(AppLinks.privacyPolicy),
-                    );
-                  },
-                ),
-              ],
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                AppSpacing.xs,
-                AppSpacing.sm,
-                AppSpacing.xs,
-                0,
-              ),
-              child: Text(l10n.routeHideWhy, style: theme.textTheme.bodySmall),
-            ),
-            SectionLabel(l10n.settingsSectionHelp),
-            GroupedListCard(
-              children: [
-                GroupedListTile(
-                  icon: AppIcons.mail,
-                  title: l10n.contactTitle,
-                  subtitle: AppLinks.email,
-                  onTap: () => contactUs(context, ref, from: 'settings'),
-                ),
-                GroupedListTile(
-                  icon: AppIcons.intro,
-                  title: l10n.settingsShowIntro,
-                  onTap: () {
-                    ref.track(AnalyticsEvent.introReplay);
-                    unawaited(
-                      context.push(AppRoutes.onboarding, extra: true),
-                    );
-                  },
-                ),
-              ],
-            ),
-            SectionLabel(l10n.settingsSectionAbout),
-            GroupedListCard(
-              children: [
-                GroupedListTile(
-                  icon: AppIcons.sparkle,
-                  title: l10n.settingsRate,
-                  subtitle: ref.read(platformProvider) == TargetPlatform.iOS
-                      ? l10n.settingsRateSubtitleApple
-                      : l10n.settingsRateSubtitlePlay,
-                  onTap: () {
-                    ref.track(AnalyticsEvent.rateTap);
-                    unawaited(
-                      ref.read(systemActionsProvider).openStoreListing(),
-                    );
-                  },
-                ),
-                GroupedListTile(
-                  icon: AppIcons.invite,
-                  title: l10n.settingsInvite,
-                  subtitle: l10n.settingsInviteSubtitle,
-                  onTap: () => context.push(AppRoutes.invite),
-                ),
-                GroupedListTile(
-                  icon: AppIcons.chart,
-                  title: l10n.settingsAnalytics,
-                  subtitle: l10n.settingsAnalyticsSubtitle,
-                  onTap: () => _setAnalytics(
-                    ref,
-                    allow: ref.read(analyticsConsentProvider) != true,
-                  ),
-                  trailing: Switch(
-                    value: ref.watch(analyticsConsentProvider) ?? false,
-                    onChanged: (allow) => _setAnalytics(ref, allow: allow),
-                  ),
-                ),
-              ],
-            ),
-            if (labVisible) ...[
-              SectionLabel(l10n.settingsSectionLab),
-              GroupedListCard(
-                children: [
-                  GroupedListTile(
-                    icon: AppIcons.flask,
-                    title: l10n.labStravaDemo,
-                    subtitle: l10n.labStravaDemoSubtitle,
-                    onTap: () => _setStravaDemo(ref, enabled: !stravaDemo),
-                    trailing: Switch(
-                      value: stravaDemo,
-                      onChanged: (enabled) =>
-                          _setStravaDemo(ref, enabled: enabled),
-                    ),
-                  ),
-                  GroupedListTile(
-                    icon: AppIcons.star,
-                    title: l10n.labPretendPro,
-                    subtitle: l10n.labPretendProSubtitle,
-                    onTap: () => ref
-                        .read(pretendProProvider.notifier)
-                        .setEnabled(enabled: !pretendPro),
-                    trailing: Switch(
-                      value: pretendPro,
-                      onChanged: (enabled) => ref
-                          .read(pretendProProvider.notifier)
-                          .setEnabled(enabled: enabled),
-                    ),
-                  ),
-                  // Phase 29's trial, English only: it goes when the real
-                  // video screens are in.
-                  GroupedListTile(
-                    icon: AppIcons.video,
-                    title: 'Video trial',
-                    subtitle: 'Put stickers on a clip and time it',
-                    onTap: () => context.push(AppRoutes.videoTrial),
-                  ),
-                ],
-              ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  AppSpacing.xs,
-                  AppSpacing.sm,
-                  AppSpacing.xs,
-                  0,
-                ),
-                child: Text(l10n.labFootnote, style: theme.textTheme.bodySmall),
-              ),
-            ],
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
-              child: Text(
-                l10n.settingsVersion(AppInfo.version),
-                style: theme.textTheme.bodySmall,
-                textAlign: TextAlign.center,
-              ),
-            ),
-          ],
+          children: [...first, ...second],
         ),
       ),
     );

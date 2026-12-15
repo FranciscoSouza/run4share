@@ -111,6 +111,19 @@ class ActivityFormat {
 
   IconData icon(SportKind kind) => sportIcon(kind);
 
+  /// [stats] and the average heart rate, for where there's room for four.
+  List<ActivityStat> allStats(Activity activity) => [
+        ...stats(activity),
+        if (activity.averageHeartrate case final bpm?
+            when bpm > 0 &&
+                ((activity.distance ?? 0) > 0 || (activity.calories ?? 0) > 0))
+          ActivityStat(
+            label: l10n.statHeartRate,
+            value: _whole.format(bpm),
+            unit: 'bpm',
+          ),
+      ];
+
   /// With distance: distance, time, then pace (on foot) or speed (rides).
   /// Without: time, then calories or average heart rate if known.
   List<ActivityStat> stats(Activity activity) {
@@ -162,6 +175,8 @@ class ActivityFormat {
     VoidCallback? onTap,
     Widget? trailing,
     Widget? footer,
+    bool selected = false,
+    bool compact = false,
   }) =>
       ActivityCard(
         icon: icon(sportKindOf(activity.sportType)),
@@ -172,6 +187,8 @@ class ActivityFormat {
         onTap: onTap,
         trailing: trailing,
         footer: footer,
+        selected: selected,
+        compact: compact,
       );
 }
 

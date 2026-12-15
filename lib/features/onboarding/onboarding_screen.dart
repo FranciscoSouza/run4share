@@ -8,8 +8,10 @@ import 'package:run4share/app/material.dart';
 import 'package:run4share/app/platform.dart';
 import 'package:run4share/app/router.dart';
 import 'package:run4share/app/theme/app_colors.dart';
+import 'package:run4share/app/theme/app_spacing.dart';
 import 'package:run4share/app/theme/app_text.dart';
 import 'package:run4share/app/theme/app_theme.dart';
+import 'package:run4share/app/window_shape.dart';
 import 'package:run4share/features/analytics/analytics.dart';
 import 'package:run4share/features/onboarding/onboarding.dart';
 import 'package:run4share/features/onboarding/onboarding_art.dart';
@@ -78,10 +80,129 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     if (seePro) await router.push(AppRoutes.pro);
   }
 
+  /// An open Duo: each page's picture fills the left half, its words are on
+  /// the right between what stays.
+  Widget _wide(
+    BuildContext context,
+    Widget header,
+    Widget pages,
+    Widget footer,
+  ) {
+    final inset = MediaQuery.paddingOf(context);
+    final half = MediaQuery.sizeOf(context).width / 2;
+    return Stack(
+      children: [
+        Positioned.fill(child: pages),
+        Positioned(
+          top: AppSpacing.lg,
+          left: half,
+          right: inset.right,
+          child: header,
+        ),
+        Positioned(
+          bottom: inset.bottom,
+          left: half,
+          right: inset.right,
+          child: footer,
+        ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final last = _page == _pageCount - 1;
+    final header = Padding(
+      padding: const EdgeInsets.fromLTRB(24, 4, 12, 0),
+      child: SizedBox(
+        height: 48,
+        child: Row(
+          children: [
+            const AppLogo(
+              fontSize: 24,
+              color: AppColors.neutral100,
+            ),
+            const Spacer(),
+            if (last)
+              const Padding(
+                padding: EdgeInsets.only(right: 12),
+                child: ProBadge(),
+              )
+            else
+              TextButton(
+                onPressed: _finish,
+                style: TextButton.styleFrom(
+                  foregroundColor: AppColors.neutral80,
+                ),
+                child: Text(
+                  l10n.onboardingSkip,
+                  style: AppText.button,
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+    final pages = PageView(
+      controller: _pages,
+      onPageChanged: (page) {
+        setState(() => _page = page);
+        ref.track(AnalyticsEvent.onboardingPage, {
+          'page': page + 1,
+        });
+      },
+      children: [
+        for (var i = 1; i <= _pageCount; i++)
+          _Page(page: i, current: i == _page + 1),
+      ],
+    );
+    final footer = Padding(
+      padding: const EdgeInsets.fromLTRB(24, 16, 24, 16),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          _Dots(page: _page),
+          const SizedBox(height: 20),
+          SizedBox(
+            width: double.infinity,
+            height: 56,
+            child: FilledButton(
+              style: FilledButton.styleFrom(
+                backgroundColor: AppColors.primary50,
+                foregroundColor: AppColors.neutral100,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                textStyle: AppText.button.copyWith(fontSize: 17),
+              ),
+              onPressed: last ? _finish : () => _goTo(_page + 1),
+              child: Text(
+                last ? l10n.onboardingStart : l10n.onboardingNext,
+              ),
+            ),
+          ),
+          if (last)
+            FutureBuilder<ProOffer?>(
+              future: _offer,
+              builder: (context, snapshot) => TextButton(
+                onPressed: () => _finish(seePro: true),
+                style: TextButton.styleFrom(
+                  foregroundColor: AppColors.neutral90,
+                  minimumSize: const Size.fromHeight(48),
+                ),
+                child: Text(
+                  switch (snapshot.data) {
+                    final offer? => l10n.onboardingSeeProPrice(offer.price),
+                    null => l10n.onboardingSeePro,
+                  },
+                  style: AppText.button,
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
     return Theme(
       data: AppTheme.dark,
       // No app bar here, so the status bar is set by hand: light icons on
@@ -95,105 +216,19 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           },
           child: Scaffold(
             backgroundColor: AppColors.neutral0,
-            body: SafeArea(
-              child: Column(
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(24, 4, 12, 0),
-                    child: SizedBox(
-                      height: 48,
-                      child: Row(
-                        children: [
-                          const AppLogo(
-                            fontSize: 24,
-                            color: AppColors.neutral100,
-                          ),
-                          const Spacer(),
-                          if (last)
-                            const Padding(
-                              padding: EdgeInsets.only(right: 12),
-                              child: ProBadge(),
-                            )
-                          else
-                            TextButton(
-                              onPressed: _finish,
-                              style: TextButton.styleFrom(
-                                foregroundColor: AppColors.neutral80,
-                              ),
-                              child: Text(
-                                l10n.onboardingSkip,
-                                style: AppText.button,
-                              ),
-                            ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  Expanded(
-                    child: PageView(
-                      controller: _pages,
-                      onPageChanged: (page) {
-                        setState(() => _page = page);
-                        ref.track(AnalyticsEvent.onboardingPage, {
-                          'page': page + 1,
-                        });
-                      },
-                      children: [
-                        for (var i = 1; i <= _pageCount; i++)
-                          _Page(page: i, current: i == _page + 1),
-                      ],
-                    ),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(24, 16, 24, 16),
+            body: context.windowShape.isWide
+                ? _wide(context, header, pages, footer)
+                : SafeArea(
                     child: Column(
-                      mainAxisSize: MainAxisSize.min,
                       children: [
-                        _Dots(page: _page),
-                        const SizedBox(height: 20),
-                        SizedBox(
-                          width: double.infinity,
-                          height: 56,
-                          child: FilledButton(
-                            style: FilledButton.styleFrom(
-                              backgroundColor: AppColors.primary50,
-                              foregroundColor: AppColors.neutral100,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(14),
-                              ),
-                              textStyle: AppText.button.copyWith(fontSize: 17),
-                            ),
-                            onPressed: last ? _finish : () => _goTo(_page + 1),
-                            child: Text(
-                              last ? l10n.onboardingStart : l10n.onboardingNext,
-                            ),
-                          ),
+                        header,
+                        Expanded(
+                          child: pages,
                         ),
-                        if (last)
-                          FutureBuilder<ProOffer?>(
-                            future: _offer,
-                            builder: (context, snapshot) => TextButton(
-                              onPressed: () => _finish(seePro: true),
-                              style: TextButton.styleFrom(
-                                foregroundColor: AppColors.neutral90,
-                                minimumSize: const Size.fromHeight(48),
-                              ),
-                              child: Text(
-                                switch (snapshot.data) {
-                                  final offer? =>
-                                    l10n.onboardingSeeProPrice(offer.price),
-                                  null => l10n.onboardingSeePro,
-                                },
-                                style: AppText.button,
-                              ),
-                            ),
-                          ),
+                        footer,
                       ],
                     ),
                   ),
-                ],
-              ),
-            ),
           ),
         ),
       ),
@@ -225,11 +260,44 @@ class _Page extends ConsumerWidget {
       4 => (l10n.onboardingTitle4, l10n.onboardingBody4),
       _ => (l10n.onboardingTitle5, l10n.onboardingBody5),
     };
+    final size = MediaQuery.sizeOf(context);
+    final shape = context.windowShape;
+    if (shape.isWide) {
+      final inset = MediaQuery.paddingOf(context);
+      return Row(
+        children: [
+          SizedBox(
+            width: size.width / 2,
+            height: double.infinity,
+            child: FillingArt(page: page, playing: current),
+          ),
+          Expanded(
+            child: Padding(
+              // Between the logo and the button, which stay.
+              padding: EdgeInsets.fromLTRB(
+                24,
+                84,
+                24 + inset.right,
+                168 + inset.bottom,
+              ),
+              child: Center(
+                child: SingleChildScrollView(
+                  child: _Words(title: title, body: body, large: true),
+                ),
+              ),
+            ),
+          ),
+        ],
+      );
+    }
     return LayoutBuilder(
       builder: (context, constraints) {
         final width = constraints.maxWidth - 48;
-        final height = (constraints.maxHeight * 0.48)
-            .clamp(240.0, 420.0)
+        final height = (shape.isTall
+                // Between the logo and the fold: the words start under it.
+                ? size.height / 2 - MediaQuery.viewPaddingOf(context).top - 80
+                : (constraints.maxHeight * 0.48)
+                    .clamp(shape == WindowShape.closed ? 160.0 : 240.0, 420.0))
             .clamp(0.0, width / artSize.aspectRatio);
         return Padding(
           padding: const EdgeInsets.symmetric(horizontal: 24),
@@ -247,25 +315,7 @@ class _Page extends ConsumerWidget {
               const SizedBox(height: 28),
               Expanded(
                 child: SingleChildScrollView(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        title.toUpperCase(),
-                        style: AppText.onboardingTitle.copyWith(
-                          color: AppColors.neutral100,
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                      Text(
-                        body,
-                        style: AppText.onboardingBody.copyWith(
-                          color: AppColors.neutral70,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                    ],
-                  ),
+                  child: _Words(title: title, body: body),
                 ),
               ),
             ],
@@ -274,6 +324,34 @@ class _Page extends ConsumerWidget {
       },
     );
   }
+}
+
+class _Words extends StatelessWidget {
+  const _Words({required this.title, required this.body, this.large = false});
+
+  final String title;
+  final String body;
+  final bool large;
+
+  @override
+  Widget build(BuildContext context) => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            title.toUpperCase(),
+            style: AppText.onboardingTitle.copyWith(
+              color: AppColors.neutral100,
+              fontSize: large ? 48 : null,
+            ),
+          ),
+          const SizedBox(height: 12),
+          Text(
+            body,
+            style: AppText.onboardingBody.copyWith(color: AppColors.neutral70),
+          ),
+          const SizedBox(height: 8),
+        ],
+      );
 }
 
 class _Dots extends StatelessWidget {

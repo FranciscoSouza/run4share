@@ -7,6 +7,7 @@ import 'package:run4share/app/material.dart';
 import 'package:run4share/app/router.dart';
 import 'package:run4share/app/theme/app_colors.dart';
 import 'package:run4share/app/theme/app_spacing.dart';
+import 'package:run4share/app/window_shape.dart';
 import 'package:run4share/data/activity_repository.dart';
 import 'package:run4share/data/database.dart';
 import 'package:run4share/features/activities/activity_format.dart';
@@ -15,6 +16,7 @@ import 'package:run4share/features/create/creation_draft.dart';
 import 'package:run4share/features/editor/sticker_data.dart';
 import 'package:run4share/features/editor/sticker_theme.dart';
 import 'package:run4share/features/editor/story_canvas.dart';
+import 'package:run4share/features/home/strava_photo_strip.dart';
 import 'package:run4share/features/map_video/map_video.dart';
 import 'package:run4share/features/map_video/map_video_view.dart';
 import 'package:run4share/features/news/new_items.dart';
@@ -22,9 +24,11 @@ import 'package:run4share/features/pro/pro.dart';
 import 'package:run4share/features/stickers/sticker_facts.dart';
 import 'package:run4share/features/templates/template_cards.dart';
 import 'package:run4share/l10n/l10n.dart';
+import 'package:run4share/shared/widgets/activity_card.dart';
 import 'package:run4share/shared/widgets/buttons.dart';
 import 'package:run4share/shared/widgets/icon_tile.dart';
 import 'package:run4share/shared/widgets/new_badge.dart';
+import 'package:run4share/shared/widgets/side_rail.dart';
 import 'package:run4share/shared/widgets/sport_filter.dart';
 
 /// Where every post starts (Francisco, 11 Dec 2026): the workout on top,
@@ -41,17 +45,10 @@ class CreateScreen extends ConsumerStatefulWidget {
 }
 
 class _CreateScreenState extends ConsumerState<CreateScreen> {
-  /// Enough to choose from; the rest are in See all.
-  static const _cards = 10;
-
   late int? _chosen = widget.activityId;
 
-  void _open(String kind, String route) {
-    ref
-      ..read(templateChoiceProvider.notifier).choose(null)
-      ..track(AnalyticsEvent.createChoice, {'kind': kind});
-    unawaited(context.push(route));
-  }
+  /// Which templates show on an open Duo.
+  bool _moving = true;
 
   Future<void> _change(int current) async {
     final id = await showModalBottomSheet<int>(
@@ -71,6 +68,20 @@ class _CreateScreenState extends ConsumerState<CreateScreen> {
     // Newest first; also when the chosen one is gone.
     final activity = activities?.where((a) => a.id == _chosen).firstOrNull ??
         activities?.firstOrNull;
+    final shape = context.windowShape;
+    if (shape.hasRail) {
+      return RailScaffold(
+        top: const [RailBack(close: true)],
+        bottom: const [RailTabs(creating: true)],
+        body: activities == null
+            ? const SizedBox.shrink()
+            : activity == null
+                ? const SafeArea(child: _NoWorkouts())
+                : shape.isWide
+                    ? _wide(context, activity)
+                    : _choices(context, activity),
+      );
+    }
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
@@ -90,103 +101,46 @@ class _CreateScreenState extends ConsumerState<CreateScreen> {
 
   Widget _choices(BuildContext context, Activity activity) {
     final l10n = context.l10n;
+    final shape = context.windowShape;
     final isPro = ref.watch(isProProvider);
-    // With the hidden ends taken off, is there a route left to draw?
-    final route =
-        ref.watch(stickerFactsProvider(activity.id))?.hasRoute ?? false;
-    final cards = cardsFor(
-      activity,
-      activityFormat(context, ref),
-      isPro: isPro,
-    ).take(_cards).toList();
-
-    Widget tile(FeaturedCard card, {required bool showName}) => TemplateTile(
-          key: ValueKey(card.itemId),
-          card: card,
-          activity: activity,
-          isPro: isPro,
-          // Only the map moves: a screen full of moving pictures is noise.
-          playing: false,
-          showName: showName,
-          onTap: () {
-            ref
-              ..track(AnalyticsEvent.createChoice, {'kind': 'template'})
-              ..track(AnalyticsEvent.templateOpen, {
-                'template_id': card.id,
-                'from': 'create',
-              });
-            unawaited(context.push(card.route(activityId: activity.id)));
-          },
-        );
-    void ownPhoto() => _open('own', AppRoutes.choosePhoto(activity.id));
-
+    final route = _hasRoute(ref, activity);
+    final cards = _cardsOf(context, ref, activity);
     return CustomScrollView(
       slivers: [
         SliverPadding(
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
+          padding: EdgeInsets.fromLTRB(
+            AppSpacing.page,
+            shape.hasRail
+                ? MediaQuery.paddingOf(context).top + AppSpacing.lg
+                : 0,
+            AppSpacing.page,
+            0,
+          ),
           sliver: SliverList.list(
             children: [
+              if (shape.hasRail) ...[
+                _Title(l10n.createTitle),
+                const SizedBox(height: AppSpacing.sm),
+              ],
               _WorkoutBar(
                 activity: activity,
                 onChange: () => unawaited(_change(activity.id)),
               ),
               const SizedBox(height: AppSpacing.lg),
-              _Heading(l10n.createOwn),
-              const SizedBox(height: AppSpacing.sm),
-              if (route)
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(
-                      child: _MakeTile(
-                        title: l10n.mapVideoTitle,
-                        hint: l10n.createMapHint,
-                        badge: const ItemBadge(itemId: mapVideoNewId),
-                        onTap: () => _open(
-                          'map',
-                          AppRoutes.routeBackground(activity.id),
-                        ),
-                        child: MapVideoView(
-                          activity: activity,
-                          video: MapVideo(
-                            activityId: activity.id,
-                            photoId: mapColours.first.photoId,
-                            seconds: 6,
-                          ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: AppSpacing.md),
-                    Expanded(
-                      child: _MakeTile(
-                        title: l10n.createPhotoOrVideo,
-                        hint: l10n.createPhotoHint,
-                        icons: const [AppIcons.image, AppIcons.video],
-                        onTap: ownPhoto,
-                        child: _PhotoExample(activity: activity),
-                      ),
-                    ),
-                  ],
-                )
-              else
-                _PhotoCard(activity: activity, onTap: ownPhoto),
-              const SizedBox(height: AppSpacing.lg),
-              Row(
-                children: [
-                  Expanded(child: _Heading(l10n.createTemplates)),
-                  TextButton(
-                    onPressed: () => _open(
-                      'see_all',
-                      AppRoutes.templatesFor(activity.id),
-                    ),
-                    child: Text(l10n.homeSeeAll),
-                  ),
-                ],
+              MakeYourOwn(
+                activity: activity,
+                pictureHeight: switch (shape) {
+                  WindowShape.phone => null,
+                  WindowShape.tall => 260,
+                  _ => 210,
+                },
               ),
+              const SizedBox(height: AppSpacing.lg),
+              TemplatesHeading(activity: activity),
             ],
           ),
         ),
-        if (route)
+        if (route && shape != WindowShape.tall)
           SliverToBoxAdapter(
             child: SizedBox(
               height: 185,
@@ -199,7 +153,14 @@ class _CreateScreenState extends ConsumerState<CreateScreen> {
                     const SizedBox(width: AppSpacing.md),
                 itemBuilder: (context, i) => SizedBox(
                   width: 104,
-                  child: tile(cards[i], showName: false),
+                  child: _tileOf(
+                    context,
+                    ref,
+                    cards[i],
+                    activity,
+                    isPro: isPro,
+                    showName: false,
+                  ),
                 ),
               ),
             ),
@@ -208,9 +169,15 @@ class _CreateScreenState extends ConsumerState<CreateScreen> {
           SliverPadding(
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
             sliver: SliverGrid.builder(
-              gridDelegate: templateGrid,
+              gridDelegate: templateGridFor(shape),
               itemCount: cards.length,
-              itemBuilder: (context, i) => tile(cards[i], showName: true),
+              itemBuilder: (context, i) => _tileOf(
+                context,
+                ref,
+                cards[i],
+                activity,
+                isPro: isPro,
+              ),
             ),
           ),
         SliverToBoxAdapter(
@@ -221,6 +188,321 @@ class _CreateScreenState extends ConsumerState<CreateScreen> {
       ],
     );
   }
+
+  /// An open Duo: the workout and what's the user's own on the left, every
+  /// template it can fill on the right.
+  Widget _wide(BuildContext context, Activity activity) {
+    final l10n = context.l10n;
+    final inset = MediaQuery.paddingOf(context);
+    final isPro = ref.watch(isProProvider);
+    final cards = [
+      for (final c in _cardsOf(context, ref, activity, all: true))
+        if ((c is FeaturedVideo) == _moving) c,
+    ];
+    return TwoPanes(
+      left: ListView(
+        padding: EdgeInsets.fromLTRB(
+          inset.left + AppSpacing.xl,
+          inset.top + AppSpacing.lg,
+          AppSpacing.lg,
+          inset.bottom + AppSpacing.xl,
+        ),
+        children: [
+          _Title(l10n.createTitle),
+          const SizedBox(height: AppSpacing.sm),
+          _WorkoutBar(
+            activity: activity,
+            figures: true,
+            onChange: () => unawaited(_change(activity.id)),
+          ),
+          const SizedBox(height: AppSpacing.lg),
+          MakeYourOwn(activity: activity, pictureHeight: 184),
+          if (hasPhotoRow(activity)) ...[
+            const SizedBox(height: AppSpacing.lg),
+            _Heading(l10n.createFromWorkout),
+            const SizedBox(height: AppSpacing.sm),
+            StravaPhotoStrip(activity: activity, size: 104),
+          ],
+        ],
+      ),
+      right: Column(
+        children: [
+          Padding(
+            padding: EdgeInsets.fromLTRB(
+              AppSpacing.lg,
+              inset.top + AppSpacing.md,
+              AppSpacing.sm,
+              AppSpacing.xs,
+            ),
+            child: TemplatesHeading(activity: activity),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+            child: MovingOrStill(
+              moving: _moving,
+              onChanged: (moving) => setState(() => _moving = moving),
+            ),
+          ),
+          Expanded(
+            child: CustomScrollView(
+              key: ValueKey((_moving, activity.id)),
+              slivers: [
+                SliverPadding(
+                  padding: EdgeInsets.fromLTRB(
+                    AppSpacing.lg,
+                    AppSpacing.md,
+                    AppSpacing.lg,
+                    inset.bottom + AppSpacing.lg,
+                  ),
+                  sliver: SliverGrid.builder(
+                    gridDelegate: const TemplateColumns(3),
+                    itemCount: cards.length,
+                    itemBuilder: (context, i) => _tileOf(
+                      context,
+                      ref,
+                      cards[i],
+                      activity,
+                      isPro: isPro,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// With the hidden ends taken off, is there a route left to draw?
+bool _hasRoute(WidgetRef ref, Activity activity) =>
+    ref.watch(stickerFactsProvider(activity.id))?.hasRoute ?? false;
+
+/// The templates offered for [activity]: enough to choose from, the rest
+/// are in See all; or [all] of them.
+List<FeaturedCard> _cardsOf(
+  BuildContext context,
+  WidgetRef ref,
+  Activity activity, {
+  bool all = false,
+}) {
+  final cards = cardsFor(
+    activity,
+    activityFormat(context, ref),
+    isPro: ref.watch(isProProvider),
+  );
+  return all ? cards : cards.take(10).toList();
+}
+
+Widget _tileOf(
+  BuildContext context,
+  WidgetRef ref,
+  FeaturedCard card,
+  Activity activity, {
+  required bool isPro,
+  bool showName = true,
+}) =>
+    TemplateTile(
+      key: ValueKey(card.itemId),
+      card: card,
+      activity: activity,
+      isPro: isPro,
+      // Only the map moves: a screen full of moving pictures is noise.
+      playing: false,
+      showName: showName,
+      onTap: () {
+        ref
+          ..track(AnalyticsEvent.createChoice, {'kind': 'template'})
+          ..track(AnalyticsEvent.templateOpen, {
+            'template_id': card.id,
+            'from': 'create',
+          });
+        unawaited(context.push(card.route(activityId: activity.id)));
+      },
+    );
+
+void _openChoice(
+  BuildContext context,
+  WidgetRef ref,
+  String kind,
+  String route,
+) {
+  ref
+    ..read(templateChoiceProvider.notifier).choose(null)
+    ..track(AnalyticsEvent.createChoice, {'kind': kind});
+  unawaited(context.push(route));
+}
+
+/// "Make your own": a map video, when there's a route, and the user's own
+/// photo or video.
+class MakeYourOwn extends ConsumerWidget {
+  const MakeYourOwn({required this.activity, this.pictureHeight, super.key});
+
+  final Activity activity;
+
+  /// Null: whole 9:16 pictures. An open or closed Duo has no room for them.
+  final double? pictureHeight;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    void ownPhoto() => _openChoice(
+          context,
+          ref,
+          'own',
+          AppRoutes.choosePhoto(activity.id),
+        );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _Heading(l10n.createOwn),
+        const SizedBox(height: AppSpacing.sm),
+        if (_hasRoute(ref, activity))
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: _MakeTile(
+                  title: l10n.mapVideoTitle,
+                  hint: l10n.createMapHint,
+                  badge: const ItemBadge(itemId: mapVideoNewId),
+                  pictureHeight: pictureHeight,
+                  // The map's own colours carry on beside it.
+                  beside: [mapColours.first.top, mapColours.first.bottom],
+                  onTap: () => _openChoice(
+                    context,
+                    ref,
+                    'map',
+                    AppRoutes.routeBackground(activity.id),
+                  ),
+                  child: MapVideoView(
+                    activity: activity,
+                    video: MapVideo(
+                      activityId: activity.id,
+                      photoId: mapColours.first.photoId,
+                      seconds: 6,
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: _MakeTile(
+                  title: l10n.createPhotoOrVideo,
+                  hint: l10n.createPhotoHint,
+                  icons: const [AppIcons.image, AppIcons.video],
+                  pictureHeight: pictureHeight,
+                  onTap: ownPhoto,
+                  child: _PhotoExample(activity: activity),
+                ),
+              ),
+            ],
+          )
+        else
+          _PhotoCard(activity: activity, onTap: ownPhoto),
+      ],
+    );
+  }
+}
+
+/// "Start from a template", with See all.
+class TemplatesHeading extends ConsumerWidget {
+  const TemplatesHeading({required this.activity, super.key});
+
+  final Activity activity;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => Row(
+        children: [
+          Expanded(child: _Heading(context.l10n.createTemplates)),
+          TextButton(
+            onPressed: () => _openChoice(
+              context,
+              ref,
+              'see_all',
+              AppRoutes.templatesFor(activity.id),
+            ),
+            child: Text(context.l10n.homeSeeAll),
+          ),
+        ],
+      );
+}
+
+/// What to make of [activity], beside the list on an open Duo's Home: the
+/// same choices as Create.
+class WorkoutChoices extends ConsumerWidget {
+  const WorkoutChoices({required this.activity, super.key});
+
+  final Activity activity;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final text = Theme.of(context).textTheme;
+    final inset = MediaQuery.paddingOf(context);
+    final isPro = ref.watch(isProProvider);
+    final cards = _cardsOf(context, ref, activity).take(9).toList();
+    return CustomScrollView(
+      key: ValueKey(activity.id),
+      slivers: [
+        SliverPadding(
+          padding: EdgeInsets.fromLTRB(
+            AppSpacing.lg,
+            inset.top + AppSpacing.lg,
+            AppSpacing.lg,
+            0,
+          ),
+          sliver: SliverList.list(
+            children: [
+              _Title(activity.name),
+              Text(
+                activityFormat(context, ref).summary(activity),
+                style: text.bodySmall,
+              ),
+              const SizedBox(height: AppSpacing.md),
+              MakeYourOwn(activity: activity, pictureHeight: 184),
+              const SizedBox(height: AppSpacing.sm),
+              TemplatesHeading(activity: activity),
+            ],
+          ),
+        ),
+        SliverPadding(
+          padding: EdgeInsets.fromLTRB(
+            AppSpacing.lg,
+            0,
+            AppSpacing.lg,
+            inset.bottom + AppSpacing.lg,
+          ),
+          sliver: SliverGrid.builder(
+            gridDelegate: const TemplateColumns(3),
+            itemCount: cards.length,
+            itemBuilder: (context, i) =>
+                _tileOf(context, ref, cards[i], activity, isPro: isPro),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// A screen's name where there's no bar to hold it.
+class _Title extends StatelessWidget {
+  const _Title(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+        header: true,
+        child: Text(
+          text,
+          style: Theme.of(context).textTheme.displaySmall?.copyWith(
+                fontSize: 32,
+              ),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
+      );
 }
 
 class _Heading extends StatelessWidget {
@@ -237,10 +519,17 @@ class _Heading extends StatelessWidget {
 
 /// The workout the post is about; tapping it chooses another.
 class _WorkoutBar extends ConsumerWidget {
-  const _WorkoutBar({required this.activity, required this.onChange});
+  const _WorkoutBar({
+    required this.activity,
+    required this.onChange,
+    this.figures = false,
+  });
 
   final Activity activity;
   final VoidCallback onChange;
+
+  /// Its figures under the name, where there's room.
+  final bool figures;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -260,43 +549,54 @@ class _WorkoutBar extends ConsumerWidget {
           onTap: onChange,
           child: Padding(
             padding: const EdgeInsets.all(AppSpacing.md),
-            child: Row(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                IconTile(
-                  icon: sportIcon(sportKindOf(activity.sportType)),
-                  size: 40,
-                  background: AppColors.primary95,
-                  foreground: AppColors.primary40,
-                ),
-                const SizedBox(width: AppSpacing.md),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        activity.name,
-                        style: theme.textTheme.titleMedium,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
+                Row(
+                  children: [
+                    IconTile(
+                      icon: sportIcon(sportKindOf(activity.sportType)),
+                      size: 40,
+                      background: AppColors.primary95,
+                      foreground: AppColors.primary40,
+                    ),
+                    const SizedBox(width: AppSpacing.md),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            activity.name,
+                            style: theme.textTheme.titleMedium,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          Text(
+                            activityFormat(context, ref).summary(activity),
+                            style: theme.textTheme.bodySmall,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ],
                       ),
-                      Text(
-                        activityFormat(context, ref).summary(activity),
-                        style: theme.textTheme.bodySmall,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
+                    ),
+                    const SizedBox(width: AppSpacing.sm),
+                    Text(
+                      l10n.createChange,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: colours.primary,
+                        fontWeight: FontWeight.w600,
                       ),
-                    ],
-                  ),
+                    ),
+                    Icon(AppIcons.down, size: 18, color: colours.primary),
+                  ],
                 ),
-                const SizedBox(width: AppSpacing.sm),
-                Text(
-                  l10n.createChange,
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: colours.primary,
-                    fontWeight: FontWeight.w600,
+                if (figures) ...[
+                  const SizedBox(height: AppSpacing.sm),
+                  ActivityFigures(
+                    stats: activityFormat(context, ref).allStats(activity),
                   ),
-                ),
-                Icon(AppIcons.down, size: 18, color: colours.primary),
+                ],
               ],
             ),
           ),
@@ -315,7 +615,14 @@ class _MakeTile extends StatelessWidget {
     required this.child,
     this.icons = const [],
     this.badge,
+    this.pictureHeight,
+    this.beside = const [],
   });
+
+  /// Null: the whole 9:16 picture at the tile's width. Else this high: the
+  /// picture whole in the middle of [beside], or filling it without any.
+  final double? pictureHeight;
+  final List<Color> beside;
 
   final String title;
   final String hint;
@@ -341,7 +648,30 @@ class _MakeTile extends StatelessWidget {
               borderRadius: BorderRadius.circular(AppRadius.card),
               child: Stack(
                 children: [
-                  child,
+                  if (pictureHeight case final height?)
+                    Container(
+                      height: height,
+                      width: double.infinity,
+                      decoration: beside.isEmpty
+                          ? null
+                          : BoxDecoration(
+                              gradient: LinearGradient(
+                                begin: Alignment.topCenter,
+                                end: Alignment.bottomCenter,
+                                colors: beside,
+                              ),
+                            ),
+                      child: FittedBox(
+                        fit: beside.isEmpty ? BoxFit.cover : BoxFit.contain,
+                        alignment: beside.isEmpty
+                            ? const Alignment(0, -0.35)
+                            : Alignment.center,
+                        clipBehavior: Clip.hardEdge,
+                        child: SizedBox(width: 180, height: 320, child: child),
+                      ),
+                    )
+                  else
+                    child,
                   if (icons.isNotEmpty)
                     Positioned(
                       left: AppSpacing.sm,
@@ -496,20 +826,23 @@ class _NoWorkouts extends StatelessWidget {
     return Center(
       child: SingleChildScrollView(
         padding: const EdgeInsets.all(AppSpacing.xl),
-        child: Column(
-          children: [
-            Text(
-              l10n.createNoWorkouts,
-              textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.bodyLarge,
-            ),
-            const SizedBox(height: AppSpacing.xl),
-            AppButton(
-              label: l10n.homeAddManually,
-              icon: AppIcons.plus,
-              onPressed: () => context.push(AppRoutes.newActivity),
-            ),
-          ],
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 440),
+          child: Column(
+            children: [
+              Text(
+                l10n.createNoWorkouts,
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.bodyLarge,
+              ),
+              const SizedBox(height: AppSpacing.xl),
+              AppButton(
+                label: l10n.homeAddManually,
+                icon: AppIcons.plus,
+                onPressed: () => context.push(AppRoutes.newActivity),
+              ),
+            ],
+          ),
         ),
       ),
     );

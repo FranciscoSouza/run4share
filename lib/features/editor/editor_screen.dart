@@ -5,11 +5,13 @@ import 'dart:ui' as ui;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:run4share/app/app_icons.dart';
+import 'package:run4share/app/hinge.dart';
 import 'package:run4share/app/material.dart';
 import 'package:run4share/app/router.dart';
 import 'package:run4share/app/theme/app_colors.dart';
 import 'package:run4share/app/theme/app_spacing.dart';
 import 'package:run4share/app/theme/app_theme.dart';
+import 'package:run4share/app/window_shape.dart';
 import 'package:run4share/data/activity_repository.dart';
 import 'package:run4share/data/database.dart';
 import 'package:run4share/features/activities/activity_format.dart';
@@ -50,6 +52,8 @@ import 'package:run4share/features/video/video_templates.dart';
 import 'package:run4share/l10n/l10n.dart';
 import 'package:run4share/shared/widgets/new_badge.dart';
 import 'package:run4share/shared/widgets/pills.dart';
+import 'package:run4share/shared/widgets/side_panel.dart';
+import 'package:run4share/shared/widgets/side_rail.dart';
 
 /// Step 3: the photo with its sticker. Choose a theme, move, size and turn
 /// the sticker, then share (phase 5).
@@ -187,10 +191,54 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
     setState(() => _replay++);
   }
 
+  /// An open Duo has room for the picture, a picker and the selected
+  /// sticker's controls at once.
+  bool get _roomy => context.windowShape.isWide || context.windowShape.isTall;
+
+  /// A tool of the toolbar or the rail; on a closed Duo, whose rail stays
+  /// in view, a second tap closes it.
+  void _openTool(_Panel panel) => setState(() {
+        final open = _panel == panel && context.windowShape.hasRail && !_roomy;
+        _panel = open ? null : panel;
+        // Nothing moves while a sticker is selected.
+        if (!_roomy || panel == _Panel.motion) _selected = null;
+        if (panel == _Panel.motion) _replay++;
+      });
+
+  void _remove(Object id) {
+    setState(() {
+      _selected = null;
+      if (!_roomy || _tool != null) _panel = null;
+    });
+    final drafts = ref.read(creationDraftProvider.notifier);
+    if (id case final int extra) {
+      drafts.removeExtra(extra);
+    } else {
+      drafts.removeSticker();
+    }
+    ref.track(AnalyticsEvent.stickerRemoved, {
+      'which': id is int ? 'extra' : 'theme',
+    });
+  }
+
+  void _chooseColour(StickerColour colour) {
+    final drafts = ref.read(creationDraftProvider.notifier);
+    if (_selected case final int extra) {
+      drafts.setExtraColour(extra, colour);
+    } else {
+      drafts.setColour(colour);
+    }
+    ref.track(AnalyticsEvent.stickerStyle, {
+      'what': 'colour',
+      'value': colour.name,
+    });
+  }
+
   void _select(Object? id) => setState(() {
         _selected = id;
         // Selecting hides the pickers; leaving a sticker closes its panels.
         if (id != null &&
+            !_roomy &&
             (_panel == _Panel.themes ||
                 _panel == _Panel.stickers ||
                 _panel == _Panel.data ||
@@ -238,7 +286,7 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
     ref.track(AnalyticsEvent.stickerAdded, {'kind': kind.name});
     ref.read(newItemsProvider.notifier).used(extraNewId(kind, value));
     setState(() {
-      _panel = null;
+      if (!_roomy) _panel = null;
       _selected = id;
     });
   }
@@ -426,378 +474,383 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
       child: Builder(
         builder: (context) {
           final theme = Theme.of(context);
-          return Scaffold(
-            appBar: AppBar(
-              leading: IconButton(
-                icon: const Icon(AppIcons.back, size: 30),
-                tooltip: MaterialLocalizations.of(context).backButtonTooltip,
-                onPressed: () => context.pop(),
-              ),
-              // The activity's name gave way to these (Francisco, 10 Dec
-              // 2026).
-              title: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  IconButton(
-                    icon: const Icon(AppIcons.undo),
-                    tooltip: l10n.editorUndo,
-                    onPressed: draft != null && drafts.canUndo
-                        ? () => _stepBack(redo: false)
-                        : null,
-                  ),
-                  const SizedBox(width: AppSpacing.sm),
-                  IconButton(
-                    icon: const Icon(AppIcons.redo),
-                    tooltip: l10n.editorRedo,
-                    onPressed: draft != null && drafts.canRedo
-                        ? () => _stepBack(redo: true)
-                        : null,
-                  ),
-                ],
-              ),
-              actions: [
-                Padding(
-                  padding: const EdgeInsets.only(right: AppSpacing.md),
-                  child: AppPill(
-                    label: l10n.actionShare,
-                    icon: AppIcons.share,
-                    onPressed: draft == null ? null : () => _share(draft),
-                  ),
+          final shape = context.windowShape;
+          // Standing half-folded: the picture above the fold, everything
+          // else below it.
+          final laptop =
+              shape.isTall && ref.watch(hingeProvider).value == Hinge.half;
+          final undo = draft != null && drafts.canUndo
+              ? () => _stepBack(redo: false)
+              : null;
+          final redo = draft != null && drafts.canRedo
+              ? () => _stepBack(redo: true)
+              : null;
+          final share = draft == null ? null : () => _share(draft);
+          // Beside or under the picture a picker is always open.
+          final open = _roomy ? _panel ?? _Panel.themes : _panel;
+          final bar = AppBar(
+            primary: !laptop,
+            backgroundColor: laptop ? theme.colorScheme.surfaceContainer : null,
+            leading: IconButton(
+              icon: const Icon(AppIcons.back, size: 30),
+              tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+              onPressed: () => context.pop(),
+            ),
+            // The activity's name gave way to these (Francisco, 10 Dec
+            // 2026).
+            title: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                IconButton(
+                  icon: const Icon(AppIcons.undo),
+                  tooltip: l10n.editorUndo,
+                  onPressed: undo,
+                ),
+                const SizedBox(width: AppSpacing.sm),
+                IconButton(
+                  icon: const Icon(AppIcons.redo),
+                  tooltip: l10n.editorRedo,
+                  onPressed: redo,
                 ),
               ],
             ),
-            body: draft == null || data == null
-                ? const Center(child: CircularProgressIndicator())
-                : FutureBuilder<Uint8List?>(
-                    future: _photo,
-                    builder: (context, snapshot) {
-                      final bytes = snapshot.data;
-                      if (bytes == null) {
-                        return const Center(child: CircularProgressIndicator());
-                      }
-                      final isPro = ref.watch(isProProvider);
-                      final scene = videoTemplateById(draft.sceneId);
-                      final stats = SceneStats.of(activity!, format);
-                      return LoopClock(
-                        playing: draft.isVideo,
-                        replay: _replay,
-                        builder: (context, moment) => Column(
-                          children: [
-                            Expanded(
-                              child: Padding(
-                                padding: const EdgeInsets.fromLTRB(
-                                  AppSpacing.xl,
-                                  AppSpacing.sm,
-                                  AppSpacing.xl,
-                                  AppSpacing.lg,
-                                ),
-                                child: Center(
-                                  child: LookBuilder(
-                                    // All there while one is being worked on.
-                                    timing:
-                                        _selected == null ? draft.timing : null,
-                                    moment: moment,
-                                    builder: (context, look) {
-                                      final shown = stickersAt(
-                                        draft,
-                                        activity,
-                                        format,
-                                        facts,
-                                        look,
-                                      );
-                                      return StoryCanvas(
-                                        watermark: !isPro && scene == null,
-                                        foreground:
-                                            sceneMark(draft, watermark: !isPro),
-                                        format: draft.format,
-                                        background: DraftBackground(
-                                          draft: draft,
-                                          bytes: bytes,
-                                          stats: stats,
-                                          moment: moment,
-                                        ),
-                                        theme: themeById(draft.themeId),
-                                        data: shown.data,
-                                        themeOpacity: shown.theme,
-                                        placement: draft.sticker,
-                                        style: draft.style,
-                                        effect: draft.effect,
-                                        cutOut: cutOut.value,
-                                        colourPop: draft.depth.colourPop,
-                                        layers: draft.canHaveDepth,
-                                        extras: shown.extras,
-                                        editable: true,
-                                        selected: _selected,
-                                        activeTool: _tool,
-                                        handleLabels: HandleLabels(
-                                          rotate: l10n.editorRotate,
-                                          resize: l10n.editorResize,
-                                          remove: l10n.editorRemove,
-                                          textColour: l10n.editorTextColour,
-                                          surface: l10n.surfaceTitle,
-                                          layer: l10n.layerTitle,
-                                        ),
-                                        onSelect: _select,
-                                        onTool: (id, tool) => setState(() {
-                                          final panel = switch (tool) {
-                                            StickerTool.textColour =>
-                                              _Panel.textColour,
-                                            StickerTool.surface =>
-                                              _Panel.surface,
-                                            StickerTool.layer => _Panel.layer,
-                                          };
-                                          _panel =
-                                              _panel == panel ? null : panel;
-                                        }),
-                                        onPlacement: _place,
-                                        onRemove: (id) {
-                                          setState(() {
-                                            _selected = null;
-                                            _panel = null;
-                                          });
-                                          final drafts = ref.read(
-                                            creationDraftProvider.notifier,
-                                          );
-                                          if (id case final int extra) {
-                                            drafts.removeExtra(extra);
-                                          } else {
-                                            drafts.removeSticker();
-                                          }
-                                          ref.track(
-                                              AnalyticsEvent.stickerRemoved, {
-                                            'which':
-                                                id is int ? 'extra' : 'theme',
-                                          });
-                                        },
-                                      );
-                                    },
-                                  ),
-                                ),
-                              ),
-                            ),
-                            _BottomPanel(
-                              child: switch (_panel) {
-                                _Panel.themes => _ThemeCarousel(
-                                    isPro: ref.watch(isProProvider),
-                                    draft: draft,
-                                    data: data,
-                                    bytes: bytes,
-                                    scene: scene,
-                                    stats: stats,
-                                    onScene: _chooseSceneFigures,
-                                    onChoose: (t) => _chooseTheme(t, data),
-                                    onClose: () =>
-                                        setState(() => _panel = null),
-                                  ),
-                                _Panel.stickers => StickersPanel(
-                                    facts: facts!,
-                                    canReadGear: ref.watch(canReadGearProvider),
-                                    onReconnect: () =>
-                                        context.push(AppRoutes.connectStrava),
-                                    history:
-                                        ref.watch(activitiesProvider).value ??
-                                            const [],
-                                    isPro: ref.watch(isProProvider),
-                                    onAdd: _addExtra,
-                                    onClose: () =>
-                                        setState(() => _panel = null),
-                                  ),
-                                _Panel.data => StickersPanel(
-                                    data: true,
-                                    facts: facts!,
-                                    canReadGear: ref.watch(canReadGearProvider),
-                                    onReconnect: () =>
-                                        context.push(AppRoutes.connectStrava),
-                                    history: const [],
-                                    isPro: ref.watch(isProProvider),
-                                    onAdd: _addExtra,
-                                    onClose: () =>
-                                        setState(() => _panel = null),
-                                  ),
-                                _Panel.photo => PhotoEffectsPanel(
-                                    bytes: bytes,
-                                    crop: draft.crop,
-                                    selected: draft.effect,
-                                    isPro: ref.watch(isProProvider),
-                                    onChoose: (effect) {
-                                      ref
-                                          .read(creationDraftProvider.notifier)
-                                          .setEffect(effect);
-                                      ref.track(AnalyticsEvent.photoEffect, {
-                                        'effect': effect.name,
-                                      });
-                                      ref
-                                          .read(newItemsProvider.notifier)
-                                          .used(effectNewId(effect));
-                                    },
-                                    onClose: () =>
-                                        setState(() => _panel = null),
-                                    title:
-                                        scene == null ? null : l10n.videoLabel,
-                                    onReplace:
-                                        scene == null ? _replacePhoto : null,
-                                  ),
-                                _Panel.motion => MotionPanel(
-                                    timing: MotionTiming(
-                                      draft.motion,
-                                      draft.appear,
-                                      draftVideoLength,
-                                    ),
-                                    length: draftVideoLength,
-                                    head: moment,
-                                    newId: editorMotionNewId,
-                                    isPro: isPro,
-                                    note: scene != null
-                                        ? l10n.editorMotionScene
-                                        : draft.motion == VideoMotion.still
-                                            ? null
-                                            : l10n.editorMotionPhoto(
-                                                draftVideoLength.inSeconds,
-                                              ),
-                                    onMotion: _chooseMotion,
-                                    onAppear: ref
-                                        .read(creationDraftProvider.notifier)
-                                        .setAppear,
-                                    onAppearDone: () =>
-                                        setState(() => _replay++),
-                                    onClose: () =>
-                                        setState(() => _panel = null),
-                                  ),
-                                _Panel.depth => DepthPanel(
-                                    draft: draft,
-                                    cutOut: cutOut,
-                                    isPro: isPro,
-                                    preview: (draft) => StoryCanvas(
-                                      format: draft.format,
-                                      background: CroppedPhoto(
-                                        bytes: bytes,
-                                        crop: draft.crop,
-                                        aspectRatio: draft.format.ratio,
-                                      ),
-                                      theme: themeById(draft.themeId),
-                                      data: data,
-                                      placement: draft.sticker,
-                                      style: draft.style,
-                                      effect: draft.effect,
-                                      cutOut: cutOut.value,
-                                      colourPop: draft.depth.colourPop,
-                                      extras: extraItems(draft, facts!),
-                                      watermark: false,
-                                    ),
-                                    onMode: _chooseDepth,
-                                    onColourPop: _setColourPop,
-                                    onTouchUp: _touchUp,
-                                    onOtherPhoto: _replacePhoto,
-                                    onRetry: () => _findAgain(draft),
-                                    onClose: () =>
-                                        setState(() => _panel = null),
-                                  ),
-                                _Panel.layer => LayerPanel(
-                                    layer: _selectedPlacement(draft)?.layer ??
-                                        StickerLayer.front,
-                                    isRoute: draft.extras.any(
-                                      (e) =>
-                                          e.id == _selected &&
-                                          e.kind == ExtraKind.route,
-                                    ),
-                                    cutOut: cutOut,
-                                    isPro: isPro,
-                                    onLayer: _chooseLayer,
-                                    onPaint: _touchUp,
-                                    onOtherPhoto: _replacePhoto,
-                                    onRetry: () => _findAgain(draft),
-                                    onClose: () =>
-                                        setState(() => _panel = null),
-                                  ),
-                                _Panel.textColour => TextColourPanel(
-                                    selected: _selectedColour(draft),
-                                    onChoose: (colour) {
-                                      final drafts = ref.read(
-                                        creationDraftProvider.notifier,
-                                      );
-                                      if (_selected case final int extra) {
-                                        drafts.setExtraColour(extra, colour);
-                                      } else {
-                                        drafts.setColour(colour);
-                                      }
-                                      ref.track(AnalyticsEvent.stickerStyle, {
-                                        'what': 'colour',
-                                        'value': colour.name,
-                                      });
-                                    },
-                                    onClose: () =>
-                                        setState(() => _panel = null),
-                                  ),
-                                _Panel.surface => SurfacePanel(
-                                    surface:
-                                        _selectedPlacement(draft)?.surface ??
-                                            StickerSurface.flat,
-                                    isPro: isPro,
-                                    onLook: _chooseLook,
-                                    onAngles: _setSurface,
-                                    onAnglesDone: () => _surfaceUsed('angles'),
-                                    background: _selected == themeItemId
-                                        ? draft.style.background
-                                        : null,
-                                    onBackground: ref
-                                        .read(creationDraftProvider.notifier)
-                                        .setBackground,
-                                    onClose: () =>
-                                        setState(() => _panel = null),
-                                  ),
-                                null => _Toolbar(
-                                    news: _toolNews(),
-                                    onThemes: () => setState(() {
-                                      _panel = _Panel.themes;
-                                      _selected = null;
-                                    }),
-                                    onStickers: () => setState(() {
-                                      _panel = _Panel.stickers;
-                                      _selected = null;
-                                    }),
-                                    onData: () => setState(() {
-                                      _panel = _Panel.data;
-                                      _selected = null;
-                                    }),
-                                    photoLabel: scene == null
-                                        ? l10n.editorPhoto
-                                        : l10n.videoLabel,
-                                    onPhoto: () => setState(() {
-                                      _panel = _Panel.photo;
-                                      _selected = null;
-                                    }),
-                                    onMotion: () => setState(() {
-                                      _panel = _Panel.motion;
-                                      _selected = null;
-                                      _replay++;
-                                    }),
-                                    onDepth: draft.canHaveDepth
-                                        ? () => setState(() {
-                                              _panel = _Panel.depth;
-                                              _selected = null;
-                                            })
-                                        : null,
-                                  ),
-                              },
-                            ),
-                            if (draft.sticker == null &&
-                                (scene == null || !draft.sceneFigures))
-                              Container(
-                                color: theme.colorScheme.surfaceContainer,
-                                padding: const EdgeInsets.only(
-                                  bottom: AppSpacing.sm,
-                                ),
-                                child: Text(
-                                  l10n.editorAddSticker,
-                                  style: theme.textTheme.bodySmall,
-                                ),
-                              ),
-                          ],
-                        ),
-                      );
-                    },
-                  ),
+            actions: [
+              Padding(
+                padding: const EdgeInsets.only(right: AppSpacing.md),
+                child: AppPill(
+                  label: l10n.actionShare,
+                  icon: AppIcons.share,
+                  onPressed: share,
+                ),
+              ),
+            ],
           );
+
+          final news = _toolNews();
+          final tools = <_ToolItem>[
+            (_Panel.themes, AppIcons.layers, l10n.editorTheme, news.themes),
+            (
+              _Panel.stickers,
+              AppIcons.sticker,
+              l10n.editorStickers,
+              news.stickers,
+            ),
+            (_Panel.data, AppIcons.chart, l10n.stickersYourData, news.data),
+            (
+              _Panel.photo,
+              AppIcons.image,
+              draft?.sceneId == null ? l10n.editorPhoto : l10n.videoLabel,
+              news.photo,
+            ),
+            if (draft?.canHaveDepth ?? false)
+              (_Panel.depth, AppIcons.depth, l10n.depthTitle, news.depth),
+            (_Panel.motion, AppIcons.motion, l10n.videoMotion, news.motion),
+          ];
+          final body = draft == null || data == null
+              ? const Center(child: CircularProgressIndicator())
+              : FutureBuilder<Uint8List?>(
+                  future: _photo,
+                  builder: (context, snapshot) {
+                    final bytes = snapshot.data;
+                    if (bytes == null) {
+                      return const Center(child: CircularProgressIndicator());
+                    }
+                    final isPro = ref.watch(isProProvider);
+                    final scene = videoTemplateById(draft.sceneId);
+                    final stats = SceneStats.of(activity!, format);
+                    return LoopClock(
+                      playing: draft.isVideo,
+                      replay: _replay,
+                      builder: (context, moment) {
+                        final canvas = LookBuilder(
+                          // All there while one is being worked on.
+                          timing: _selected == null ? draft.timing : null,
+                          moment: moment,
+                          builder: (context, look) {
+                            final shown = stickersAt(
+                              draft,
+                              activity,
+                              format,
+                              facts,
+                              look,
+                            );
+                            return StoryCanvas(
+                              watermark: !isPro && scene == null,
+                              foreground: sceneMark(draft, watermark: !isPro),
+                              format: draft.format,
+                              background: DraftBackground(
+                                draft: draft,
+                                bytes: bytes,
+                                stats: stats,
+                                moment: moment,
+                              ),
+                              theme: themeById(draft.themeId),
+                              data: shown.data,
+                              themeOpacity: shown.theme,
+                              placement: draft.sticker,
+                              style: draft.style,
+                              effect: draft.effect,
+                              cutOut: cutOut.value,
+                              colourPop: draft.depth.colourPop,
+                              layers: draft.canHaveDepth,
+                              extras: shown.extras,
+                              editable: true,
+                              selected: _selected,
+                              activeTool: _tool,
+                              handleLabels: HandleLabels(
+                                rotate: l10n.editorRotate,
+                                resize: l10n.editorResize,
+                                remove: l10n.editorRemove,
+                                textColour: l10n.editorTextColour,
+                                surface: l10n.surfaceTitle,
+                                layer: l10n.layerTitle,
+                              ),
+                              onSelect: _select,
+                              onTool: (id, tool) => setState(() {
+                                final panel = switch (tool) {
+                                  StickerTool.textColour => _Panel.textColour,
+                                  StickerTool.surface => _Panel.surface,
+                                  StickerTool.layer => _Panel.layer,
+                                };
+                                _panel = _panel == panel ? null : panel;
+                              }),
+                              onPlacement: _place,
+                              onRemove: _remove,
+                              oneHandle: shape.isWide,
+                            );
+                          },
+                        );
+                        Widget panelOf(_Panel panel) => switch (panel) {
+                              _Panel.themes => _ThemeCarousel(
+                                  isPro: ref.watch(isProProvider),
+                                  draft: draft,
+                                  data: data,
+                                  bytes: bytes,
+                                  scene: scene,
+                                  stats: stats,
+                                  onScene: _chooseSceneFigures,
+                                  onChoose: (t) => _chooseTheme(t, data),
+                                  onClose: () => setState(() => _panel = null),
+                                ),
+                              _Panel.stickers => StickersPanel(
+                                  facts: facts!,
+                                  canReadGear: ref.watch(canReadGearProvider),
+                                  onReconnect: () =>
+                                      context.push(AppRoutes.connectStrava),
+                                  history:
+                                      ref.watch(activitiesProvider).value ??
+                                          const [],
+                                  isPro: ref.watch(isProProvider),
+                                  onAdd: _addExtra,
+                                  onClose: () => setState(() => _panel = null),
+                                ),
+                              _Panel.data => StickersPanel(
+                                  data: true,
+                                  facts: facts!,
+                                  canReadGear: ref.watch(canReadGearProvider),
+                                  onReconnect: () =>
+                                      context.push(AppRoutes.connectStrava),
+                                  history: const [],
+                                  isPro: ref.watch(isProProvider),
+                                  onAdd: _addExtra,
+                                  onClose: () => setState(() => _panel = null),
+                                ),
+                              _Panel.photo => PhotoEffectsPanel(
+                                  bytes: bytes,
+                                  crop: draft.crop,
+                                  selected: draft.effect,
+                                  isPro: ref.watch(isProProvider),
+                                  onChoose: (effect) {
+                                    ref
+                                        .read(creationDraftProvider.notifier)
+                                        .setEffect(effect);
+                                    ref.track(AnalyticsEvent.photoEffect, {
+                                      'effect': effect.name,
+                                    });
+                                    ref
+                                        .read(newItemsProvider.notifier)
+                                        .used(effectNewId(effect));
+                                  },
+                                  onClose: () => setState(() => _panel = null),
+                                  title: scene == null ? null : l10n.videoLabel,
+                                  onReplace:
+                                      scene == null ? _replacePhoto : null,
+                                ),
+                              _Panel.motion => MotionPanel(
+                                  timing: MotionTiming(
+                                    draft.motion,
+                                    draft.appear,
+                                    draftVideoLength,
+                                  ),
+                                  length: draftVideoLength,
+                                  head: moment,
+                                  newId: editorMotionNewId,
+                                  isPro: isPro,
+                                  note: scene != null
+                                      ? l10n.editorMotionScene
+                                      : draft.motion == VideoMotion.still
+                                          ? null
+                                          : l10n.editorMotionPhoto(
+                                              draftVideoLength.inSeconds,
+                                            ),
+                                  onMotion: _chooseMotion,
+                                  onAppear: ref
+                                      .read(creationDraftProvider.notifier)
+                                      .setAppear,
+                                  onAppearDone: () => setState(() => _replay++),
+                                  onClose: () => setState(() => _panel = null),
+                                ),
+                              _Panel.depth => DepthPanel(
+                                  draft: draft,
+                                  cutOut: cutOut,
+                                  isPro: isPro,
+                                  preview: (draft) => StoryCanvas(
+                                    format: draft.format,
+                                    background: CroppedPhoto(
+                                      bytes: bytes,
+                                      crop: draft.crop,
+                                      aspectRatio: draft.format.ratio,
+                                    ),
+                                    theme: themeById(draft.themeId),
+                                    data: data,
+                                    placement: draft.sticker,
+                                    style: draft.style,
+                                    effect: draft.effect,
+                                    cutOut: cutOut.value,
+                                    colourPop: draft.depth.colourPop,
+                                    extras: extraItems(draft, facts!),
+                                    watermark: false,
+                                  ),
+                                  onMode: _chooseDepth,
+                                  onColourPop: _setColourPop,
+                                  onTouchUp: _touchUp,
+                                  onOtherPhoto: _replacePhoto,
+                                  onRetry: () => _findAgain(draft),
+                                  onClose: () => setState(() => _panel = null),
+                                ),
+                              _Panel.layer => LayerPanel(
+                                  layer: _selectedPlacement(draft)?.layer ??
+                                      StickerLayer.front,
+                                  isRoute: draft.extras.any(
+                                    (e) =>
+                                        e.id == _selected &&
+                                        e.kind == ExtraKind.route,
+                                  ),
+                                  cutOut: cutOut,
+                                  isPro: isPro,
+                                  onLayer: _chooseLayer,
+                                  onPaint: _touchUp,
+                                  onOtherPhoto: _replacePhoto,
+                                  onRetry: () => _findAgain(draft),
+                                  onClose: () => setState(() => _panel = null),
+                                ),
+                              _Panel.textColour => TextColourPanel(
+                                  selected: _selectedColour(draft),
+                                  onChoose: _chooseColour,
+                                  onClose: () => setState(() => _panel = null),
+                                ),
+                              _Panel.surface => SurfacePanel(
+                                  surface: _selectedPlacement(draft)?.surface ??
+                                      StickerSurface.flat,
+                                  isPro: isPro,
+                                  onLook: _chooseLook,
+                                  onAngles: _setSurface,
+                                  onAnglesDone: () => _surfaceUsed('angles'),
+                                  // Under the colours when side by side.
+                                  background:
+                                      _selected == themeItemId && !shape.isWide
+                                          ? draft.style.background
+                                          : null,
+                                  onBackground: ref
+                                      .read(creationDraftProvider.notifier)
+                                      .setBackground,
+                                  onClose: () => setState(() => _panel = null),
+                                ),
+                            };
+                        final noSticker = draft.sticker == null &&
+                            (scene == null || !draft.sceneFigures);
+                        final selected = _selected;
+                        return _EditorLayout(
+                          shape: shape,
+                          laptop: laptop,
+                          bar: bar,
+                          canvas: canvas,
+                          panel: open == null ? null : panelOf(open),
+                          toolbar: _Toolbar(
+                            tools: tools,
+                            selected: _roomy ? open : null,
+                            onTap: _openTool,
+                          ),
+                          hint: noSticker ? l10n.editorAddSticker : null,
+                          controls: selected == null ||
+                                  _selectedPlacement(draft) == null
+                              ? null
+                              : _SelectedSticker(
+                                  look: _selectedPlacement(draft)!.surface.look,
+                                  colour: _selectedColour(draft),
+                                  onColour: _chooseColour,
+                                  background: selected == themeItemId
+                                      ? draft.style.background
+                                      : null,
+                                  onBackground: drafts.setBackground,
+                                  tool: _tool,
+                                  onSurface: () => setState(
+                                    () => _panel = _panel == _Panel.surface
+                                        ? null
+                                        : _Panel.surface,
+                                  ),
+                                  onLayer: !draft.canHaveDepth
+                                      ? null
+                                      : () => setState(
+                                            () => _panel =
+                                                _panel == _Panel.layer
+                                                    ? null
+                                                    : _Panel.layer,
+                                          ),
+                                  onRemove: () => _remove(selected),
+                                ),
+                        );
+                      },
+                    );
+                  },
+                );
+          if (shape.hasRail) {
+            return RailScaffold(
+              top: [
+                const RailBack(showLabel: false),
+                RailButton(
+                  icon: AppIcons.share,
+                  label: l10n.actionShare,
+                  primary: true,
+                  onTap: share,
+                ),
+                RailButton(
+                  icon: AppIcons.undo,
+                  label: l10n.editorUndo,
+                  showLabel: false,
+                  onTap: undo,
+                ),
+                RailButton(
+                  icon: AppIcons.redo,
+                  label: l10n.editorRedo,
+                  showLabel: false,
+                  onTap: redo,
+                ),
+              ],
+              bottom: [
+                for (final (panel, icon, label, isNew) in tools)
+                  RailButton(
+                    icon: icon,
+                    label: label,
+                    isNew: isNew,
+                    selected: panel == open,
+                    onTap: () => _openTool(panel),
+                  ),
+              ],
+              body: body,
+            );
+          }
+          return Scaffold(appBar: laptop ? null : bar, body: body);
         },
       ),
     );
@@ -849,99 +902,383 @@ class _BottomPanel extends StatelessWidget {
   }
 }
 
-/// The editor's tools; Depth only on the user's own photos. Stickers,
-/// Your data, Photo and Depth each hold free items too (phase 23), so they
-/// carry no PRO mark; their tiles do. A tool holding a NEW item shows NEW.
-class _Toolbar extends StatelessWidget {
-  const _Toolbar({
-    required this.news,
-    required this.onThemes,
-    required this.onStickers,
-    required this.onData,
-    required this.photoLabel,
-    required this.onPhoto,
-    required this.onMotion,
-    required this.onDepth,
+/// A tool: its panel, icon and name, and whether it holds a NEW item.
+typedef _ToolItem = (_Panel, IconData, String, bool);
+
+/// Where the picture, the tools and the panels go in each window
+/// (`design/iphone-duo/`).
+class _EditorLayout extends StatelessWidget {
+  const _EditorLayout({
+    required this.shape,
+    required this.laptop,
+    required this.bar,
+    required this.canvas,
+    required this.panel,
+    required this.toolbar,
+    required this.hint,
+    required this.controls,
   });
 
-  final _ToolNews news;
-  final VoidCallback onThemes;
-  final VoidCallback onStickers;
-  final VoidCallback onData;
+  final WindowShape shape;
+  final bool laptop;
+  final Widget bar;
+  final Widget canvas;
+  final Widget? panel;
+  final Widget toolbar;
 
-  /// "Video" on a video template.
-  final String photoLabel;
-  final VoidCallback onPhoto;
-  final VoidCallback onMotion;
+  /// Said while there's no sticker.
+  final String? hint;
+
+  /// The selected sticker's, beside the picture on an open Duo.
+  final Widget? controls;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final size = MediaQuery.sizeOf(context);
+    final hintText = switch (hint) {
+      null => null,
+      final hint => Text(
+          hint,
+          style: theme.textTheme.bodySmall,
+          textAlign: TextAlign.center,
+        ),
+    };
+    final picture = Padding(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.xl,
+        AppSpacing.sm,
+        AppSpacing.xl,
+        AppSpacing.lg,
+      ),
+      child: Center(child: canvas),
+    );
+    switch (shape) {
+      case WindowShape.phone:
+        return Column(
+          children: [
+            Expanded(child: picture),
+            _BottomPanel(child: panel ?? toolbar),
+            if (hintText != null)
+              Container(
+                color: theme.colorScheme.surfaceContainer,
+                padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                child: hintText,
+              ),
+          ],
+        );
+
+      case WindowShape.closed:
+        return Column(
+          children: [
+            Expanded(
+              child: SafeArea(
+                bottom: panel == null,
+                minimum: const EdgeInsets.only(top: AppSpacing.md),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.lg,
+                  ),
+                  child: Center(child: canvas),
+                ),
+              ),
+            ),
+            if (hintText != null)
+              Padding(
+                padding: const EdgeInsets.all(AppSpacing.sm),
+                child: hintText,
+              ),
+            if (panel case final panel?) ...[
+              const SizedBox(height: AppSpacing.md),
+              _BottomPanel(child: panel),
+            ],
+          ],
+        );
+
+      case WindowShape.wide:
+        return TwoPanes(
+          left: SafeArea(
+            minimum: const EdgeInsets.symmetric(vertical: AppSpacing.xl),
+            child: Column(
+              children: [
+                Expanded(child: Center(child: canvas)),
+                if (hintText != null) ...[
+                  const SizedBox(height: AppSpacing.sm),
+                  hintText,
+                ],
+              ],
+            ),
+          ),
+          right: SafeArea(
+            minimum: const EdgeInsets.only(bottom: AppSpacing.lg),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(
+                  child: SidePanel(
+                    child: SingleChildScrollView(child: panel),
+                  ),
+                ),
+                if (controls case final controls?) ...[
+                  const Divider(),
+                  controls,
+                ],
+              ],
+            ),
+          ),
+        );
+
+      case WindowShape.tall:
+        final tools = [
+          ConstrainedBox(
+            constraints: BoxConstraints(maxHeight: size.height * 0.34),
+            child: SingleChildScrollView(child: panel),
+          ),
+          if (hintText != null) hintText,
+          toolbar,
+        ];
+        if (!laptop) {
+          return Column(
+            children: [
+              Expanded(child: picture),
+              _BottomPanel(
+                child: Column(mainAxisSize: MainAxisSize.min, children: tools),
+              ),
+            ],
+          );
+        }
+        return Column(
+          children: [
+            SizedBox(
+              height: size.height / 2,
+              child: SafeArea(
+                bottom: false,
+                minimum: const EdgeInsets.all(AppSpacing.lg),
+                child: Center(child: canvas),
+              ),
+            ),
+            Expanded(
+              child: ColoredBox(
+                color: theme.colorScheme.surfaceContainer,
+                child: SafeArea(
+                  top: false,
+                  child: Column(
+                    children: [
+                      SizedBox(height: kToolbarHeight + 8, child: bar),
+                      Expanded(child: SingleChildScrollView(child: panel)),
+                      if (hintText != null) hintText,
+                      toolbar,
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ],
+        );
+    }
+  }
+}
+
+/// What the handles round a sticker do on a phone, beside the picture on
+/// an open Duo.
+class _SelectedSticker extends StatelessWidget {
+  const _SelectedSticker({
+    required this.look,
+    required this.colour,
+    required this.onColour,
+    required this.background,
+    required this.onBackground,
+    required this.tool,
+    required this.onSurface,
+    required this.onLayer,
+    required this.onRemove,
+  });
+
+  final SurfaceLook look;
+  final StickerColour colour;
+  final ValueChanged<StickerColour> onColour;
+
+  /// Null: the sticker has no backing.
+  final double? background;
+  final ValueChanged<double> onBackground;
+  final StickerTool? tool;
+  final VoidCallback onSurface;
 
   /// Null: not on this picture.
-  final VoidCallback? onDepth;
+  final VoidCallback? onLayer;
+  final VoidCallback onRemove;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final text = Theme.of(context).textTheme;
+    // Paint is dark or light; it has no colour and no backing to choose.
+    final plain = look == SurfaceLook.sticker;
     return Padding(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.sm,
-        vertical: AppSpacing.xl,
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.page,
+        AppSpacing.md,
+        AppSpacing.page,
+        0,
       ),
-      // They share the width, so none overflows on a small phone.
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Expanded(
-            child: _Tool(
-              icon: AppIcons.layers,
-              label: l10n.editorTheme,
-              isNew: news.themes,
-              onTap: onThemes,
-            ),
+          Semantics(
+            header: true,
+            child: Text(l10n.editorSelectedSticker, style: text.titleMedium),
           ),
-          Expanded(
-            child: _Tool(
-              icon: AppIcons.sticker,
-              label: l10n.editorStickers,
-              isNew: news.stickers,
-              onTap: onStickers,
-            ),
-          ),
-          Expanded(
-            child: _Tool(
-              icon: AppIcons.chart,
-              label: l10n.stickersYourData,
-              isNew: news.data,
-              onTap: onData,
-            ),
-          ),
-          Expanded(
-            child: _Tool(
-              icon: AppIcons.image,
-              label: photoLabel,
-              isNew: news.photo,
-              onTap: onPhoto,
-            ),
-          ),
-          if (onDepth case final onDepth?)
-            Expanded(
-              child: _Tool(
-                icon: AppIcons.depth,
-                label: l10n.depthTitle,
-                isNew: news.depth,
-                onTap: onDepth,
+          if (plain) ...[
+            const SizedBox(height: AppSpacing.xs),
+            ColourSwatches(selected: colour, onChoose: onColour, size: 46),
+            if (background case final value?) ...[
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(l10n.editorBackground, style: text.bodySmall),
+                  ),
+                  Text(backgroundName(l10n, value), style: text.bodySmall),
+                ],
               ),
-            ),
-          Expanded(
-            child: _Tool(
-              icon: AppIcons.motion,
-              label: l10n.videoMotion,
-              isNew: news.motion,
-              onTap: onMotion,
-            ),
+              BackgroundSlider(
+                value: value,
+                onChanged: onBackground,
+                semanticLabel: l10n.editorBackground,
+                semanticValue: backgroundName(l10n, value),
+                describe: (v) => backgroundName(l10n, v),
+              ),
+            ],
+          ],
+          const SizedBox(height: AppSpacing.sm),
+          Row(
+            children: [
+              Expanded(
+                child: _Action(
+                  icon: AppIcons.contrast,
+                  label: l10n.surfaceTitle,
+                  selected: tool == StickerTool.surface,
+                  onTap: onSurface,
+                ),
+              ),
+              if (onLayer case final onLayer?) ...[
+                const SizedBox(width: AppSpacing.sm),
+                Expanded(
+                  child: _Action(
+                    icon: AppIcons.layers,
+                    label: l10n.layerTitle,
+                    selected: tool == StickerTool.layer,
+                    onTap: onLayer,
+                  ),
+                ),
+              ],
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(
+                child: _Action(
+                  icon: AppIcons.trash,
+                  label: l10n.editorRemove,
+                  onTap: onRemove,
+                ),
+              ),
+            ],
           ),
         ],
       ),
     );
   }
+}
+
+/// An icon and its name side by side, for [_SelectedSticker].
+class _Action extends StatelessWidget {
+  const _Action({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+    this.selected = false,
+  });
+
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+  final bool selected;
+
+  @override
+  Widget build(BuildContext context) {
+    final colours = Theme.of(context).colorScheme;
+    return Semantics(
+      button: true,
+      selected: selected,
+      child: Material(
+        color: selected ? colours.primary : colours.surfaceContainerHigh,
+        borderRadius: BorderRadius.circular(AppRadius.thumb),
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(AppRadius.thumb),
+          child: SizedBox(
+            height: 46,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Row(
+                  children: [
+                    Icon(icon, size: 20),
+                    const SizedBox(width: AppSpacing.xs + 2),
+                    Text(
+                      label,
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                            fontWeight: FontWeight.w600,
+                          ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The editor's tools; Depth only on the user's own photos. Stickers,
+/// Your data, Photo and Depth each hold free items too (phase 23), so they
+/// carry no PRO mark; their tiles do. A tool holding a NEW item shows NEW.
+class _Toolbar extends StatelessWidget {
+  const _Toolbar({
+    required this.tools,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final List<_ToolItem> tools;
+
+  /// The one open above, where both fit.
+  final _Panel? selected;
+  final ValueChanged<_Panel> onTap;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: EdgeInsets.symmetric(
+          horizontal: AppSpacing.sm,
+          vertical: selected == null ? AppSpacing.xl : AppSpacing.sm,
+        ),
+        // They share the width, so none overflows on a small phone.
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            for (final (panel, icon, label, isNew) in tools)
+              Expanded(
+                child: _Tool(
+                  icon: icon,
+                  label: label,
+                  isNew: isNew,
+                  selected: panel == selected,
+                  onTap: () => onTap(panel),
+                ),
+              ),
+          ],
+        ),
+      );
 }
 
 class _Tool extends StatelessWidget {
@@ -950,6 +1287,7 @@ class _Tool extends StatelessWidget {
     required this.label,
     required this.onTap,
     this.isNew = false,
+    this.selected = false,
   });
 
   final IconData icon;
@@ -958,6 +1296,7 @@ class _Tool extends StatelessWidget {
 
   /// Shows a small NEW mark.
   final bool isNew;
+  final bool selected;
 
   @override
   Widget build(BuildContext context) {
@@ -983,7 +1322,9 @@ class _Tool extends StatelessWidget {
                     aspectRatio: 1,
                     child: DecoratedBox(
                       decoration: BoxDecoration(
-                        color: theme.colorScheme.surfaceContainerHigh,
+                        color: selected
+                            ? theme.colorScheme.primary
+                            : theme.colorScheme.surfaceContainerHigh,
                         borderRadius: BorderRadius.circular(AppRadius.thumb),
                       ),
                       child: Icon(icon),
@@ -1059,6 +1400,56 @@ class _ThemeCarousel extends StatelessWidget {
       square.width * draft.crop.width,
       square.height * draft.crop.height,
     );
+    final count = stickerThemes.length + (scene == null ? 0 : 1);
+    Widget tile(BuildContext context, int index) {
+      if (scene case final scene? when index == 0) {
+        return _ThemeTile(
+          name: l10n.editorSceneFigures,
+          selected: draft.sceneFigures,
+          onTap: onScene,
+          child: withPhotoEffect(
+            draft.effect,
+            CropBox(
+              crop: thumbCrop,
+              child: CustomPaint(
+                painter: SceneViewPainter(
+                  template: scene,
+                  stats: stats,
+                  watermark: false,
+                  moment: const AlwaysStoppedAnimation(stillMoment),
+                ),
+              ),
+            ),
+          ),
+        );
+      }
+      final t = stickerThemes[index - (scene == null ? 0 : 1)];
+      final usable = data.supports(t);
+      return _ThemeTile(
+        name: t.name,
+        selected: t.id == draft.themeId && draft.sticker != null,
+        usable: usable,
+        onTap: () => onChoose(t),
+        badge: ItemBadge(
+          itemId: themeNewId(t.id),
+          pro: themeLocked(t, isPro: isPro),
+        ),
+        child: StoryCanvas(
+          format: ShareFormat.square,
+          background: CroppedPhoto(
+            bytes: bytes,
+            crop: thumbCrop,
+            aspectRatio: 1,
+          ),
+          theme: usable ? t : null,
+          data: data,
+          placement: StickerPlacement(center: t.position, scale: 1.25),
+          style: draft.style,
+          effect: draft.effect,
+          watermark: false,
+        ),
+      );
+    }
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -1087,70 +1478,34 @@ class _ThemeCarousel extends StatelessWidget {
             ],
           ),
         ),
-        SizedBox(
-          height: _ThemeTile.side + 40,
-          child: ListView.separated(
-            scrollDirection: Axis.horizontal,
+        if (SidePanel.of(context))
+          GridView.builder(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
-            itemCount: stickerThemes.length + (scene == null ? 0 : 1),
-            separatorBuilder: (context, index) =>
-                const SizedBox(width: AppSpacing.md),
-            itemBuilder: (context, index) {
-              if (scene case final scene? when index == 0) {
-                return _ThemeTile(
-                  name: l10n.editorSceneFigures,
-                  selected: draft.sceneFigures,
-                  onTap: onScene,
-                  child: withPhotoEffect(
-                    draft.effect,
-                    CropBox(
-                      crop: thumbCrop,
-                      child: CustomPaint(
-                        painter: SceneViewPainter(
-                          template: scene,
-                          stats: stats,
-                          watermark: false,
-                          moment: const AlwaysStoppedAnimation(stillMoment),
-                        ),
-                      ),
-                    ),
-                  ),
-                );
-              }
-              final t = stickerThemes[index - (scene == null ? 0 : 1)];
-              final usable = data.supports(t);
-              return _ThemeTile(
-                name: t.name,
-                selected: t.id == draft.themeId && draft.sticker != null,
-                usable: usable,
-                onTap: () => onChoose(t),
-                badge: ItemBadge(
-                  itemId: themeNewId(t.id),
-                  pro: themeLocked(t, isPro: isPro),
-                ),
-                child: StoryCanvas(
-                  format: ShareFormat.square,
-                  background: CroppedPhoto(
-                    bytes: bytes,
-                    crop: thumbCrop,
-                    aspectRatio: 1,
-                  ),
-                  theme: usable ? t : null,
-                  data: data,
-                  placement: StickerPlacement(center: t.position, scale: 1.25),
-                  style: draft.style,
-                  effect: draft.effect,
-                  watermark: false,
-                ),
-              );
-            },
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 3,
+              crossAxisSpacing: AppSpacing.sm,
+              mainAxisSpacing: AppSpacing.xs,
+              mainAxisExtent: _ThemeTile.side + 36,
+            ),
+            itemCount: count,
+            itemBuilder: tile,
+          )
+        else
+          SizedBox(
+            height: _ThemeTile.side + 40,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
+              itemCount: count,
+              separatorBuilder: (context, index) =>
+                  const SizedBox(width: AppSpacing.md),
+              itemBuilder: tile,
+            ),
           ),
-        ),
-        IconButton(
-          icon: const Icon(AppIcons.down),
-          tooltip: context.l10n.editorHideThemes,
-          onPressed: onClose,
-        ),
+        if (!SidePanel.of(context))
+          PanelClose(label: l10n.editorHideThemes, onClose: onClose),
       ],
     );
   }

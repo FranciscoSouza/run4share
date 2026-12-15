@@ -4,6 +4,7 @@ import 'package:run4share/app/app_icons.dart';
 import 'package:run4share/app/material.dart';
 import 'package:run4share/app/theme/app_colors.dart';
 import 'package:run4share/app/theme/app_spacing.dart';
+import 'package:run4share/app/window_shape.dart';
 import 'package:run4share/data/activity_repository.dart';
 import 'package:run4share/data/database.dart';
 import 'package:run4share/features/activities/activity_format.dart';
@@ -17,6 +18,7 @@ import 'package:run4share/features/templates/template_info.dart';
 import 'package:run4share/l10n/l10n.dart';
 import 'package:run4share/shared/widgets/buttons.dart';
 import 'package:run4share/shared/widgets/pro_badge.dart';
+import 'package:run4share/shared/widgets/stage_page.dart';
 
 /// What a Popular template looks like, its pictures to choose from, and
 /// the steps to use it. "Use this template" asks whether to keep the
@@ -26,10 +28,14 @@ class TemplatePreviewScreen extends ConsumerStatefulWidget {
   const TemplatePreviewScreen({
     required this.templateId,
     this.activityId,
+    this.embedded = false,
     super.key,
   });
 
   final String templateId;
+
+  /// Beside the list of templates, on an open Duo.
+  final bool embedded;
 
   /// The workout already chosen on Create; null: it's asked next.
   final int? activityId;
@@ -118,6 +124,88 @@ class _TemplatePreviewScreenState extends ConsumerState<TemplatePreviewScreen> {
       template,
       isPro: ref.watch(isProProvider),
     );
+    final canvas = DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(AppRadius.card),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x33000000),
+            blurRadius: 24,
+            offset: Offset(0, 8),
+          ),
+        ],
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(AppRadius.card),
+        child: TemplateCanvas(
+          template: template,
+          picture: shown,
+          activity: activity,
+        ),
+      ),
+    );
+    final about = (activity == null ? l10n.templateSample : l10n.templateYours)(
+      '${template.format.width}:${template.format.height}',
+      themeMetricNames(l10n, template.theme),
+    );
+    final pictureRow = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (final (i, picture) in pictures.indexed)
+          Padding(
+            padding: const EdgeInsets.only(right: AppSpacing.sm),
+            child: _PictureTile(
+              picture: picture,
+              label: l10n.templatePictureNumber(i + 1),
+              selected: i == _picture,
+              onTap: () => setState(() => _picture = i),
+            ),
+          ),
+      ],
+    );
+    final stepRows = [
+      for (final (i, step) in steps.indexed) StepRow(number: i + 1, text: step),
+    ];
+    final use = AppButton(
+      label: l10n.templateUse,
+      onPressed: () => _use(template),
+    );
+    if (widget.embedded) {
+      return StageColumn(
+        stage: canvas,
+        title: template.name,
+        badge: locked ? const ProBadge() : null,
+        subtitle: about,
+        controls: [if (pictures.length > 1) Center(child: pictureRow)],
+        footer: use,
+      );
+    }
+    if (context.windowShape.hasRail) {
+      return StagePage(
+        stage: canvas,
+        title: template.name,
+        badge: locked ? const ProBadge() : null,
+        subtitle: about,
+        controls: [
+          if (pictures.length > 1) ...[
+            if (context.windowShape.isWide)
+              Text(l10n.templatePictures, style: theme.textTheme.titleMedium),
+            const SizedBox(height: AppSpacing.sm),
+            Align(
+              alignment: context.windowShape.isWide
+                  ? AlignmentDirectional.centerStart
+                  : Alignment.center,
+              child: pictureRow,
+            ),
+          ],
+          if (context.windowShape.isWide) ...[
+            const SizedBox(height: AppSpacing.lg),
+            ...stepRows,
+          ],
+        ],
+        footer: use,
+      );
+    }
     return Scaffold(
       appBar: AppBar(
         leading: back,
@@ -144,36 +232,12 @@ class _TemplatePreviewScreenState extends ConsumerState<TemplatePreviewScreen> {
                   Center(
                     child: ConstrainedBox(
                       constraints: const BoxConstraints(maxHeight: 420),
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(AppRadius.card),
-                          boxShadow: const [
-                            BoxShadow(
-                              color: Color(0x33000000),
-                              blurRadius: 24,
-                              offset: Offset(0, 8),
-                            ),
-                          ],
-                        ),
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(AppRadius.card),
-                          child: TemplateCanvas(
-                            template: template,
-                            picture: shown,
-                            activity: activity,
-                          ),
-                        ),
-                      ),
+                      child: canvas,
                     ),
                   ),
                   const SizedBox(height: AppSpacing.md),
                   Text(
-                    (activity == null
-                        ? l10n.templateSample
-                        : l10n.templateYours)(
-                      '${template.format.width}:${template.format.height}',
-                      themeMetricNames(l10n, template.theme),
-                    ),
+                    about,
                     style: theme.textTheme.bodySmall?.copyWith(fontSize: 14),
                     textAlign: TextAlign.center,
                   ),
@@ -187,69 +251,57 @@ class _TemplatePreviewScreenState extends ConsumerState<TemplatePreviewScreen> {
                       ),
                     ),
                     const SizedBox(height: AppSpacing.sm),
-                    Row(
-                      children: [
-                        for (final (i, picture) in pictures.indexed)
-                          Padding(
-                            padding: const EdgeInsets.only(
-                              right: AppSpacing.sm,
-                            ),
-                            child: _PictureTile(
-                              picture: picture,
-                              label: l10n.templatePictureNumber(i + 1),
-                              selected: i == _picture,
-                              onTap: () => setState(() => _picture = i),
-                            ),
-                          ),
-                      ],
-                    ),
+                    pictureRow,
                   ],
                   const SizedBox(height: AppSpacing.lg),
-                  for (var i = 0; i < steps.length; i++)
-                    Padding(
-                      padding: const EdgeInsets.symmetric(
-                        vertical: AppSpacing.xs + 2,
-                      ),
-                      child: Row(
-                        children: [
-                          Container(
-                            width: 30,
-                            height: 30,
-                            alignment: Alignment.center,
-                            decoration: const BoxDecoration(
-                              color: AppColors.primary95,
-                              shape: BoxShape.circle,
-                            ),
-                            child: Text(
-                              '${i + 1}',
-                              style: theme.textTheme.bodyMedium?.copyWith(
-                                fontWeight: FontWeight.w600,
-                                color: AppColors.primary30,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: AppSpacing.md),
-                          Expanded(
-                            child: Text(
-                              steps[i],
-                              style: theme.textTheme.bodyLarge,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
+                  ...stepRows,
                 ],
               ),
             ),
             Padding(
               padding: const EdgeInsets.all(AppSpacing.lg),
-              child: AppButton(
-                label: l10n.templateUse,
-                onPressed: () => _use(template),
-              ),
+              child: use,
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// One numbered step of using a template.
+class StepRow extends StatelessWidget {
+  const StepRow({required this.number, required this.text, super.key});
+
+  final int number;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs + 2),
+      child: Row(
+        children: [
+          Container(
+            width: 30,
+            height: 30,
+            alignment: Alignment.center,
+            decoration: const BoxDecoration(
+              color: AppColors.primary95,
+              shape: BoxShape.circle,
+            ),
+            child: Text(
+              '$number',
+              style: theme.textTheme.bodyMedium?.copyWith(
+                fontWeight: FontWeight.w600,
+                color: AppColors.primary30,
+              ),
+            ),
+          ),
+          const SizedBox(width: AppSpacing.md),
+          Expanded(child: Text(text, style: theme.textTheme.bodyLarge)),
+        ],
       ),
     );
   }

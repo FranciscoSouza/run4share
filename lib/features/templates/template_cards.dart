@@ -1,7 +1,10 @@
+import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:run4share/app/app_icons.dart';
 import 'package:run4share/app/material.dart';
 import 'package:run4share/app/router.dart';
 import 'package:run4share/app/theme/app_spacing.dart';
+import 'package:run4share/app/window_shape.dart';
 import 'package:run4share/data/database.dart';
 import 'package:run4share/features/activities/activity_format.dart';
 import 'package:run4share/features/editor/sticker_data.dart';
@@ -143,6 +146,40 @@ const templateGrid = SliverGridDelegateWithFixedCrossAxisCount(
   childAspectRatio: 9 / 16 * 0.86,
 );
 
+/// The same in [columns], for an open Duo; the name's height is the same
+/// under a smaller picture.
+class TemplateColumns extends SliverGridDelegate {
+  const TemplateColumns(this.columns);
+
+  final int columns;
+
+  static const _name = 34.0;
+
+  @override
+  SliverGridLayout getLayout(SliverConstraints constraints) {
+    final width =
+        (constraints.crossAxisExtent - AppSpacing.md * (columns - 1)) / columns;
+    return SliverGridDelegateWithFixedCrossAxisCount(
+      crossAxisCount: columns,
+      crossAxisSpacing: AppSpacing.md,
+      mainAxisSpacing: AppSpacing.md,
+      mainAxisExtent: width * 16 / 9 + _name,
+    ).getLayout(constraints);
+  }
+
+  @override
+  bool shouldRelayout(TemplateColumns old) => old.columns != columns;
+}
+
+/// The grid for this window: two columns on a phone, more where there's
+/// room.
+SliverGridDelegate templateGridFor(WindowShape shape) => switch (shape) {
+      WindowShape.phone => templateGrid,
+      WindowShape.closed => const TemplateColumns(2),
+      WindowShape.wide => const TemplateColumns(3),
+      WindowShape.tall => const TemplateColumns(4),
+    };
+
 /// [card] as a 9:16 picture or scene with its badges: the sample figures,
 /// or [activity]'s own. The name goes under it unless [showName] is off.
 class TemplateTile extends ConsumerWidget {
@@ -153,6 +190,7 @@ class TemplateTile extends ConsumerWidget {
     this.activity,
     this.playing = true,
     this.showName = true,
+    this.selected = false,
     super.key,
   });
 
@@ -165,6 +203,9 @@ class TemplateTile extends ConsumerWidget {
   final bool playing;
   final bool showName;
 
+  /// Outlined: it's the one shown beside the list (an open Duo).
+  final bool selected;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
@@ -172,6 +213,7 @@ class TemplateTile extends ConsumerWidget {
     final pixels = (200 * MediaQuery.devicePixelRatioOf(context)).round();
     return Semantics(
       button: true,
+      selected: selected ? true : null,
       label: '${card.name}, ${card.what(l10n, isPro: isPro)}',
       excludeSemantics: true,
       child: InkWell(
@@ -181,8 +223,20 @@ class TemplateTile extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Expanded(
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(AppRadius.thumb),
+              child: Container(
+                clipBehavior: Clip.antiAlias,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(AppRadius.thumb),
+                ),
+                foregroundDecoration: selected
+                    ? BoxDecoration(
+                        borderRadius: BorderRadius.circular(AppRadius.thumb),
+                        border: Border.all(
+                          color: Theme.of(context).colorScheme.primary,
+                          width: 3,
+                        ),
+                      )
+                    : null,
                 child: Stack(
                   fit: StackFit.expand,
                   children: [
@@ -242,4 +296,38 @@ class TemplateTile extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// Moving or still templates, one or the other.
+class MovingOrStill extends StatelessWidget {
+  const MovingOrStill({
+    required this.moving,
+    required this.onChanged,
+    super.key,
+  });
+
+  final bool moving;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+        width: double.infinity,
+        child: SegmentedButton<bool>(
+          showSelectedIcon: false,
+          segments: [
+            ButtonSegment(
+              value: true,
+              icon: const Icon(AppIcons.video, size: 18),
+              label: Text(context.l10n.templatesMoving),
+            ),
+            ButtonSegment(
+              value: false,
+              icon: const Icon(AppIcons.image, size: 18),
+              label: Text(context.l10n.templatesStill),
+            ),
+          ],
+          selected: {moving},
+          onSelectionChanged: (s) => onChanged(s.single),
+        ),
+      );
 }

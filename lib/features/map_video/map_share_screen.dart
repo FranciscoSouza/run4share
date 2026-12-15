@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:run4share/app/app_icons.dart';
 import 'package:run4share/app/material.dart';
 import 'package:run4share/app/router.dart';
 import 'package:run4share/app/theme/app_theme.dart';
@@ -22,6 +21,7 @@ import 'package:run4share/features/video/video_exporter.dart';
 import 'package:run4share/features/video/video_render.dart';
 import 'package:run4share/features/video/video_share_body.dart';
 import 'package:run4share/l10n/l10n.dart';
+import 'package:run4share/shared/widgets/stage_page.dart';
 
 /// Share, for a map video: the first button tapped makes the MP4.
 class MapShareScreen extends ConsumerStatefulWidget {
@@ -151,17 +151,10 @@ class _MapShareScreenState extends ConsumerState<MapShareScreen> {
     return Theme(
       data: AppTheme.dark,
       child: Builder(
-        builder: (context) => Scaffold(
-          appBar: AppBar(
-            leading: IconButton(
-              icon: const Icon(AppIcons.back, size: 30),
-              tooltip: MaterialLocalizations.of(context).backButtonTooltip,
-              onPressed: () => context.pop(),
-            ),
-            title: Text(l10n.actionShare),
-          ),
+        builder: (context) => BarOrRail(
+          title: l10n.actionShare,
           body: map == null || activity == null
-              ? const Center(child: CircularProgressIndicator())
+              ? const StageLoading()
               : VideoShareBody(
                   label: activity.name,
                   // Still while the file is made: all the phone's power
@@ -175,6 +168,7 @@ class _MapShareScreenState extends ConsumerState<MapShareScreen> {
                   progress: _progress,
                   message: _message,
                   busy: _busy,
+                  made: _video != null,
                   onAction: (action) => _run(action, map),
                 ),
         ),

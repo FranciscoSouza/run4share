@@ -142,6 +142,79 @@ class OnboardingArt extends ConsumerWidget {
       );
 }
 
+/// [OnboardingArt] for an open Duo, whose left half it fills: the bike
+/// whole height on page 4, columns of videos on page 5.
+class FillingArt extends StatelessWidget {
+  const FillingArt({required this.page, required this.playing, super.key});
+
+  final int page;
+  final bool playing;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    if (page == 4) {
+      return Semantics(
+        label: l10n.onboardingArtLabel4,
+        image: true,
+        excludeSemantics: true,
+        child: FittedBox(
+          fit: BoxFit.cover,
+          clipBehavior: Clip.hardEdge,
+          child: SizedBox(
+            width: 360,
+            height: 640,
+            child: OnboardingArt._scene(depthScene, playing: playing),
+          ),
+        ),
+      );
+    }
+    if (page == 5) {
+      return Semantics(
+        label: l10n.onboardingArtLabel5,
+        image: true,
+        excludeSemantics: true,
+        child: ClipRect(
+          child: LayoutBuilder(
+            builder: (context, box) {
+              const gap = 12.0;
+              final width = (box.maxWidth - gap * 4) / 3;
+              final step = width * 16 / 9 + gap;
+              return Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  for (var column = 0; column < 3; column++)
+                    for (var row = 0; row < 4; row++)
+                      Positioned(
+                        left: gap + column * (width + gap),
+                        // The middle column is out of step with the others.
+                        top: (row - (column == 1 ? 0.75 : 0.25)) * step,
+                        width: width,
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(12),
+                          child: OnboardingArt._scene(
+                            videoTemplateById(
+                              _proVideos[
+                                  (column * 2 + row) % _proVideos.length],
+                            )!,
+                            playing: false,
+                          ),
+                        ),
+                      ),
+                ],
+              );
+            },
+          ),
+        ),
+      );
+    }
+    return Padding(
+      padding: const EdgeInsets.all(24),
+      child: OnboardingArt(page: page, playing: playing),
+    );
+  }
+}
+
 /// A 9:16 picture at its place in the art.
 class _Frame extends StatelessWidget {
   const _Frame({

@@ -7,6 +7,7 @@ import 'package:run4share/app/app_icons.dart';
 import 'package:run4share/app/material.dart';
 import 'package:run4share/app/router.dart';
 import 'package:run4share/app/theme/app_spacing.dart';
+import 'package:run4share/app/window_shape.dart';
 import 'package:run4share/data/activity_repository.dart';
 import 'package:run4share/data/creation_repository.dart';
 import 'package:run4share/data/database.dart';
@@ -19,12 +20,21 @@ import 'package:run4share/features/share/share_actions.dart';
 import 'package:run4share/features/video/clip_view.dart';
 import 'package:run4share/l10n/l10n.dart';
 import 'package:run4share/shared/widgets/buttons.dart';
+import 'package:run4share/shared/widgets/side_rail.dart';
+import 'package:run4share/shared/widgets/stage_page.dart';
 
 /// One creation: share it again, edit it, or delete it.
 class CreationDetailScreen extends ConsumerWidget {
-  const CreationDetailScreen({required this.creationId, super.key});
+  const CreationDetailScreen({
+    required this.creationId,
+    this.embedded = false,
+    super.key,
+  });
 
   final int creationId;
+
+  /// Beside My Creations, on an open Duo.
+  final bool embedded;
 
   Future<void> _share(WidgetRef ref, Creation creation) async {
     ref.track(AnalyticsEvent.creationShareAgain);
@@ -109,7 +119,52 @@ class CreationDetailScreen extends ConsumerWidget {
     if (confirmed != true) return;
     await ref.read(creationRepositoryProvider).delete(creation);
     ref.track(AnalyticsEvent.creationDelete);
-    if (context.mounted) context.pop();
+    if (!embedded && context.mounted) context.pop();
+  }
+
+  Widget _picture(Creation creation) => DecoratedBox(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(AppRadius.card + 8),
+          boxShadow: const [
+            BoxShadow(
+              color: Color(0x33000000),
+              blurRadius: 30,
+              offset: Offset(0, 10),
+            ),
+          ],
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(AppRadius.card + 8),
+          child: creation.isVideo
+              ? _Video(creation: creation)
+              : CreationImage(creation: creation),
+        ),
+      );
+
+  Widget _buttons(BuildContext context, WidgetRef ref, Creation creation) {
+    final l10n = context.l10n;
+    return Row(
+      children: [
+        Expanded(
+          child: AppButton(
+            label: l10n.creationShareAgain,
+            icon: AppIcons.share,
+            onPressed: () => _share(ref, creation),
+          ),
+        ),
+        // The user's own clips can't be edited again yet.
+        if (!creation.isVideo || _editable(ref, creation)) ...[
+          const SizedBox(width: AppSpacing.md),
+          Expanded(
+            child: AppButton(
+              label: l10n.actionEdit,
+              variant: AppButtonVariant.secondary,
+              onPressed: () => _edit(context, ref, creation),
+            ),
+          ),
+        ],
+      ],
+    );
   }
 
   @override
@@ -118,6 +173,48 @@ class CreationDetailScreen extends ConsumerWidget {
     final theme = Theme.of(context);
     final creation = ref.watch(creationByIdProvider(creationId)).value;
     final locale = Localizations.localeOf(context).toString();
+
+    if (embedded || context.windowShape.hasRail) {
+      final delete = IconButton(
+        icon: Icon(AppIcons.trash, color: theme.colorScheme.error),
+        tooltip: l10n.actionDelete,
+        onPressed:
+            creation == null ? null : () => _delete(context, ref, creation),
+      );
+      if (creation == null) {
+        return embedded
+            ? const SizedBox.shrink()
+            : const RailScaffold(
+                top: [RailBack()],
+                body: SizedBox.shrink(),
+              );
+      }
+      final day =
+          DateFormat('d MMM · HH:mm', locale).format(creation.createdAt);
+      final stage = _picture(creation);
+      final buttons = _buttons(context, ref, creation);
+      return embedded
+          ? StageColumn(
+              stage: stage,
+              title: creation.activityName,
+              subtitle: day,
+              badge: delete,
+              footer: buttons,
+            )
+          : StagePage(
+              stage: stage,
+              title: creation.activityName,
+              subtitle: day,
+              footer: buttons,
+              railBottom: [
+                RailButton(
+                  icon: AppIcons.trash,
+                  label: l10n.actionDelete,
+                  onTap: () => _delete(context, ref, creation),
+                ),
+              ],
+            );
+    }
 
     return Scaffold(
       appBar: AppBar(
@@ -164,55 +261,13 @@ class CreationDetailScreen extends ConsumerWidget {
                         AppSpacing.lg,
                       ),
                       child: Center(
-                        child: DecoratedBox(
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(
-                              AppRadius.card + 8,
-                            ),
-                            boxShadow: const [
-                              BoxShadow(
-                                color: Color(0x33000000),
-                                blurRadius: 30,
-                                offset: Offset(0, 10),
-                              ),
-                            ],
-                          ),
-                          child: ClipRRect(
-                            borderRadius: BorderRadius.circular(
-                              AppRadius.card + 8,
-                            ),
-                            child: creation.isVideo
-                                ? _Video(creation: creation)
-                                : CreationImage(creation: creation),
-                          ),
-                        ),
+                        child: _picture(creation),
                       ),
                     ),
                   ),
                   Padding(
                     padding: const EdgeInsets.all(AppSpacing.lg),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: AppButton(
-                            label: l10n.creationShareAgain,
-                            icon: AppIcons.share,
-                            onPressed: () => _share(ref, creation),
-                          ),
-                        ),
-                        // The user's own clips can't be edited again yet.
-                        if (!creation.isVideo || _editable(ref, creation)) ...[
-                          const SizedBox(width: AppSpacing.md),
-                          Expanded(
-                            child: AppButton(
-                              label: l10n.actionEdit,
-                              variant: AppButtonVariant.secondary,
-                              onPressed: () => _edit(context, ref, creation),
-                            ),
-                          ),
-                        ],
-                      ],
-                    ),
+                    child: _buttons(context, ref, creation),
                   ),
                 ],
               ),

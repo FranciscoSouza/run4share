@@ -1,5 +1,4 @@
 import 'package:flutter/foundation.dart';
-import 'package:run4share/app/app_icons.dart';
 import 'package:run4share/app/material.dart';
 import 'package:run4share/app/theme/app_colors.dart';
 import 'package:run4share/app/theme/app_spacing.dart';
@@ -8,6 +7,7 @@ import 'package:run4share/features/video/own_video.dart';
 import 'package:run4share/features/video/video_motion.dart';
 import 'package:run4share/l10n/l10n.dart';
 import 'package:run4share/shared/widgets/new_badge.dart';
+import 'package:run4share/shared/widgets/side_panel.dart';
 
 /// What [motion] is called.
 String motionLabel(AppLocalizations l10n, VideoMotion motion) =>
@@ -84,11 +84,7 @@ class MotionPanel extends StatelessWidget {
               const SizedBox(width: AppSpacing.sm),
               ItemBadge(itemId: newId, pro: !isPro, both: true),
               const Spacer(),
-              IconButton(
-                icon: const Icon(AppIcons.down),
-                tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
-                onPressed: onClose,
-              ),
+              PanelClose(onClose: onClose),
             ],
           ),
           const SizedBox(height: AppSpacing.md),

@@ -18,6 +18,7 @@ import 'package:run4share/features/editor/story_canvas.dart';
 import 'package:run4share/features/pro/pro.dart';
 import 'package:run4share/features/settings/units.dart';
 import 'package:run4share/features/share/share_screen.dart' show exportWidth;
+import 'package:run4share/features/share/strava_steps_sheet.dart';
 import 'package:run4share/features/stickers/extra_sticker_view.dart';
 import 'package:run4share/features/stickers/sticker_facts.dart';
 import 'package:run4share/features/video/clip_view.dart';
@@ -194,12 +195,26 @@ class _OwnVideoFinishScreenState extends ConsumerState<OwnVideoFinishScreen> {
       _message = null;
     });
     try {
+      void say(String text) {
+        if (mounted) setState(() => _message = text);
+      }
+
+      final activity = _video!.activity;
       final saved = await _video!.run(
         ref,
         context.l10n,
         action,
-        say: (text) {
-          if (mounted) setState(() => _message = text);
+        say: say,
+        thenStrava: () async {
+          if (!mounted) return;
+          await continueToStrava(
+            context,
+            ref,
+            activityName: activity.name,
+            stravaId: activity.sourceId!,
+            say: say,
+            video: true,
+          );
         },
       );
       if (saved != null && mounted) {
@@ -418,6 +433,17 @@ class _OwnVideoFinishScreenState extends ConsumerState<OwnVideoFinishScreen> {
           ),
         ],
       ),
+      if (_video?.activity case final activity?
+          when activity.source == ActivitySource.strava &&
+              activity.sourceId != null) ...[
+        const SizedBox(height: AppSpacing.md),
+        AppButton(
+          label: l10n.shareStrava,
+          icon: AppIcons.upload,
+          variant: AppButtonVariant.secondary,
+          onPressed: _busy ? null : () => _run(VideoAction.strava),
+        ),
+      ],
       const SizedBox(height: AppSpacing.sm),
       TextButton(
         onPressed: _busy ? null : () => _another(own.activityId),

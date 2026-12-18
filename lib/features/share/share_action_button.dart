@@ -9,6 +9,7 @@ class ShareActionButton extends StatelessWidget {
     required this.onTap,
     this.primary = false,
     this.busy = false,
+    this.badge,
     super.key,
   });
 
@@ -17,6 +18,9 @@ class ShareActionButton extends StatelessWidget {
   final VoidCallback? onTap;
   final bool primary;
   final bool busy;
+
+  /// Shown on the square's top-right corner (a NEW tag).
+  final Widget? badge;
 
   @override
   Widget build(BuildContext context) {
@@ -32,21 +36,28 @@ class ShareActionButton extends StatelessWidget {
           width: double.infinity,
           child: Column(
             children: [
-              Container(
-                width: 60,
-                height: 60,
-                decoration: BoxDecoration(
-                  color: primary
-                      ? theme.colorScheme.primary
-                      : theme.colorScheme.surfaceContainerHigh,
-                  borderRadius: BorderRadius.circular(AppRadius.thumb + 4),
-                ),
-                child: busy
-                    ? const Padding(
-                        padding: EdgeInsets.all(18),
-                        child: CircularProgressIndicator(strokeWidth: 2.5),
-                      )
-                    : Icon(icon, size: 26),
+              Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  Container(
+                    width: 60,
+                    height: 60,
+                    decoration: BoxDecoration(
+                      color: primary
+                          ? theme.colorScheme.primary
+                          : theme.colorScheme.surfaceContainerHigh,
+                      borderRadius: BorderRadius.circular(AppRadius.thumb + 4),
+                    ),
+                    child: busy
+                        ? const Padding(
+                            padding: EdgeInsets.all(18),
+                            child: CircularProgressIndicator(strokeWidth: 2.5),
+                          )
+                        : Icon(icon, size: 26),
+                  ),
+                  if (badge case final badge?)
+                    Positioned(top: -8, right: -14, child: badge),
+                ],
               ),
               const SizedBox(height: AppSpacing.sm),
               Text(

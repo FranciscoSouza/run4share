@@ -49,6 +49,7 @@ enum AnalyticsEvent {
   shareOpen,
   export,
   exportFailed,
+  stravaSteps,
   proGate,
   purchaseStart,
   purchaseDone,

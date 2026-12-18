@@ -22,6 +22,7 @@ abstract final class AppIcons {
   static const IconData redo = LucideIcons.redo2;
   static const IconData share = LucideIcons.share;
   static const IconData download = LucideIcons.download;
+  static const IconData upload = LucideIcons.upload;
   static const IconData copy = LucideIcons.copy;
   static const IconData close = LucideIcons.x;
   static const IconData sticker = LucideIcons.sticker;

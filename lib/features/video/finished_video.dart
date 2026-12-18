@@ -11,7 +11,7 @@ import 'package:run4share/features/share/share_screen.dart' show storyHashtag;
 import 'package:run4share/features/video/video_exporter.dart';
 import 'package:run4share/l10n/l10n.dart';
 
-enum VideoAction { save, instagram, more }
+enum VideoAction { save, instagram, strava, more }
 
 /// An MP4 the app made, from a template or the user's clip, and what can
 /// be done with it.
@@ -54,6 +54,7 @@ class FinishedVideo {
     AppLocalizations l10n,
     VideoAction action, {
     required ValueChanged<String> say,
+    Future<void> Function()? thenStrava,
   }) async {
     // Read before anything is waited for: the screen may be gone later.
     final actions = ref.read(shareActionsProvider);
@@ -75,6 +76,11 @@ class FinishedVideo {
           // Without a creation there's no Saved screen: say it here.
           if (_creation == null) say(l10n.savedTitle);
           return _creation;
+        case VideoAction.strava:
+          // In Photos first: Strava's API can't attach it (phase 40).
+          await actions.saveVideo(path);
+          await rate.recordSave();
+          await thenStrava?.call();
         case VideoAction.instagram:
           await actions.copyText(storyHashtag);
           say(l10n.shareHashtagCopied(storyHashtag));

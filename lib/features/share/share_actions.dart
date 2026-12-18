@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gal/gal.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 enum SaveFailure {
   /// The user refused access to Photos.
@@ -47,6 +48,10 @@ abstract interface class ShareActions {
 
   /// Puts [text] on the clipboard (the story hashtag).
   Future<void> copyText(String text);
+
+  /// Opens the Strava activity [stravaId]: in the Strava app when it's
+  /// installed, else on strava.com. False when nothing opened.
+  Future<bool> openStravaActivity(String stravaId);
 }
 
 class DeviceShareActions implements ShareActions {
@@ -106,6 +111,29 @@ class DeviceShareActions implements ShareActions {
   @override
   Future<void> copyText(String text) =>
       Clipboard.setData(ClipboardData(text: text));
+
+  @override
+  Future<bool> openStravaActivity(String stravaId) async {
+    // The Strava app's own link first: its web link only opened the app's
+    // home on the iPhone (17 Dec 2026). Then the web page, in the browser.
+    for (final (uri, mode) in [
+      (
+        Uri.parse('strava://activities/$stravaId'),
+        LaunchMode.externalApplication,
+      ),
+      (
+        Uri.https('www.strava.com', '/activities/$stravaId'),
+        LaunchMode.externalApplication,
+      ),
+    ]) {
+      try {
+        if (await launchUrl(uri, mode: mode)) return true;
+      } on PlatformException catch (error) {
+        debugPrint('Not opened: $uri ($error)');
+      }
+    }
+    return false;
+  }
 
   static const _system = MethodChannel('run4share/system');
 

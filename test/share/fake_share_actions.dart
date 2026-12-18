@@ -46,4 +46,15 @@ class FakeShareActions implements ShareActions {
 
   @override
   Future<void> copyText(String text) async => copiedTexts.add(text);
+
+  final openedStrava = <String>[];
+
+  /// False makes openStravaActivity fail, like a phone with no browser.
+  bool stravaOpens = true;
+
+  @override
+  Future<bool> openStravaActivity(String stravaId) async {
+    if (stravaOpens) openedStrava.add(stravaId);
+    return stravaOpens;
+  }
 }

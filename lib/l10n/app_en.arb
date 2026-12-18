@@ -1118,5 +1118,39 @@
   "routeFrameBacking": "Inside the frame",
   "@routeFrameTitle": {
     "description": "Editor: the frame round a route sticker (none, square, rounded, circle). Pro."
+  },
+  "shareStrava": "Add to Strava",
+  "@shareStrava": {
+    "description": "Share screen button, Strava activities only (phase 40): saves the image, then opens the activity in Strava."
+  },
+  "shareStravaTitle": "Add it to your Strava activity",
+  "shareStravaBody": "This takes you straight to {name}, the activity you made this for. There:",
+  "@shareStravaBody": {
+    "description": "Sheet after Add to Strava. name is the activity's name (any length, may hold emojis), so it's never on the button.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "shareStravaStepEdit": "Tap ⋯, then Edit Activity",
+  "shareStravaStepPhotos": "Add the newest photo from your library",
+  "shareStravaStepCover": "Tip: make it the highlight, so it shows in the feed",
+  "shareStravaDontShow": "Don't show these steps again",
+  "shareStravaOpen": "Open in Strava",
+  "shareStravaNotNow": "Not now",
+  "shareStravaOpening": "Saved to Photos. Opening {name} in Strava…",
+  "@shareStravaOpening": {
+    "description": "Snackbar when the steps sheet is turned off. name is the activity's name.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "shareStravaFailed": "Couldn't open Strava.",
+  "shareStravaStepVideo": "Add the newest video from your library",
+  "@shareStravaStepEdit": {
+    "description": "Strava's mobile app: the ⋯ menu, then Edit Activity (Strava's help, Dec 2026). Use Strava's own label in each language."
   }
 }

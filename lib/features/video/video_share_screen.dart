@@ -23,6 +23,7 @@ import 'package:run4share/features/pro/pro.dart';
 import 'package:run4share/features/settings/units.dart';
 import 'package:run4share/features/share/share_screen.dart'
     show exportPhotoMaxSide;
+import 'package:run4share/features/share/strava_steps_sheet.dart';
 import 'package:run4share/features/stickers/sticker_facts.dart';
 import 'package:run4share/features/video/finished_video.dart';
 import 'package:run4share/features/video/loop_clock.dart';
@@ -246,6 +247,7 @@ class _VideoShareScreenState extends ConsumerState<VideoShareScreen> {
     VideoAction action,
     CreationDraft draft,
     Uint8List bytes,
+    Activity activity,
   ) async {
     if (_busy != null) return;
     final l10n = context.l10n;
@@ -260,7 +262,23 @@ class _VideoShareScreenState extends ConsumerState<VideoShareScreen> {
     try {
       final video = await _make(draft, bytes);
       if (video == null || !mounted) return;
-      final saved = await video.run(ref, l10n, action, say: say);
+      final saved = await video.run(
+        ref,
+        l10n,
+        action,
+        say: say,
+        thenStrava: () async {
+          if (!mounted) return;
+          await continueToStrava(
+            context,
+            ref,
+            activityName: activity.name,
+            stravaId: activity.sourceId!,
+            say: say,
+            video: true,
+          );
+        },
+      );
       if (saved != null && mounted) {
         unawaited(context.push(AppRoutes.saved(saved)));
       }
@@ -369,7 +387,10 @@ class _VideoShareScreenState extends ConsumerState<VideoShareScreen> {
                         message: _message,
                         busy: _busy,
                         made: _video != null,
-                        onAction: (action) => _run(action, draft, bytes),
+                        strava: activity.source == ActivitySource.strava &&
+                            activity.sourceId != null,
+                        onAction: (action) =>
+                            _run(action, draft, bytes, activity),
                       );
                     },
                   ),

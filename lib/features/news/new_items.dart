@@ -105,6 +105,8 @@ const newItemVersions = <String, String>{
   'video:loud': '2.2.0',
   'video:cap-on': '2.2.0',
   'video:gel-boost': '2.2.0',
+  // Share › Add to Strava (phase 40).
+  'share:strava': '2.4.0',
 };
 
 /// How long an unused item stays NEW.
@@ -131,6 +133,9 @@ const surfaceNewId = 'tool:surface';
 
 /// Depth, on the user's own photos.
 const depthNewId = 'tool:depth';
+
+/// Share › Add to Strava.
+const stravaShareNewId = 'share:strava';
 
 String videoNewId(String templateId) => 'video:$templateId';
 

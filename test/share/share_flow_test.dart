@@ -21,6 +21,8 @@ import 'package:run4share/features/pro/pro_screen.dart';
 import 'package:run4share/features/share/saved_screen.dart';
 import 'package:run4share/features/share/share_actions.dart';
 import 'package:run4share/features/share/share_screen.dart';
+import 'package:run4share/features/share/strava_steps_sheet.dart';
+import 'package:run4share/features/strava/strava_models.dart';
 import 'package:run4share/shared/widgets/logo.dart';
 
 import '../analytics/fake_analytics.dart';
@@ -45,12 +47,33 @@ void main() {
   late FakeAnalytics analytics;
 
   /// [consent] null: analytics never answered, so the first save asks.
-  Future<void> pump(WidgetTester tester, {bool? consent = false}) async {
+  /// [strava]: the activity comes from Strava (ID 4242), not typed in.
+  Future<void> pump(
+    WidgetTester tester, {
+    bool? consent = false,
+    bool strava = false,
+  }) async {
     db = testDatabase();
     analytics = FakeAnalytics();
     share = FakeShareActions();
     photos = FakePhotoLibrary();
     await tester.runAsync(() async {
+      if (strava) {
+        final repo = ActivityRepository(db);
+        await repo.upsertStrava([
+          StravaActivity(
+            id: 4242,
+            name: 'Morning Run 🌅 along the canal with the club',
+            sportType: 'Run',
+            startDate: DateTime.utc(2026, 11, 12, 7, 2),
+            startDateLocal: DateTime.utc(2026, 11, 12, 7, 2),
+            distance: 5020,
+            movingTime: 1994,
+          ),
+        ]);
+        activityId = (await repo.bySourceId(ActivitySource.strava, '4242'))!.id;
+        return;
+      }
       activityId = await ActivityRepository(db).saveManual(
         name: 'Lunch Run',
         sportType: 'Run',
@@ -358,5 +381,89 @@ void main() {
     expect(find.byType(SavedScreen), findsNothing);
     expect(find.byType(HomeScreen), findsOneWidget);
     expect(container.read(creationDraftProvider), isNull);
+  });
+
+  group('Add to Strava (phase 40)', () {
+    final addToStrava = find.bySemanticsLabel('Add to Strava');
+    const opening = 'Saved to Photos. Opening Morning Run 🌅 along the canal '
+        'with the club in Strava…';
+
+    testWidgets('not for an activity typed in', (tester) async {
+      await pump(tester);
+      await openShare(tester);
+      expect(addToStrava, findsNothing);
+    });
+
+    testWidgets('for a Strava activity, but not for the sticker alone', (
+      tester,
+    ) async {
+      await pump(tester, strava: true);
+      await openShare(tester);
+      expect(addToStrava, findsOneWidget);
+      await tester.tap(find.text('Sticker only'));
+      await settle(tester);
+      expect(addToStrava, findsNothing);
+    });
+
+    testWidgets('saves, shows the steps until hidden, opens the activity', (
+      tester,
+    ) async {
+      await pump(tester, strava: true, consent: true);
+      await openShare(tester);
+
+      await tester.tap(addToStrava);
+      await settle(tester, rounds: 20);
+      expect(share.saved, hasLength(1));
+      expect(find.text('Add it to your Strava activity'), findsOneWidget);
+      // The long name with an emoji is in the text, not on the button.
+      expect(find.textContaining('along the canal'), findsOneWidget);
+
+      // Not now: saved, nothing opened, the steps come back next time.
+      await tester.tap(find.text('Not now'));
+      await settle(tester);
+      expect(share.openedStrava, isEmpty);
+
+      await tester.tap(addToStrava);
+      await settle(tester, rounds: 20);
+      await tester.tap(find.text("Don't show these steps again"));
+      await settle(tester);
+      await tester.tap(find.text('Open in Strava'));
+      await settle(tester);
+      expect(share.openedStrava, ['4242']);
+      expect(
+        await tester.runAsync(
+          () => db.readPreference(stravaStepsHiddenPreference),
+        ),
+        'true',
+      );
+
+      // Hidden: straight to Strava, with a line saying so.
+      await tester.tap(addToStrava);
+      await settle(tester, rounds: 20);
+      expect(find.text('Add it to your Strava activity'), findsNothing);
+      expect(find.text(opening), findsOneWidget);
+      expect(share.openedStrava, ['4242', '4242']);
+      // Kept in My Creations once, however often it's sent.
+      expect(await creations(tester), hasLength(1));
+      expect(
+        analytics.events.where((e) => e.$1 == AnalyticsEvent.export).map(
+              (e) => e.$2['action'],
+            ),
+        everyElement('strava'),
+      );
+    });
+
+    testWidgets("Strava won't open: says so", (tester) async {
+      await pump(tester, strava: true);
+      share.stravaOpens = false;
+      await tester.runAsync(
+        () => db.writePreference(stravaStepsHiddenPreference, 'true'),
+      );
+      await openShare(tester);
+      await tester.tap(addToStrava);
+      await settle(tester, rounds: 20);
+      expect(find.text("Couldn't open Strava."), findsOneWidget);
+      expect(share.saved, hasLength(1), reason: 'still in Photos');
+    });
   });
 }

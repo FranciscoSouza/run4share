@@ -1242,6 +1242,44 @@ working tree, not committed, from the prototype Francisco approved
 - Controls: under the colours when a route is selected
   (`RouteFrameControls` in `style_panels.dart`).
 
+**Phase 40 status (Add to Strava):** code written 17 Dec 2026, on `main`'s
+working tree with phase 39, not committed, from the preview Francisco
+approved (https://claude.ai/artifact/YaMFzMjMjKV6mZk7dY3TFm). Not yet run on
+a device; analyzer clean on the changed files, tests not run here.
+- Share screen: a fourth button, Add to Strava (`_Action.strava`), only for
+  Strava activities (`source == strava`, Strava ID in `sourceId`) and not
+  in Sticker only. NEW tag `share:strava` at 2.4.0 (`ShareActionButton`
+  gained `badge`).
+- Tap: saves to Photos like Save (counts for the rating sheet, one
+  creation per variant), then the first times a sheet
+  (`strava_steps_sheet.dart`): saved, the activity's name in the text,
+  three steps in Strava (pencil, Add photos, drag first for the cover),
+  "Don't show these steps again" (preference
+  `share.strava.steps.hidden`), Open in Strava / Not now. Hidden: a
+  snackbar names the activity and Strava opens.
+- The activity's name is never on a button (Francisco: long names and
+  emojis would break it).
+- Why not automatic: Strava's API lets only partner apps attach photos.
+- `ShareActions.openStravaActivity`: `strava://activities/<id>` first,
+  then `https://www.strava.com/activities/<id>` in the browser. The web
+  link alone opened only Strava's home on the iPhone (17 Dec 2026).
+- The sheet sets its own dark background: a modal sheet takes the route's
+  (light) theme, so Share's dark text was white on white on the iPhone.
+- Analytics: `export` action `strava`; `strava_steps` (answer open /
+  not_now, hide 0/1); `export_failed` reason `strava_open`.
+- Steps follow Strava's help page (Dec 2026): ⋯ › Edit Activity, add the
+  newest photo or video, make it the highlight for the feed. Labels in
+  other languages not checked in the Strava app.
+- 9:16 images go to Photos as a 4:5 Strava copy (`strava_frame.dart`:
+  1080 × 1350, the whole image over a blurred, darkened copy), since
+  Strava cut the top and bottom off (Francisco's iPhone, 17 Dec 2026).
+  4:5 and 1:1 go as they are. My Creations keeps the original.
+- Videos too (Francisco, 17 Dec 2026): `VideoAction.strava` on the
+  template/map video share screen (`VideoShareBody.strava`) and the
+  own-video finish screen (an extra button). Saved to Photos, then
+  `continueToStrava` (shared with images; the sheet's step 2 says video).
+  Videos are not reframed.
+
 ## Decisions already taken (do not reopen without asking)
 
 - Clean start: nothing from `~/development/src/run_sharing` (older

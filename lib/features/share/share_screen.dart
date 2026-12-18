@@ -16,6 +16,7 @@ import 'package:run4share/app/theme/app_theme.dart';
 import 'package:run4share/app/window_shape.dart';
 import 'package:run4share/data/activity_repository.dart';
 import 'package:run4share/data/creation_repository.dart';
+import 'package:run4share/data/database.dart';
 import 'package:run4share/features/activities/activity_format.dart';
 import 'package:run4share/features/analytics/analytics.dart';
 import 'package:run4share/features/create/creation_draft.dart';
@@ -25,6 +26,7 @@ import 'package:run4share/features/editor/sticker_data.dart';
 import 'package:run4share/features/editor/sticker_theme.dart';
 import 'package:run4share/features/editor/sticker_view.dart';
 import 'package:run4share/features/editor/story_canvas.dart';
+import 'package:run4share/features/news/new_items.dart';
 import 'package:run4share/features/photos/photo_library.dart';
 import 'package:run4share/features/pro/pro.dart';
 import 'package:run4share/features/rate/rate_prompt.dart';
@@ -32,12 +34,15 @@ import 'package:run4share/features/settings/units.dart';
 import 'package:run4share/features/share/rail_done.dart';
 import 'package:run4share/features/share/share_action_button.dart';
 import 'package:run4share/features/share/share_actions.dart';
+import 'package:run4share/features/share/strava_frame.dart';
+import 'package:run4share/features/share/strava_steps_sheet.dart';
 import 'package:run4share/features/stickers/extra_sticker_view.dart';
 import 'package:run4share/features/stickers/sticker_facts.dart';
 import 'package:run4share/l10n/l10n.dart';
 import 'package:run4share/shared/widgets/buttons.dart';
 import 'package:run4share/shared/widgets/checkerboard.dart';
 import 'package:run4share/shared/widgets/logo.dart';
+import 'package:run4share/shared/widgets/new_badge.dart';
 import 'package:run4share/shared/widgets/stage_page.dart';
 
 /// Width of exported images: Instagram's 1080 for every format.
@@ -47,7 +52,7 @@ const exportWidth = 1080;
 /// crop of most of the frame.
 const exportPhotoMaxSide = 3072;
 
-enum _Action { save, instagram, more, copy }
+enum _Action { save, instagram, strava, more, copy }
 
 /// Copied before Instagram Stories opens, to paste into the story
 /// (phase 27: no Meta integration, so the share sheet takes the image
@@ -131,8 +136,9 @@ class _ShareScreenState extends ConsumerState<ShareScreen> {
   Future<void> _run(
     _Action action,
     CreationDraft draft,
-    String activityName,
-  ) async {
+    String activityName, {
+    String? stravaId,
+  }) async {
     if (_busy != null) return;
     final l10n = context.l10n;
     final messenger = ScaffoldMessenger.of(context);
@@ -177,6 +183,27 @@ class _ShareScreenState extends ConsumerState<ShareScreen> {
               ..hideCurrentSnackBar()
               ..showSnackBar(SnackBar(content: Text(l10n.shareKept)));
           }
+        case _Action.strava:
+          // Saved first: Strava's API can't attach photos, so the person
+          // adds it from Photos in the activity we open (phase 40). A
+          // story gets a 4:5 copy, which Strava shows whole.
+          await actions.saveToPhotos(
+            draft.format == ShareFormat.story
+                ? await stravaFrame(exported.png)
+                : exported.png,
+            name: 'run4share-${exported.creationId}-strava',
+          );
+          await ref.read(ratePromptProvider).recordSave();
+          if (!mounted) return;
+          await continueToStrava(
+            context,
+            ref,
+            activityName: activityName,
+            stravaId: stravaId!,
+            say: (text) => messenger
+              ..hideCurrentSnackBar()
+              ..showSnackBar(SnackBar(content: Text(text))),
+          );
         case _Action.copy:
           final copied = await actions.copyImage(exported.png);
           if (!copied) {
@@ -229,6 +256,9 @@ class _ShareScreenState extends ConsumerState<ShareScreen> {
           );
     final theme = draft == null ? null : themeById(draft.themeId);
     final isPro = ref.watch(isProProvider);
+    final stravaId = activity?.source == ActivitySource.strava
+        ? activity?.sourceId
+        : null;
     final facts = draft == null
         ? null
         : ref.watch(stickerFactsProvider(draft.activityId));
@@ -285,6 +315,10 @@ class _ShareScreenState extends ConsumerState<ShareScreen> {
                           AppIcons.story,
                           l10n.shareInstagram,
                         ),
+                        // Strava activities only: the others have no
+                        // Strava post. Not for the sticker alone.
+                        if (stravaId != null && !_stickerOnly)
+                          (_Action.strava, AppIcons.upload, l10n.shareStrava),
                         // The sticker alone can be pasted straight into a
                         // story.
                         if (_stickerOnly)
@@ -292,7 +326,12 @@ class _ShareScreenState extends ConsumerState<ShareScreen> {
                         (_Action.more, AppIcons.moreHorizontal, l10n.shareMore),
                       ];
                       VoidCallback? tap(_Action action) => ready
-                          ? () => _run(action, draft, activity!.name)
+                          ? () => _run(
+                                action,
+                                draft,
+                                activity!.name,
+                                stravaId: stravaId,
+                              )
                           : null;
                       final icons = Row(
                         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
@@ -304,6 +343,9 @@ class _ShareScreenState extends ConsumerState<ShareScreen> {
                                 label: label,
                                 primary: action == _Action.save,
                                 busy: _busy == action,
+                                badge: action == _Action.strava
+                                    ? const ItemBadge(itemId: stravaShareNewId)
+                                    : null,
                                 onTap: tap(action),
                               ),
                             ),

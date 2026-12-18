@@ -528,5 +528,17 @@
   "routeFrameSquare": "Cuadrado",
   "routeFrameRounded": "Redondeado",
   "routeFrameCircle": "Círculo",
-  "routeFrameBacking": "Dentro del marco"
+  "routeFrameBacking": "Dentro del marco",
+  "shareStrava": "Añadir a Strava",
+  "shareStravaTitle": "Añádela a tu actividad de Strava",
+  "shareStravaBody": "Esto te lleva directo a {name}, la actividad de esta creación. Allí:",
+  "shareStravaStepEdit": "Toca ⋯ y luego Editar actividad",
+  "shareStravaStepPhotos": "Añade la foto más reciente de tu galería",
+  "shareStravaStepCover": "Consejo: ponla como destacada para que salga en el feed",
+  "shareStravaDontShow": "No volver a mostrar estos pasos",
+  "shareStravaOpen": "Abrir en Strava",
+  "shareStravaNotNow": "Ahora no",
+  "shareStravaOpening": "Guardada en Fotos. Abriendo {name} en Strava…",
+  "shareStravaFailed": "No se pudo abrir Strava.",
+  "shareStravaStepVideo": "Añade el vídeo más reciente de tu galería"
 }

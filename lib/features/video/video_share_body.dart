@@ -2,11 +2,13 @@ import 'package:run4share/app/app_icons.dart';
 import 'package:run4share/app/material.dart';
 import 'package:run4share/app/theme/app_spacing.dart';
 import 'package:run4share/app/window_shape.dart';
+import 'package:run4share/features/news/new_items.dart';
 import 'package:run4share/features/share/rail_done.dart';
 import 'package:run4share/features/share/share_action_button.dart';
 import 'package:run4share/features/video/finished_video.dart';
 import 'package:run4share/l10n/l10n.dart';
 import 'package:run4share/shared/widgets/buttons.dart';
+import 'package:run4share/shared/widgets/new_badge.dart';
 import 'package:run4share/shared/widgets/stage_page.dart';
 
 /// Share, for a video the app makes: it plays, with Save, Instagram and
@@ -21,6 +23,7 @@ class VideoShareBody extends StatelessWidget {
     this.message,
     this.busy,
     this.made = false,
+    this.strava = false,
     super.key,
   });
 
@@ -43,10 +46,19 @@ class VideoShareBody extends StatelessWidget {
   /// The file exists, so it's in My Creations too: Done loses nothing.
   final bool made;
 
+  /// A Strava activity: Add to Strava is offered (phase 40).
+  final bool strava;
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final text = Theme.of(context).textTheme;
+    final actions = [
+      (VideoAction.save, AppIcons.download, l10n.shareSave),
+      (VideoAction.instagram, AppIcons.story, l10n.shareInstagram),
+      if (strava) (VideoAction.strava, AppIcons.upload, l10n.shareStrava),
+      (VideoAction.more, AppIcons.moreHorizontal, l10n.shareMore),
+    ];
     Widget button(VideoAction action, IconData icon, String label) => Expanded(
           child: ShareActionButton(
             icon: icon,
@@ -54,6 +66,9 @@ class VideoShareBody extends StatelessWidget {
             primary: action == VideoAction.save,
             busy: busy == action,
             onTap: busy == null ? () => onAction(action) : null,
+            badge: action == VideoAction.strava
+                ? const ItemBadge(itemId: stravaShareNewId)
+                : null,
           ),
         );
     final shape = context.windowShape;
@@ -103,33 +118,15 @@ class VideoShareBody extends StatelessWidget {
         footer: shape.isWide
             ? Column(
                 children: [
-                  wide(VideoAction.save, AppIcons.download, l10n.shareSave),
-                  wide(
-                    VideoAction.instagram,
-                    AppIcons.story,
-                    l10n.shareInstagram,
-                  ),
-                  wide(
-                    VideoAction.more,
-                    AppIcons.moreHorizontal,
-                    l10n.shareMore,
-                  ),
+                  for (final (action, icon, label) in actions)
+                    wide(action, icon, label),
                 ],
               )
             : Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  button(VideoAction.save, AppIcons.download, l10n.shareSave),
-                  button(
-                    VideoAction.instagram,
-                    AppIcons.story,
-                    l10n.shareInstagram,
-                  ),
-                  button(
-                    VideoAction.more,
-                    AppIcons.moreHorizontal,
-                    l10n.shareMore,
-                  ),
+                  for (final (action, icon, label) in actions)
+                    button(action, icon, label),
                 ],
               ),
         railBottom: [RailDone(enabled: made && busy == null)],
@@ -184,17 +181,8 @@ class VideoShareBody extends StatelessWidget {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                button(VideoAction.save, AppIcons.download, l10n.shareSave),
-                button(
-                  VideoAction.instagram,
-                  AppIcons.story,
-                  l10n.shareInstagram,
-                ),
-                button(
-                  VideoAction.more,
-                  AppIcons.moreHorizontal,
-                  l10n.shareMore,
-                ),
+                for (final (action, icon, label) in actions)
+                  button(action, icon, label),
               ],
             ),
           ),

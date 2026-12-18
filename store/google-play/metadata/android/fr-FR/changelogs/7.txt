@@ -1,0 +1,1 @@
+Nouveau : Ajouter à Strava. Depuis l’écran de partage, touche Ajouter à Strava : l’app enregistre ton image ou ta vidéo et ouvre cette activité précise dans Strava, prête à être ajoutée. Les images de story ont une copie au format Strava, sans rien de coupé. Nouveau aussi dans Pro : des cadres pour le sticker du parcours, carré, arrondi ou cercle.

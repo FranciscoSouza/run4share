@@ -1280,6 +1280,17 @@ a device; analyzer clean on the changed files, tests not run here.
   `continueToStrava` (shared with images; the sheet's step 2 says video).
   Videos are not reframed.
 
+**Release 2.4.0 (7) (18 Dec 2026):** Add to Strava (phase 40) and route
+frames (phase 39, checked on the iPhone by Francisco). Sent for review on
+both stores 18 Dec 2026: App Store (automatic release, all users at once)
+and Play production (full rollout, release notes en-US and pt-BR). Steps:
+`docs/release-2.4.0.md`.
+- iPhone upload without Terminal: Transporter (signed in on this Mac) with
+  `build/ios/ipa/run4share.ipa`. `tool/release/ios-upload.plist` is for
+  `xcodebuild -exportArchive` when a shell on the Mac is available.
+- App Store Connect's main language is English (U.K.); the five What's New
+  texts are pasted per language.
+
 ## Decisions already taken (do not reopen without asking)
 
 - Clean start: nothing from `~/development/src/run_sharing` (older

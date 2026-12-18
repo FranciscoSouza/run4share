@@ -18,3 +18,12 @@ Built with:
 flutter build ipa --release --dart-define-from-file=config/strava.json
 flutter build appbundle --release --dart-define-from-file=config/strava.json
 ```
+
+iPhone upload, after `flutter build ipa` (Xcode signed in on this Mac):
+
+```
+xcodebuild -exportArchive -archivePath build/ios/archive/Runner.xcarchive -exportOptionsPlist tool/release/ios-upload.plist -exportPath build/ios/upload -allowProvisioningUpdates
+```
+
+The Android bundle (`build/app/outputs/bundle/release/app-release.aab`) is
+uploaded by hand in Play Console (browser upload limit).

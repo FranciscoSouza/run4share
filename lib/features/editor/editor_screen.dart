@@ -359,6 +359,14 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
     }
   }
 
+  /// The selected sticker when it's a route, for its frame controls.
+  ExtraSticker? _selectedRoute(CreationDraft draft) => switch (_selected) {
+        final int id => draft.extras
+            .where((e) => e.id == id && e.kind == ExtraKind.route)
+            .firstOrNull,
+        _ => null,
+      };
+
   StickerPlacement? _selectedPlacement(CreationDraft draft) =>
       switch (_selected) {
         final int id =>
@@ -748,6 +756,21 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
                                   selected: _selectedColour(draft),
                                   onChoose: _chooseColour,
                                   onClose: () => setState(() => _panel = null),
+                                  // A route's frame, under its colours;
+                                  // the Duo shows it in the controls.
+                                  route: shape.isWide
+                                      ? null
+                                      : _selectedRoute(draft),
+                                  isPro: isPro,
+                                  onFrame: (frame) => drafts.setExtraFrame(
+                                    _selected! as int,
+                                    frame,
+                                  ),
+                                  onBacking: (value) =>
+                                      drafts.setExtraBacking(
+                                    _selected! as int,
+                                    value,
+                                  ),
                                 ),
                               _Panel.surface => SurfacePanel(
                                   surface: _selectedPlacement(draft)?.surface ??
@@ -793,6 +816,16 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
                                       ? draft.style.background
                                       : null,
                                   onBackground: drafts.setBackground,
+                                  route: _selectedRoute(draft),
+                                  isPro: ref.watch(isProProvider),
+                                  onFrame: (frame) => drafts.setExtraFrame(
+                                    selected as int,
+                                    frame,
+                                  ),
+                                  onBacking: (value) => drafts.setExtraBacking(
+                                    selected as int,
+                                    value,
+                                  ),
                                   tool: _tool,
                                   onSurface: () => setState(
                                     () => _panel = _panel == _Panel.surface
@@ -1092,7 +1125,17 @@ class _SelectedSticker extends StatelessWidget {
     required this.onSurface,
     required this.onLayer,
     required this.onRemove,
+    this.route,
+    this.isPro = false,
+    this.onFrame,
+    this.onBacking,
   });
+
+  /// Non-null for a route sticker: its frame and backing (phase 39).
+  final ExtraSticker? route;
+  final bool isPro;
+  final ValueChanged<RouteFrame>? onFrame;
+  final ValueChanged<double>? onBacking;
 
   final SurfaceLook look;
   final StickerColour colour;
@@ -1148,6 +1191,16 @@ class _SelectedSticker extends StatelessWidget {
                 describe: (v) => backgroundName(l10n, v),
               ),
             ],
+          ],
+          if (route case final route?) ...[
+            const SizedBox(height: AppSpacing.sm),
+            RouteFrameControls(
+              frame: route.frame,
+              backing: route.backing,
+              isPro: isPro,
+              onFrame: (f) => onFrame?.call(f),
+              onBacking: (v) => onBacking?.call(v),
+            ),
           ],
           const SizedBox(height: AppSpacing.sm),
           Row(

@@ -467,7 +467,7 @@
   "contactPrompt": "Dites-nous ce qui s’est passé ou ce que vous aimeriez voir :",
   "contactCopied": "{email} copié",
   "proBenefitTemplates": "Tous les modèles vidéo et photo",
-  "proBenefitData": "Graphiques, temps intermédiaires, chaussures et styles de tracé",
+  "proBenefitData": "Graphiques, temps intermédiaires, chaussures, styles et cadres de tracé",
   "proBenefitTools": "Animation, Surface et Profondeur",
   "proBenefitStyles": "Tous les thèmes, stickers et styles de photo",
   "mapVideoTitle": "Vidéo carte",
@@ -522,5 +522,11 @@
   "videoYours": "Votre séance · 9:16 · {seconds} secondes",
   "routeCutSmall": "Peu",
   "routeCutMedium": "Moyen",
-  "routeCutLarge": "Beaucoup"
+  "routeCutLarge": "Beaucoup",
+  "routeFrameTitle": "Cadre",
+  "routeFrameNone": "Aucun",
+  "routeFrameSquare": "Carré",
+  "routeFrameRounded": "Arrondi",
+  "routeFrameCircle": "Cercle",
+  "routeFrameBacking": "Dans le cadre"
 }

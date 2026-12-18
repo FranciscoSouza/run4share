@@ -1224,6 +1224,24 @@ and pt-BR.
 - The AAB and the iOS upload are Francisco's steps (10 MB browser limit;
   keychain). App Store Connect has an iPhone Duo screenshot slot, empty.
 
+**Phase 39 status (route frames):** code written 16 Dec 2026, on `main`'s
+working tree, not committed, from the prototype Francisco approved
+(https://claude.ai/artifact/LoS4DeaMoooSjjSKRstimm). Not yet run on a device.
+- A route sticker can sit in a frame: none, square, rounded or circle
+  (`RouteFrame` on `ExtraSticker`), in the route's colour, with a backing
+  inside (-1 white to 1 black, the same slider as the theme sticker's
+  background). The first frame starts frosted white (-0.35).
+- Pro: any frame. `ExtraSticker.framed` is checked in `draftNeedsPro`, so
+  anyone can try one and Share asks for Pro. Colour stays free. Real street
+  maps behind the route: not wanted (Francisco, 16 Dec 2026).
+- Drawn by `RouteSticker` itself (square box; the circle is as wide as the
+  route's diagonal), so photos and templates get it. Video stat stickers
+  don't carry frames yet.
+- Saved only when set (`frame`, `backing` in the extra's JSON); older
+  drafts load unframed. Tests: `test/stickers/route_frame_test.dart`.
+- Controls: under the colours when a route is selected
+  (`RouteFrameControls` in `style_panels.dart`).
+
 ## Decisions already taken (do not reopen without asking)
 
 - Clean start: nothing from `~/development/src/run_sharing` (older

@@ -99,6 +99,8 @@ class TemplateCanvas extends ConsumerWidget {
               kind: extra.kind,
               value: extra.value,
               facts: facts,
+              frame: extra.frame,
+              backing: extra.backing,
             ),
           ),
         for (final (i, extra) in extras == null

@@ -7,6 +7,7 @@ import 'package:run4share/app/app_icons.dart';
 import 'package:run4share/app/material.dart';
 import 'package:run4share/app/theme/app_text.dart';
 import 'package:run4share/data/database.dart';
+import 'package:run4share/features/create/creation_draft.dart';
 import 'package:run4share/features/privacy/route_privacy.dart';
 import 'package:run4share/features/settings/units.dart';
 import 'package:run4share/features/stickers/chart_data.dart';
@@ -138,6 +139,8 @@ class RouteSticker extends StatelessWidget {
     required this.style,
     required this.colour,
     this.privacy = const RoutePrivacy(),
+    this.frame = RouteFrame.none,
+    this.backing = 0,
     super.key,
   });
 
@@ -148,7 +151,16 @@ class RouteSticker extends StatelessWidget {
   final RouteStyle style;
   final Color colour;
 
+  /// A shape round the route (phase 39), drawn in [colour].
+  final RouteFrame frame;
+
+  /// Inside the frame: -1 solid white, 0 none, 1 solid black.
+  final double backing;
+
   static const _box = 720.0;
+
+  /// The frame's line, in the sticker's own 720 units.
+  static const frameWidth = 14.0;
 
   @override
   Widget build(BuildContext context) {
@@ -156,7 +168,7 @@ class RouteSticker extends StatelessWidget {
     if (route.isEmpty) return const SizedBox.shrink();
     const margin = 40.0;
     final map = RouteProjection(route, _box);
-    return CustomPaint(
+    final line = CustomPaint(
       size: Size(map.size.width + margin * 2, map.size.height + margin * 2),
       painter: _RoutePainter(
         [for (final p in route) map.offset(p) + const Offset(margin, margin)],
@@ -165,7 +177,41 @@ class RouteSticker extends StatelessWidget {
         ends: !privacy.hide,
       ),
     );
+    if (frame == RouteFrame.none) return line;
+    // Square for every frame, as in the prototype; a circle must reach
+    // the route's corners, so it's as wide as the route's diagonal.
+    final (w, h) = (map.size.width, map.size.height);
+    final inner = frame == RouteFrame.circle
+        ? math.sqrt(w * w + h * h)
+        : math.max(w, h);
+    final side = inner + margin * 2 + frameWidth * 2;
+    final edge = BorderSide(color: colour, width: frameWidth);
+    return SizedBox.square(
+      dimension: side,
+      child: DecoratedBox(
+        decoration: ShapeDecoration(
+          color: routeBackingColour(backing),
+          shape: switch (frame) {
+            RouteFrame.circle => CircleBorder(side: edge),
+            RouteFrame.rounded => RoundedRectangleBorder(
+                side: edge,
+                borderRadius: BorderRadius.circular(side * 0.18),
+              ),
+            _ => RoundedRectangleBorder(side: edge),
+          },
+        ),
+        child: Center(child: line),
+      ),
+    );
   }
+}
+
+/// The fill inside a route frame: white below 0, black above, clear at 0.
+Color routeBackingColour(double backing) {
+  final amount = backing.abs().clamp(0.0, 1.0);
+  if (amount == 0) return const Color(0x00000000);
+  final base = backing < 0 ? const Color(0xFFFFFFFF) : const Color(0xFF0D0C0A);
+  return base.withValues(alpha: amount);
 }
 
 class _RoutePainter extends CustomPainter {

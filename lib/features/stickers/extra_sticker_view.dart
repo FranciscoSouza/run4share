@@ -73,6 +73,8 @@ class ExtraStickerView extends StatelessWidget {
     required this.value,
     required this.facts,
     this.colour,
+    this.frame = RouteFrame.none,
+    this.backing = 0,
     super.key,
   });
 
@@ -82,6 +84,10 @@ class ExtraStickerView extends StatelessWidget {
 
   /// Null: the kind's own colour.
   final StickerColour? colour;
+
+  /// A route's frame and its backing (phase 39); others ignore them.
+  final RouteFrame frame;
+  final double backing;
 
   @override
   Widget build(BuildContext context) =>
@@ -119,6 +125,8 @@ class ExtraStickerView extends StatelessWidget {
                 privacy: facts.routePrivacy,
                 style: RouteStyle.values.asNameMap()[value] ?? RouteStyle.neon,
                 colour: c.color,
+                frame: frame,
+                backing: backing,
               ),
             null => const SizedBox.shrink(),
           },
@@ -429,6 +437,8 @@ List<CanvasItem> extraItems(
               value: extra.value,
               facts: facts,
               colour: surfaceColour(extra.placement.surface, extra.colour),
+              frame: extra.frame,
+              backing: extra.backing,
             ),
           ),
         ),

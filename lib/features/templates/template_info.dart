@@ -162,5 +162,5 @@ bool draftNeedsPro(CreationDraft draft) =>
     (draft.sticker?.surface ?? StickerSurface.flat) != StickerSurface.flat ||
     draft.extras.any((e) => e.placement.surface != StickerSurface.flat) ||
     (videoTemplateById(draft.sceneId)?.pro ?? false) ||
-    draft.extras.any((e) => !extraIsFree(e.kind, e.value)) ||
+    draft.extras.any((e) => !extraIsFree(e.kind, e.value) || e.framed) ||
     !effectIsFree(draft.effect);

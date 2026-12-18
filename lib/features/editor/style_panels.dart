@@ -5,6 +5,7 @@ import 'package:run4share/features/create/creation_draft.dart';
 import 'package:run4share/features/news/new_items.dart';
 import 'package:run4share/l10n/l10n.dart';
 import 'package:run4share/shared/widgets/new_badge.dart';
+import 'package:run4share/shared/widgets/pro_badge.dart';
 import 'package:run4share/shared/widgets/side_panel.dart';
 
 String colourName(AppLocalizations l10n, StickerColour colour) =>
@@ -66,12 +67,23 @@ class TextColourPanel extends StatelessWidget {
     required this.selected,
     required this.onChoose,
     required this.onClose,
+    this.route,
+    this.isPro = false,
+    this.onFrame,
+    this.onBacking,
     super.key,
   });
 
   final StickerColour selected;
   final ValueChanged<StickerColour> onChoose;
   final VoidCallback onClose;
+
+  /// Non-null for a route sticker: its frame and backing, under the
+  /// colours (phase 39).
+  final ExtraSticker? route;
+  final bool isPro;
+  final ValueChanged<RouteFrame>? onFrame;
+  final ValueChanged<double>? onBacking;
 
   @override
   Widget build(BuildContext context) {
@@ -87,6 +99,19 @@ class TextColourPanel extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
           child: ColourSwatches(selected: selected, onChoose: onChoose),
         ),
+        if (route case final route?) ...[
+          const SizedBox(height: AppSpacing.md),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
+            child: RouteFrameControls(
+              frame: route.frame,
+              backing: route.backing,
+              isPro: isPro,
+              onFrame: (f) => onFrame?.call(f),
+              onBacking: (v) => onBacking?.call(v),
+            ),
+          ),
+        ],
         const SizedBox(height: AppSpacing.lg),
         PanelClose(onClose: onClose),
       ],
@@ -465,4 +490,85 @@ class _TrackPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_TrackPainter oldDelegate) => false;
+}
+
+String routeFrameName(AppLocalizations l10n, RouteFrame frame) =>
+    switch (frame) {
+      RouteFrame.none => l10n.routeFrameNone,
+      RouteFrame.square => l10n.routeFrameSquare,
+      RouteFrame.rounded => l10n.routeFrameRounded,
+      RouteFrame.circle => l10n.routeFrameCircle,
+    };
+
+/// A route's frame and the backing inside it (phase 39). Anyone can try a
+/// frame; Share asks for Pro while there's one.
+class RouteFrameControls extends StatelessWidget {
+  const RouteFrameControls({
+    required this.frame,
+    required this.backing,
+    required this.isPro,
+    required this.onFrame,
+    required this.onBacking,
+    super.key,
+  });
+
+  final RouteFrame frame;
+  final double backing;
+  final bool isPro;
+  final ValueChanged<RouteFrame> onFrame;
+  final ValueChanged<double> onBacking;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final text = Theme.of(context).textTheme;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            Text(l10n.routeFrameTitle, style: text.bodySmall),
+            if (!isPro) ...[
+              const SizedBox(width: AppSpacing.xs),
+              const ProBadge(),
+            ],
+          ],
+        ),
+        const SizedBox(height: AppSpacing.xs),
+        SegmentedButton<RouteFrame>(
+          showSelectedIcon: false,
+          segments: [
+            for (final f in RouteFrame.values)
+              ButtonSegment(
+                value: f,
+                label: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(routeFrameName(l10n, f)),
+                ),
+              ),
+          ],
+          selected: {frame},
+          onSelectionChanged: (s) => onFrame(s.single),
+        ),
+        if (frame != RouteFrame.none) ...[
+          const SizedBox(height: AppSpacing.xs),
+          Row(
+            children: [
+              Expanded(
+                child: Text(l10n.routeFrameBacking, style: text.bodySmall),
+              ),
+              Text(backgroundName(l10n, backing), style: text.bodySmall),
+            ],
+          ),
+          BackgroundSlider(
+            value: backing,
+            onChanged: onBacking,
+            semanticLabel: l10n.routeFrameBacking,
+            semanticValue: backgroundName(l10n, backing),
+            describe: (v) => backgroundName(l10n, v),
+          ),
+        ],
+      ],
+    );
+  }
 }

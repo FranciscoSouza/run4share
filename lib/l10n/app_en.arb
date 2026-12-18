@@ -1000,7 +1000,7 @@
     }
   },
   "proBenefitTemplates": "Every video and photo template",
-  "proBenefitData": "Charts, splits, shoe and route styles",
+  "proBenefitData": "Charts, splits, shoe and route styles, route frames",
   "proBenefitTools": "Motion, Surface and Depth",
   "proBenefitStyles": "All themes, stickers and photo styles",
   "mapVideoTitle": "Map video",
@@ -1109,5 +1109,14 @@
   },
   "routeCutSmall": "Small",
   "routeCutMedium": "Medium",
-  "routeCutLarge": "Large"
+  "routeCutLarge": "Large",
+  "routeFrameTitle": "Frame",
+  "routeFrameNone": "None",
+  "routeFrameSquare": "Square",
+  "routeFrameRounded": "Rounded",
+  "routeFrameCircle": "Circle",
+  "routeFrameBacking": "Inside the frame",
+  "@routeFrameTitle": {
+    "description": "Editor: the frame round a route sticker (none, square, rounded, circle). Pro."
+  }
 }

@@ -467,7 +467,7 @@
   "contactPrompt": "Erzähl uns, was passiert ist oder was du dir wünschst:",
   "contactCopied": "{email} kopiert",
   "proBenefitTemplates": "Alle Video- und Fotovorlagen",
-  "proBenefitData": "Diagramme, Splits, Schuhe und Routenstile",
+  "proBenefitData": "Diagramme, Splits, Schuhe, Routenstile und -rahmen",
   "proBenefitTools": "Bewegung, Oberfläche und Tiefe",
   "proBenefitStyles": "Alle Designs, Sticker und Fotostile",
   "mapVideoTitle": "Kartenvideo",
@@ -522,5 +522,11 @@
   "videoYours": "Dein Training · 9:16 · {seconds} Sekunden",
   "routeCutSmall": "Wenig",
   "routeCutMedium": "Mittel",
-  "routeCutLarge": "Viel"
+  "routeCutLarge": "Viel",
+  "routeFrameTitle": "Rahmen",
+  "routeFrameNone": "Keiner",
+  "routeFrameSquare": "Eckig",
+  "routeFrameRounded": "Abgerundet",
+  "routeFrameCircle": "Kreis",
+  "routeFrameBacking": "Im Rahmen"
 }

@@ -467,7 +467,7 @@
   "contactPrompt": "Cuéntanos qué ha pasado o qué te gustaría ver:",
   "contactCopied": "{email} copiado",
   "proBenefitTemplates": "Todas las plantillas de vídeo y foto",
-  "proBenefitData": "Gráficos, parciales, zapatillas y estilos de ruta",
+  "proBenefitData": "Gráficos, parciales, zapatillas, estilos y marcos de ruta",
   "proBenefitTools": "Movimiento, Superficie y Profundidad",
   "proBenefitStyles": "Todos los temas, stickers y estilos de foto",
   "mapVideoTitle": "Vídeo del mapa",
@@ -522,5 +522,11 @@
   "videoYours": "Tu entrenamiento · 9:16 · {seconds} segundos",
   "routeCutSmall": "Poco",
   "routeCutMedium": "Medio",
-  "routeCutLarge": "Mucho"
+  "routeCutLarge": "Mucho",
+  "routeFrameTitle": "Marco",
+  "routeFrameNone": "Ninguno",
+  "routeFrameSquare": "Cuadrado",
+  "routeFrameRounded": "Redondeado",
+  "routeFrameCircle": "Círculo",
+  "routeFrameBacking": "Dentro del marco"
 }

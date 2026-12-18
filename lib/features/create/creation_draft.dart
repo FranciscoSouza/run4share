@@ -299,6 +299,8 @@ class ExtraSticker {
     required this.value,
     required this.placement,
     this.colour,
+    this.frame = RouteFrame.none,
+    this.backing = 0,
   });
 
   /// Unique within its draft.
@@ -313,13 +315,30 @@ class ExtraSticker {
   /// Null: the sticker's own colours.
   final StickerColour? colour;
 
-  ExtraSticker copyWith({StickerPlacement? placement, StickerColour? colour}) =>
+  /// A route's frame (phase 39); [RouteFrame.none] for every other kind.
+  final RouteFrame frame;
+
+  /// Inside the frame: -1 solid white, 0 none, 1 solid black, as
+  /// [StickerStyle.background].
+  final double backing;
+
+  /// Anything but no frame is Pro to export.
+  bool get framed => kind == ExtraKind.route && frame != RouteFrame.none;
+
+  ExtraSticker copyWith({
+    StickerPlacement? placement,
+    StickerColour? colour,
+    RouteFrame? frame,
+    double? backing,
+  }) =>
       ExtraSticker(
         id: id,
         kind: kind,
         value: value,
         placement: placement ?? this.placement,
         colour: colour ?? this.colour,
+        frame: frame ?? this.frame,
+        backing: backing ?? this.backing,
       );
 
   Map<String, Object?> toJson() => {
@@ -328,6 +347,8 @@ class ExtraSticker {
         'value': value,
         ...placement.toJson(),
         'colour': colour?.name,
+        if (frame != RouteFrame.none) 'frame': frame.name,
+        if (backing != 0) 'backing': backing,
       };
 
   static ExtraSticker? fromJson(Map<String, Object?> json) {
@@ -338,11 +359,28 @@ class ExtraSticker {
         value: json['value']! as String,
         placement: StickerPlacement.fromJson(json),
         colour: StickerColour.values.asNameMap()[json['colour']],
+        frame:
+            RouteFrame.values.asNameMap()[json['frame']] ?? RouteFrame.none,
+        backing:
+            (json['backing'] as num?)?.toDouble().clamp(-1.0, 1.0) ?? 0.0,
       );
     } on Object {
       return null;
     }
   }
+}
+
+/// The shape round a route sticker (phase 39, Francisco 16 Dec 2026, from
+/// https://claude.ai/artifact/LoS4DeaMoooSjjSKRstimm). Square, rounded
+/// and circle are Pro to export.
+enum RouteFrame {
+  none,
+  square,
+  rounded,
+  circle;
+
+  /// The backing a frame starts with: frosted white, as in the prototype.
+  static const firstBacking = -0.35;
 }
 
 /// The six text colours of the design's swatch row.
@@ -799,6 +837,28 @@ class CreationDraftNotifier extends Notifier<CreationDraft?> {
 
   void setExtraColour(int id, StickerColour colour) =>
       _updateExtra(id, (e) => e.copyWith(colour: colour));
+
+  /// A route's frame; the first frame also gets a light backing.
+  void setExtraFrame(int id, RouteFrame frame) => _updateExtra(
+        id,
+        (e) => e.copyWith(
+          frame: frame,
+          backing: e.frame == RouteFrame.none && e.backing == 0
+              ? RouteFrame.firstBacking
+              : null,
+        ),
+      );
+
+  /// The backing inside a route's frame, snapped to none near 0.
+  void setExtraBacking(int id, double value) {
+    final clamped = value.clamp(-1.0, 1.0);
+    final snapped = clamped.abs() < StickerStyle.snap ? 0.0 : clamped;
+    _updateExtra(
+      id,
+      (e) => e.copyWith(backing: snapped),
+      group: 'backing:$id',
+    );
+  }
 
   void removeExtra(int id) {
     final draft = state;

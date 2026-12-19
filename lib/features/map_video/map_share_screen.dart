@@ -6,6 +6,7 @@ import 'package:run4share/app/material.dart';
 import 'package:run4share/app/router.dart';
 import 'package:run4share/app/theme/app_theme.dart';
 import 'package:run4share/data/activity_repository.dart';
+import 'package:run4share/data/database.dart';
 import 'package:run4share/features/analytics/analytics.dart';
 import 'package:run4share/features/create/creation_draft.dart';
 import 'package:run4share/features/map_video/map_scene.dart';
@@ -16,6 +17,7 @@ import 'package:run4share/features/photos/template_pictures.dart';
 import 'package:run4share/features/privacy/route_privacy.dart';
 import 'package:run4share/features/pro/pro.dart';
 import 'package:run4share/features/settings/units.dart';
+import 'package:run4share/features/share/strava_steps_sheet.dart';
 import 'package:run4share/features/video/finished_video.dart';
 import 'package:run4share/features/video/video_exporter.dart';
 import 'package:run4share/features/video/video_render.dart';
@@ -109,7 +111,11 @@ class _MapShareScreenState extends ConsumerState<MapShareScreen> {
     }
   }
 
-  Future<void> _run(VideoAction action, MapVideo map) async {
+  Future<void> _run(
+    VideoAction action,
+    MapVideo map,
+    Activity activity,
+  ) async {
     if (_busy != null) return;
     final l10n = context.l10n;
     void say(String text) {
@@ -123,7 +129,23 @@ class _MapShareScreenState extends ConsumerState<MapShareScreen> {
     try {
       final video = await _make(map);
       if (video == null || !mounted) return;
-      final saved = await video.run(ref, l10n, action, say: say);
+      final saved = await video.run(
+        ref,
+        l10n,
+        action,
+        say: say,
+        thenStrava: () async {
+          if (!mounted) return;
+          await continueToStrava(
+            context,
+            ref,
+            activityName: activity.name,
+            stravaId: activity.sourceId!,
+            say: say,
+            video: true,
+          );
+        },
+      );
       if (saved != null && mounted) {
         unawaited(context.push(AppRoutes.saved(saved)));
       }
@@ -169,7 +191,9 @@ class _MapShareScreenState extends ConsumerState<MapShareScreen> {
                   message: _message,
                   busy: _busy,
                   made: _video != null,
-                  onAction: (action) => _run(action, map),
+                  strava: activity.source == ActivitySource.strava &&
+                      activity.sourceId != null,
+                  onAction: (action) => _run(action, map, activity),
                 ),
         ),
       ),

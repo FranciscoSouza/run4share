@@ -98,7 +98,9 @@ void main() {
   group('RouteSticker', () {
     Future<Size> sizeOf(WidgetTester tester, RouteFrame frame) async {
       await tester.pumpWidget(
-        Center(
+        // Its own size, as on the canvas: the test's window is shorter.
+        UnconstrainedBox(
+          clipBehavior: Clip.hardEdge,
           child: RouteSticker(
             polyline: demoRoute(1, 10050),
             style: RouteStyle.neon,

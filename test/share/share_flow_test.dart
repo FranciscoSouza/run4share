@@ -384,14 +384,15 @@ void main() {
   });
 
   group('Add to Strava (phase 40)', () {
-    final addToStrava = find.bySemanticsLabel('Add to Strava');
+    // Made inside a test: semantics are off while the file loads.
+    Finder addToStrava() => find.bySemanticsLabel('Add to Strava');
     const opening = 'Saved to Photos. Opening Morning Run 🌅 along the canal '
         'with the club in Strava…';
 
     testWidgets('not for an activity typed in', (tester) async {
       await pump(tester);
       await openShare(tester);
-      expect(addToStrava, findsNothing);
+      expect(addToStrava(), findsNothing);
     });
 
     testWidgets('for a Strava activity, but not for the sticker alone', (
@@ -399,10 +400,10 @@ void main() {
     ) async {
       await pump(tester, strava: true);
       await openShare(tester);
-      expect(addToStrava, findsOneWidget);
+      expect(addToStrava(), findsOneWidget);
       await tester.tap(find.text('Sticker only'));
       await settle(tester);
-      expect(addToStrava, findsNothing);
+      expect(addToStrava(), findsNothing);
     });
 
     testWidgets('saves, shows the steps until hidden, opens the activity', (
@@ -411,7 +412,7 @@ void main() {
       await pump(tester, strava: true, consent: true);
       await openShare(tester);
 
-      await tester.tap(addToStrava);
+      await tester.tap(addToStrava());
       await settle(tester, rounds: 20);
       expect(share.saved, hasLength(1));
       expect(find.text('Add it to your Strava activity'), findsOneWidget);
@@ -423,7 +424,7 @@ void main() {
       await settle(tester);
       expect(share.openedStrava, isEmpty);
 
-      await tester.tap(addToStrava);
+      await tester.tap(addToStrava());
       await settle(tester, rounds: 20);
       await tester.tap(find.text("Don't show these steps again"));
       await settle(tester);
@@ -438,7 +439,7 @@ void main() {
       );
 
       // Hidden: straight to Strava, with a line saying so.
-      await tester.tap(addToStrava);
+      await tester.tap(addToStrava());
       await settle(tester, rounds: 20);
       expect(find.text('Add it to your Strava activity'), findsNothing);
       expect(find.text(opening), findsOneWidget);
@@ -460,7 +461,7 @@ void main() {
         () => db.writePreference(stravaStepsHiddenPreference, 'true'),
       );
       await openShare(tester);
-      await tester.tap(addToStrava);
+      await tester.tap(addToStrava());
       await settle(tester, rounds: 20);
       expect(find.text("Couldn't open Strava."), findsOneWidget);
       expect(share.saved, hasLength(1), reason: 'still in Photos');

@@ -106,6 +106,7 @@ class MapVideo {
     required this.activityId,
     required this.photoId,
     this.align = Alignment.center,
+    this.zoom = 1,
     this.layout = MapLayout.side,
     this.chosen,
     this.seconds = 10,
@@ -124,6 +125,7 @@ class MapVideo {
           (json['alignX']! as num).toDouble(),
           (json['alignY']! as num).toDouble(),
         ),
+        zoom: clampZoom((json['zoom'] as num?)?.toDouble() ?? 1),
         layout: MapLayout.values.byName(json['layout']! as String),
         chosen: stats == null
             ? null
@@ -145,6 +147,10 @@ class MapVideo {
 
   /// Which part of a photo that isn't 9:16 is seen.
   final Alignment align;
+
+  /// How far the user pinched into their photo: 1 fills the frame, up to
+  /// [maxZoom] (feedback, 19 Dec 2026: crop out a Zwift screenshot's bar).
+  final double zoom;
   final MapLayout layout;
 
   /// What the user chose to show; null until they do: the layout's own.
@@ -180,6 +186,7 @@ class MapVideo {
         'photoId': photoId,
         'alignX': align.x,
         'alignY': align.y,
+        if (zoom != 1) 'zoom': zoom,
         'layout': layout.name,
         if (chosen case final chosen?)
           'stats': [for (final s in chosen) s.name],
@@ -189,6 +196,7 @@ class MapVideo {
   MapVideo copyWith({
     String? photoId,
     Alignment? align,
+    double? zoom,
     MapLayout? layout,
     Set<MapStat>? chosen,
     int? seconds,
@@ -197,6 +205,7 @@ class MapVideo {
         activityId: activityId,
         photoId: photoId ?? this.photoId,
         align: align ?? this.align,
+        zoom: zoom ?? this.zoom,
         layout: layout ?? this.layout,
         chosen: chosen ?? this.chosen,
         seconds: seconds ?? this.seconds,
@@ -238,12 +247,22 @@ class MapVideoNotifier extends Notifier<MapVideo?> {
   }
 }
 
+/// The most a photo behind the route can be zoomed.
+const maxZoom = 4.0;
+
+double clampZoom(double zoom) => zoom.clamp(1.0, maxZoom);
+
 /// The part of an image of [image]'s size that fills [ratio] (width over
-/// height), as fractions of it.
-Rect alignedCrop(Size image, Alignment align, {double ratio = 9 / 16}) {
+/// height), as fractions of it; [zoom] above 1 shows a smaller part.
+Rect alignedCrop(
+  Size image,
+  Alignment align, {
+  double ratio = 9 / 16,
+  double zoom = 1,
+}) {
   final source = image.width / image.height;
-  final w = math.min<double>(1, ratio / source);
-  final h = math.min<double>(1, source / ratio);
+  final w = math.min<double>(1, ratio / source) / zoom;
+  final h = math.min<double>(1, source / ratio) / zoom;
   return Rect.fromLTWH(
     (1 - w) * (align.x + 1) / 2,
     (1 - h) * (align.y + 1) / 2,
@@ -252,9 +271,16 @@ Rect alignedCrop(Size image, Alignment align, {double ratio = 9 / 16}) {
   );
 }
 
-/// [align] after a finger moved the photo [by] in a box of [box]'s size.
-Alignment dragged(Alignment align, Offset by, Size box, Size image) {
-  final crop = alignedCrop(image, align);
+/// [align] after a finger moved the photo [by] in a box of [box]'s size,
+/// zoomed in [zoom] times.
+Alignment dragged(
+  Alignment align,
+  Offset by,
+  Size box,
+  Size image, {
+  double zoom = 1,
+}) {
+  final crop = alignedCrop(image, align, zoom: zoom);
   double move(double from, double by, double side, double shown) {
     final hidden = side / shown - side;
     return hidden < 1 ? from : (from - by * 2 / hidden).clamp(-1.0, 1.0);

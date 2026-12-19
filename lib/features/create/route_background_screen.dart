@@ -61,8 +61,10 @@ class _RouteBackgroundScreenState extends ConsumerState<RouteBackgroundScreen> {
   /// or the user's photo.
   String _chosen = mapColours.first.photoId;
 
-  /// Which part of the user's photo is seen.
+  /// Which part of the user's photo is seen, and how far zoomed in.
   Alignment _align = Alignment.center;
+  double _zoom = 1;
+  double _zoomAtStart = 1;
 
   /// The Strava photo behind [_chosen], for its border.
   String? _stravaPhoto;
@@ -101,6 +103,7 @@ class _RouteBackgroundScreenState extends ConsumerState<RouteBackgroundScreen> {
         _chosen = photoId;
         _stravaPhoto = stravaPhoto;
         _align = Alignment.center;
+        _zoom = 1;
       });
 
   void _setVideo({required bool video}) => setState(() {
@@ -134,7 +137,7 @@ class _RouteBackgroundScreenState extends ConsumerState<RouteBackgroundScreen> {
       (before != null && before.activityId == widget.activityId
               ? before
               : MapVideo(activityId: widget.activityId, photoId: _chosen))
-          .copyWith(photoId: _chosen, align: _align);
+          .copyWith(photoId: _chosen, align: _align, zoom: _zoom);
 
   Future<void> _next() async {
     if (!await askRoutePrivacy(context, ref) || !mounted) return;
@@ -162,7 +165,9 @@ class _RouteBackgroundScreenState extends ConsumerState<RouteBackgroundScreen> {
     if (_isOwn) {
       final photo = await ref.read(mapPhotoProvider(_chosen).future);
       if (!mounted) return;
-      if (photo != null) crop = alignedCrop(_sizeOf(photo), _align);
+      if (photo != null) {
+        crop = alignedCrop(_sizeOf(photo), _align, zoom: _zoom);
+      }
     }
     await startDraft(
       context,
@@ -298,15 +303,26 @@ class _RouteBackgroundScreenState extends ConsumerState<RouteBackgroundScreen> {
       aspectRatio: 9 / 16,
       child: LayoutBuilder(
         builder: (context, box) => GestureDetector(
-          onPanUpdate: photo == null
+          // One finger moves the photo, two also zoom it (feedback,
+          // 19 Dec 2026). A double tap puts it back.
+          onScaleStart: photo == null ? null : (_) => _zoomAtStart = _zoom,
+          onScaleUpdate: photo == null
               ? null
-              : (drag) => setState(() {
+              : (gesture) => setState(() {
+                    _zoom = clampZoom(_zoomAtStart * gesture.scale);
                     _align = dragged(
                       _align,
-                      drag.delta,
+                      gesture.focalPointDelta,
                       box.biggest,
                       _sizeOf(photo),
+                      zoom: _zoom,
                     );
+                  }),
+          onDoubleTap: photo == null
+              ? null
+              : () => setState(() {
+                    _zoom = 1;
+                    _align = Alignment.center;
                   }),
           child: _video
               ? MapVideoView(
@@ -318,6 +334,7 @@ class _RouteBackgroundScreenState extends ConsumerState<RouteBackgroundScreen> {
                   cacheWidth: 720,
                   photo: photo,
                   align: _align,
+                  zoom: _zoom,
                   child: _Route(
                     polyline: polyline,
                     padding: 0.14,
@@ -533,6 +550,7 @@ class _Background extends StatelessWidget {
     required this.cacheWidth,
     this.photo,
     this.align = Alignment.center,
+    this.zoom = 1,
     this.child,
   });
 
@@ -542,6 +560,7 @@ class _Background extends StatelessWidget {
   /// The user's, decoded.
   final ui.Image? photo;
   final Alignment align;
+  final double zoom;
   final Widget? child;
 
   @override
@@ -563,11 +582,49 @@ class _Background extends StatelessWidget {
             cacheWidth: cacheWidth,
           )
         else
-          RawImage(image: photo, fit: BoxFit.cover, alignment: align),
+          CustomPaint(painter: _PhotoCrop(photo, align, zoom)),
         if (child case final child?) child,
       ],
     );
   }
+}
+
+/// The part of [photo] that [alignedCrop] picks, filling the box: the
+/// same crop the editor and the map video use.
+class _PhotoCrop extends CustomPainter {
+  _PhotoCrop(this.photo, this.align, this.zoom);
+
+  final ui.Image? photo;
+  final Alignment align;
+  final double zoom;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final image = photo;
+    if (image == null || size.isEmpty) return;
+    final whole = Size(image.width.toDouble(), image.height.toDouble());
+    final crop = alignedCrop(
+      whole,
+      align,
+      ratio: size.width / size.height,
+      zoom: zoom,
+    );
+    canvas.drawImageRect(
+      image,
+      Rect.fromLTWH(
+        crop.left * whole.width,
+        crop.top * whole.height,
+        crop.width * whole.width,
+        crop.height * whole.height,
+      ),
+      Offset.zero & size,
+      Paint()..filterQuality = FilterQuality.medium,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_PhotoCrop old) =>
+      old.photo != photo || old.align != align || old.zoom != zoom;
 }
 
 /// The route in the editor's neon style, fitted with [padding] (a

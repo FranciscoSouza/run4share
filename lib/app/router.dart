@@ -5,6 +5,7 @@ import 'package:run4share/app/material.dart';
 import 'package:run4share/app/theme/app_colors.dart';
 import 'package:run4share/features/activities/activity_form_screen.dart';
 import 'package:run4share/features/analytics/analytics.dart';
+import 'package:run4share/features/app_icon/app_icon_screen.dart';
 import 'package:run4share/features/create/create_screen.dart';
 import 'package:run4share/features/create/crop_screen.dart';
 import 'package:run4share/features/create/route_background_screen.dart';
@@ -43,6 +44,7 @@ abstract final class AppRoutes {
   static const activities = '/activities';
   static const creations = '/creations';
   static const settings = '/settings';
+  static const appIcon = '/settings/app-icon';
 
   /// Laboratory only.
   static const videoTrial = '/lab/video';
@@ -222,6 +224,11 @@ final routerProvider = Provider<GoRouter>((ref) {
           colour: AppColors.neutral0,
           child: ProScreen(),
         ),
+      ),
+      GoRoute(
+        path: AppRoutes.appIcon,
+        parentNavigatorKey: _rootKey,
+        builder: (context, state) => const PhoneWidth(child: AppIconScreen()),
       ),
       GoRoute(
         path: AppRoutes.invite,

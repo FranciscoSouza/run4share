@@ -65,6 +65,8 @@ flutter:
     - assets/strava/
     # Template photos (see the README there).
     - assets/templates/
+    # Custom app icon previews (tool/icon/app_icons.py).
+    - assets/app_icons/
 
   fonts:
     - family: BarlowCondensed

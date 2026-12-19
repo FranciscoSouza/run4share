@@ -477,7 +477,7 @@
   "mapMyPhoto": "Ma photo",
   "mapColours": "Couleurs",
   "mapPictures": "Images",
-  "mapDragHint": "Faites glisser la photo pour la déplacer.",
+  "mapDragHint": "Faites glisser pour la déplacer, pincez pour zoomer.",
   "mapSide": "Carte latérale",
   "mapBig": "Grande carte",
   "mapLength": "Durée",
@@ -540,5 +540,11 @@
   "shareStravaNotNow": "Plus tard",
   "shareStravaOpening": "Enregistrée dans Photos. Ouverture de {name} dans Strava…",
   "shareStravaFailed": "Impossible d’ouvrir Strava.",
-  "shareStravaStepVideo": "Ajoute la vidéo la plus récente de ta galerie"
+  "shareStravaStepVideo": "Ajoute la vidéo la plus récente de ta galerie",
+  "settingsAppIcon": "Icône de l'app",
+  "appIconBody": "Choisissez l'apparence de run4share sur votre écran d'accueil.",
+  "appIconMore": "{count} icônes de plus avec Pro",
+  "appIconAndroid": "L'écran d'accueil peut mettre quelques secondes à afficher la nouvelle icône.",
+  "appIconFailed": "Impossible de changer l'icône. Réessayez.",
+  "appIconName": "{id, select, white{Blanc} black{Noir} mono{Mono} neon{Néon} brasil{Brésil} run{Course} ride{Vélo} hike{Rando} workout{Muscu} medal{Médaille} trophy{Trophée} other{Par défaut}}"
 }

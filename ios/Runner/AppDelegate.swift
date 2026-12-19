@@ -90,6 +90,25 @@ import UserNotifications
         }
         UIPasteboard.general.setData(data, forPasteboardType: "public.png")
         result(true)
+      // Custom app icons (Pro): "standard" or an id from
+      // lib/features/app_icon/app_icon.dart, whose icon set is
+      // AppIcon-<Id> (tool/icon/app_icons.py).
+      case "appIcon":
+        let name = UIApplication.shared.alternateIconName
+        result(name.map { String($0.dropFirst("AppIcon-".count)).lowercased() } ?? "standard")
+      case "setAppIcon":
+        guard UIApplication.shared.supportsAlternateIcons,
+          let id = call.arguments as? String
+        else {
+          result(false)
+          return
+        }
+        let name: String? =
+          id == "standard" ? nil : "AppIcon-" + id.prefix(1).uppercased() + id.dropFirst()
+        // iOS shows its own short message once the icon has changed.
+        UIApplication.shared.setAlternateIconName(name) { error in
+          DispatchQueue.main.async { result(error == nil) }
+        }
       default:
         result(FlutterMethodNotImplemented)
       }

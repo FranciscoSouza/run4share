@@ -13,6 +13,7 @@ import 'package:run4share/app/system.dart';
 import 'package:run4share/app/theme/app_spacing.dart';
 import 'package:run4share/app/window_shape.dart';
 import 'package:run4share/features/analytics/analytics.dart';
+import 'package:run4share/features/app_icon/app_icon.dart';
 import 'package:run4share/features/health/connect_health.dart';
 import 'package:run4share/features/health/health_connect_sync.dart';
 import 'package:run4share/features/lab/lab.dart';
@@ -30,6 +31,7 @@ import 'package:run4share/features/strava/strava_models.dart';
 import 'package:run4share/l10n/l10n.dart';
 import 'package:run4share/shared/widgets/grouped_list.dart';
 import 'package:run4share/shared/widgets/pills.dart';
+import 'package:run4share/shared/widgets/pro_badge.dart';
 import 'package:run4share/shared/widgets/segmented_toggle.dart';
 import 'package:run4share/shared/widgets/side_rail.dart';
 
@@ -148,6 +150,15 @@ class SettingsScreen extends ConsumerWidget {
                 ? l10n.settingsLanguageSubtitle(l10n.languageName)
                 : l10n.languageName,
             onTap: () => _chooseLanguage(context, ref),
+          ),
+          GroupedListTile(
+            icon: AppIcons.appIcon,
+            title: l10n.settingsAppIcon,
+            subtitle: l10n.appIconName(
+              (ref.watch(appIconProvider).value ?? AppIconStyle.standard).name,
+            ),
+            trailing: isPro ? null : const ProBadge(),
+            onTap: () => context.push(AppRoutes.appIcon),
           ),
           if (canRemind)
             GroupedListTile(

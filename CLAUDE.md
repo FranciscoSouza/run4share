@@ -1291,6 +1291,35 @@ and Play production (full rollout, release notes en-US and pt-BR). Steps:
 - App Store Connect's main language is English (U.K.); the five What's New
   texts are pasted per language.
 
+**Phase 41 (19 Dec 2026), from user feedback, in 2.5.0 (8); all tests pass:**
+- Pinch to zoom the own photo behind the map video: `MapVideo.zoom`
+  (1–4, saved only when not 1), `alignedCrop(..., zoom)`; the background
+  screen pinches (scale gesture), drags at that zoom, double tap resets.
+- Custom app icons (Pro), from the preview Francisco approved
+  (https://claude.ai/artifact/KMEeAZE3pQsBTEuXNHsCwb): Default (free) and
+  White, Black, Mono, Neon, Brasil, Run, Ride, Hike, Workout, Medal,
+  Trophy (Pro). Settings › Preferences › App icon → `AppIconScreen`
+  (`/settings/app-icon`); without Pro a Pro icon opens Pro.
+  - Assets come from `tool/icon/app_icons.py` (Pillow + pycairo): iOS
+    single-size `AppIcon-<Name>.appiconset`s listed in
+    `ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES`; Android adaptive
+    `mipmap-anydpi-v26/ic_launcher_<id>.xml`; previews in
+    `assets/app_icons/`. The r4s colourways recolour the default icon;
+    sport icons are Lucide glyphs.
+  - Native, on `run4share/system`: `appIcon` / `setAppIcon`. iOS
+    `setAlternateIconName` (iOS shows its own message). Android: the
+    launcher entry moved from MainActivity to activity-aliases
+    `.Icon<Id>`, only the chosen one enabled (`AppIcons.kt`). Updating
+    from 2.4.0 may move or remove a pinned home screen icon once.
+  - Analytics: `app_icon` (icon id); `pro_gate` feature `app_icon`.
+- Photo zoom approved by Francisco on their iPhone (19 Dec 2026).
+- Add to Strava on the map video's Share screen too (`MapShareScreen`):
+  phase 40 had missed it; found by Francisco, 19 Dec 2026. Not yet confirmed
+  on a phone.
+- Start the Android app by component from adb
+  (`com.run4share.app/com.run4share.run4share.IconStandard`): the launcher
+  entry is an alias now.
+
 ## Decisions already taken (do not reopen without asking)
 
 - Clean start: nothing from `~/development/src/run_sharing` (older

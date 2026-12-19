@@ -35,4 +35,21 @@ class FakeSystemActions implements SystemActions {
 
   @override
   Future<void> openStoreListing() async => storeListings++;
+
+  /// The home screen icon's id, and every change asked for.
+  String appIconId = 'standard';
+  final appIconChanges = <String>[];
+
+  /// False: the phone refuses (no alternate icons).
+  bool changesAppIcon = true;
+
+  @override
+  Future<String> appIcon() async => appIconId;
+
+  @override
+  Future<bool> setAppIcon(String id) async {
+    appIconChanges.add(id);
+    if (changesAppIcon) appIconId = id;
+    return changesAppIcon;
+  }
 }

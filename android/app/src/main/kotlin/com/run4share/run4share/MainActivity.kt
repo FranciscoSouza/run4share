@@ -113,6 +113,13 @@ class MainActivity : FlutterFragmentActivity() {
                             }
                         }
                     }
+                    // Custom app icons (Pro): one launcher alias per icon
+                    // (AndroidManifest.xml), only the chosen one enabled.
+                    "appIcon" -> result.success(AppIcons.current(this))
+                    "setAppIcon" -> {
+                        val id = call.arguments as? String
+                        result.success(id != null && AppIcons.choose(this, id))
+                    }
                     else -> result.notImplemented()
                 }
             }

@@ -179,6 +179,23 @@ void main() {
     expect(alignedCrop(landscape, Alignment.centerRight).right, 1);
   });
 
+  test('a pinch shows less of the photo, never past its edge', () {
+    const portrait = Size(900, 1600);
+    final whole = alignedCrop(portrait, Alignment.center);
+    final twice = alignedCrop(portrait, Alignment.center, zoom: 2);
+    expect(twice.width, closeTo(whole.width / 2, 1e-9));
+    expect(twice.height, closeTo(whole.height / 2, 1e-9));
+    expect(twice.center.dx, closeTo(0.5, 1e-9));
+    // Zoomed in, a 9:16 photo can be moved, and stops at its top.
+    const box = Size(90, 160);
+    final up =
+        dragged(Alignment.center, const Offset(0, 900), box, portrait, zoom: 2);
+    expect(up.y, -1);
+    expect(alignedCrop(portrait, up, zoom: 2).top, 0);
+    expect(clampZoom(9), maxZoom);
+    expect(clampZoom(0.4), 1);
+  });
+
   test('free is the side map on a colour', () {
     final free = MapVideo(activityId: 1, photoId: mapColours[2].photoId);
     expect(free.needsPro, isFalse);
@@ -192,6 +209,7 @@ void main() {
       activityId: 7,
       photoId: 'photo:a',
       align: Alignment(0.5, -1),
+      zoom: 2.5,
       layout: MapLayout.big,
       chosen: {MapStat.time, MapStat.climb},
       seconds: 15,
@@ -338,6 +356,43 @@ void main() {
       expect(c.read(mapVideoProvider)!.seconds, 15);
     });
 
+    Future<void> openShare(WidgetTester tester, ProviderContainer c) async {
+      c.read(mapVideoProvider.notifier).video =
+          MapVideo(activityId: id, photoId: mapColours.first.photoId);
+      c.read(routerProvider).push(AppRoutes.mapVideoShare).ignore();
+      await settle(tester);
+      expect(find.byType(MapShareScreen), findsOneWidget);
+    }
+
+    testWidgets('a Strava activity: Add to Strava saves and opens it', (
+      tester,
+    ) async {
+      final c = await pump(tester);
+      await openShare(tester, c);
+      await tester.tap(find.bySemanticsLabel('Add to Strava'));
+      await settle(tester, rounds: 30);
+      expect(share.savedVideos, hasLength(1));
+      expect(find.text('Add it to your Strava activity'), findsOneWidget);
+      await tester.tap(find.text('Open in Strava'));
+      await settle(tester);
+      expect(share.openedStrava, ['1']);
+      expect(find.byType(MapShareScreen), findsOneWidget);
+    });
+
+    testWidgets('not from Strava: no Add to Strava', (tester) async {
+      final c = await pump(tester);
+      await tester.runAsync(
+        () => (db.update(db.activities)..where((a) => a.id.equals(id))).write(
+          const ActivitiesCompanion(
+            source: Value(ActivitySource.appleHealth),
+          ),
+        ),
+      );
+      await openShare(tester, c);
+      expect(find.text('Save to Photos'), findsOneWidget);
+      expect(find.text('Add to Strava'), findsNothing);
+    });
+
     testWidgets('a photo can be tried; sharing it asks for Pro', (
       tester,
     ) async {
@@ -346,7 +401,7 @@ void main() {
       await tester.tap(find.text('My photo'));
       await settle(tester);
       expect(photos.picks, 1);
-      expect(find.text('Drag the photo to move it.'), findsOneWidget);
+      expect(find.text('Drag to move it, pinch to zoom.'), findsOneWidget);
       await tester.tap(find.text('Next'));
       await settle(tester);
       await tester.tap(find.text('Big map'));

@@ -1010,7 +1010,7 @@
   "mapMyPhoto": "My photo",
   "mapColours": "Colours",
   "mapPictures": "Pictures",
-  "mapDragHint": "Drag the photo to move it.",
+  "mapDragHint": "Drag to move it, pinch to zoom.",
   "mapSide": "Side map",
   "mapBig": "Big map",
   "mapLength": "Length",
@@ -1152,5 +1152,27 @@
   "shareStravaStepVideo": "Add the newest video from your library",
   "@shareStravaStepEdit": {
     "description": "Strava's mobile app: the ⋯ menu, then Edit Activity (Strava's help, Dec 2026). Use Strava's own label in each language."
+  },
+  "settingsAppIcon": "App icon",
+  "appIconBody": "Choose how run4share looks on your home screen.",
+  "appIconMore": "{count} more icons with Pro",
+  "appIconAndroid": "Your home screen can take a few seconds to show the new icon.",
+  "appIconFailed": "Couldn't change the icon. Try again.",
+  "appIconName": "{id, select, white{White} black{Black} mono{Mono} neon{Neon} brasil{Brasil} run{Run} ride{Ride} hike{Hike} workout{Workout} medal{Medal} trophy{Trophy} other{Default}}",
+  "@appIconMore": {
+    "description": "Card at the foot of the App icon screen without Pro. count is 11.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@appIconName": {
+    "description": "Names of the custom app icons (Pro). standard is the default icon; the sport ones name the sport.",
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
   }
 }

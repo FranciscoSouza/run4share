@@ -26,6 +26,12 @@ abstract interface class SystemActions {
 
   /// The app's store page.
   Future<void> openStoreListing();
+
+  /// The home screen icon's id (AppIconStyle), "standard" for the default.
+  Future<String> appIcon();
+
+  /// Changes the home screen icon. False when the phone can't.
+  Future<bool> setAppIcon(String id);
 }
 
 class DeviceSystemActions implements SystemActions {
@@ -76,6 +82,26 @@ class DeviceSystemActions implements SystemActions {
         // Needed on iPhone; ignored on Android.
         appStoreId: AppLinks.appStoreId,
       );
+
+  @override
+  Future<String> appIcon() async {
+    try {
+      return await _channel.invokeMethod<String>('appIcon') ?? 'standard';
+    } on PlatformException {
+      return 'standard';
+    } on MissingPluginException {
+      return 'standard';
+    }
+  }
+
+  @override
+  Future<bool> setAppIcon(String id) async {
+    try {
+      return await _channel.invokeMethod<bool>('setAppIcon', id) ?? false;
+    } on PlatformException {
+      return false;
+    }
+  }
 }
 
 final systemActionsProvider = Provider<SystemActions>(

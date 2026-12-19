@@ -182,7 +182,7 @@ class MapScene {
       c.canvas.drawRect(all, Paint()..color = const Color(0xFF26241F));
     } else {
       final size = Size(photo.width.toDouble(), photo.height.toDouble());
-      final crop = alignedCrop(size, video.align);
+      final crop = alignedCrop(size, video.align, zoom: video.zoom);
       c.canvas.drawImageRect(
         photo,
         Rect.fromLTWH(

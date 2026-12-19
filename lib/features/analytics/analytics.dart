@@ -50,6 +50,7 @@ enum AnalyticsEvent {
   export,
   exportFailed,
   stravaSteps,
+  appIcon,
   proGate,
   purchaseStart,
   purchaseDone,

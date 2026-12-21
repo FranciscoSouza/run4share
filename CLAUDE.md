@@ -1320,6 +1320,31 @@ and Play production (full rollout, release notes en-US and pt-BR). Steps:
   (`com.run4share.app/com.run4share.run4share.IconStandard`): the launcher
   entry is an alias now.
 
+**Release 2.5.0 (8) (19 Dec 2026):** phase 41 and Add to Strava on map
+videos. 2.4.0 (7) was live on both stores by then. Sent for review on both
+stores 19 Dec 2026: App Store (automatic release, all users at once, five
+languages) and Play production (full rollout, en-US and pt-BR). Steps:
+`docs/release-2.5.0.md`.
+- Release notes (Francisco): always written as the app talking to the
+  customer, with humour, like Nubank's: short paragraphs, blank lines, no
+  emojis, nothing that reads like AI, under 500 characters, each language
+  in its own words. 2.5.0's are the model; show Francisco the Portuguese.
+- `xcodebuild -exportArchive` needs Xcode signed in and the user's Terminal;
+  `tool/release/ios-upload.plist` uploads straight to App Store Connect.
+
+- iOS 2.5.0 (8) rejected 20 Dec 2026 by an automated message: "The app
+  crashed on launch", with no crash log. Never reproduced: the same build
+  opened every time on Francisco's iPhone 16 Pro Max (iOS 27.3) as an
+  update, and debug builds opened on clean iPhone and iPad simulators. Not
+  tried: a clean install of a release build on a real phone. Build 9 is the
+  same code on Flutter 3.50.3, which fixes an iOS crash while the app closes
+  (flutter/flutter#195495); that it was the cause is a guess. Build 9 was
+  resubmitted with a reply to Apple on 20 Dec 2026. Android stays
+  on 2.5.0 (8), built with 3.50.0.
+- `flutter build ipa` hangs at "Running Xcode build" while the project is
+  open in Xcode: it waits for a file lock. Close it there, or build a copy
+  of the project in another folder (it needs `firebase.json` too).
+
 ## Decisions already taken (do not reopen without asking)
 
 - Clean start: nothing from `~/development/src/run_sharing` (older

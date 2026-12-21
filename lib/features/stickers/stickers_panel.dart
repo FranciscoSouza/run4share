@@ -74,6 +74,8 @@ class _StickersPanelState extends State<StickersPanel> {
           badge: ItemBadge(
             itemId: extraNewId(kind, value),
             pro: !widget.isPro && !extraIsFree(kind, value),
+            // A new Pro item says both, or it looks free until tapped.
+            both: true,
           ),
           onTap: () => widget.onAdd(kind, value),
           child: ExtraStickerView(

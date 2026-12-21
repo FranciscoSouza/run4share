@@ -597,6 +597,17 @@ void main() {
     expect(find.text('PRO'), findsWidgets);
   });
 
+  testWidgets('a new Pro tile says NEW and PRO, not only NEW', (
+    tester,
+  ) async {
+    await openEditor(tester, calories: 365);
+    await openStickers(tester);
+    // Your text (NEW, free), start time (PRO), calories and weekday (NEW
+    // and PRO).
+    expect(find.text('NEW', skipOffstage: false), findsNWidgets(3));
+    expect(find.text('PRO', skipOffstage: false), findsNWidgets(3));
+  });
+
   testWidgets('without Pro stickers, Share goes straight on', (tester) async {
     await openEditor(tester);
     await tester.tap(find.text('Share'));

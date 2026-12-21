@@ -49,7 +49,9 @@ send 2.6.0. Build 2.6.0 (10) was uploaded on 21 Dec 2026.
 
 ## Google Play
 
-2.5.0 (8) is live; nothing is in review.
+Sent for review 21 Dec 2026 (production, full rollout, en-US and pt-BR
+notes) with managed publishing on: once approved, it waits for
+Francisco's Publishing overview › Publish changes.
 
 1. **Publishing overview › Managed publishing: on** (before sending for
    review), so an approved update waits.

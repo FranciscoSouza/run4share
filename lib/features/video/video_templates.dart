@@ -8,6 +8,7 @@ import 'package:run4share/features/video/scenes.dart';
 import 'package:run4share/features/video/scenes_gear.dart';
 import 'package:run4share/features/video/scenes_hike.dart';
 import 'package:run4share/features/video/scenes_pets.dart';
+import 'package:run4share/features/video/scenes_pilates.dart';
 import 'package:run4share/features/video/scenes_ride.dart';
 import 'package:run4share/features/video/scenes_run.dart';
 import 'package:run4share/features/video/scenes_walk.dart';
@@ -53,8 +54,8 @@ class VideoTemplate {
   final double markBaseline;
 }
 
-/// Only Above the Clouds, Lift Off (Francisco, 8 Dec 2026) and Fetch
-/// (10 Dec 2026) are free.
+/// Only Above the Clouds, Lift Off (Francisco, 8 Dec 2026), Fetch
+/// (10 Dec 2026) and Carriage Glide (21 Dec 2026) are free.
 const videoTemplates = <VideoTemplate>[
   VideoTemplate(
     id: 'above-the-clouds',
@@ -323,6 +324,23 @@ const videoTemplates = <VideoTemplate>[
     name: 'Neon Gym',
     sport: SportKind.workout,
     paint: paintNeonGym,
+    needs: [Metric.time],
+    pro: true,
+  ),
+  // Pilates (Francisco, 21 Dec 2026): Carriage Glide is free.
+  VideoTemplate(
+    id: 'carriage-glide',
+    name: 'Carriage Glide',
+    sport: SportKind.pilates,
+    paint: paintCarriageGlide,
+    needs: [Metric.time],
+    markColour: Color(0xFF3B2F2A),
+  ),
+  VideoTemplate(
+    id: 'hundred-breaths',
+    name: 'Hundred Breaths',
+    sport: SportKind.pilates,
+    paint: paintHundredBreaths,
     needs: [Metric.time],
     pro: true,
   ),

@@ -107,6 +107,17 @@ const newItemVersions = <String, String>{
   'video:gel-boost': '2.2.0',
   // Share › Add to Strava (phase 40).
   'share:strava': '2.4.0',
+  // Pilates (21 Dec 2026): a new label, so their 30 days start with them.
+  'template:reformer-light': '2.6.0',
+  'template:mat-and-ring': '2.6.0',
+  'template:the-hundred': '2.6.0',
+  'template:prop-wall': '2.6.0',
+  'video:carriage-glide': '2.6.0',
+  'video:hundred-breaths': '2.6.0',
+  // Own text (phase 41) and the new activity stickers beside it.
+  'sticker:text': '2.6.0',
+  'sticker:calories': '2.6.0',
+  'sticker:weekday': '2.6.0',
 };
 
 /// How long an unused item stays NEW.
@@ -156,7 +167,10 @@ bool isDataSticker(ExtraKind kind) => switch (kind) {
       ExtraKind.label ||
       ExtraKind.time ||
       ExtraKind.phrase ||
-      ExtraKind.stamp =>
+      ExtraKind.stamp ||
+      ExtraKind.text ||
+      ExtraKind.calories ||
+      ExtraKind.weekday =>
         false,
       _ => true,
     };

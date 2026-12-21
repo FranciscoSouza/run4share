@@ -16,10 +16,13 @@ import 'package:run4share/shared/widgets/new_badge.dart';
 import 'package:run4share/shared/widgets/pro_badge.dart';
 import 'package:run4share/shared/widgets/side_panel.dart';
 
-/// The editor's sticker pickers. Labels and the neon route are free; the
-/// rest is Pro (each tile says which). Stickers: labels this activity
-/// earned, its start time, mood phrases, and stamps and seals. With
-/// [data], Your data instead: shoe, route, charts and splits.
+/// The editor's sticker pickers. Labels, people's own text and the neon
+/// route are free; the rest is Pro (each tile says which). Text (phase 41):
+/// a field to type your own words, then what this activity has: labels it
+/// earned, its start time, calories and day of the week. The ready-made
+/// phrases and the stamps went (Francisco, 21 Dec 2026); creations that
+/// have them still draw them. With [data], Your data instead: shoe, route,
+/// charts and splits.
 class StickersPanel extends StatefulWidget {
   const StickersPanel({
     required this.facts,
@@ -29,9 +32,13 @@ class StickersPanel extends StatefulWidget {
     required this.isPro,
     required this.onAdd,
     required this.onClose,
+    this.onWrite,
     this.data = false,
     super.key,
   });
+
+  /// Opens the typing screen for a new text.
+  final VoidCallback? onWrite;
 
   /// Shows the Your data stickers rather than the others.
   final bool data;
@@ -56,8 +63,6 @@ class StickersPanel extends StatefulWidget {
 }
 
 class _StickersPanelState extends State<StickersPanel> {
-  Mood _mood = Mood.proud;
-
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -69,6 +74,8 @@ class _StickersPanelState extends State<StickersPanel> {
           badge: ItemBadge(
             itemId: extraNewId(kind, value),
             pro: !widget.isPro && !extraIsFree(kind, value),
+            // A new Pro item says both, or it looks free until tapped.
+            both: true,
           ),
           onTap: () => widget.onAdd(kind, value),
           child: ExtraStickerView(
@@ -142,6 +149,8 @@ class _StickersPanelState extends State<StickersPanel> {
                 ),
               ],
             ] else ...[
+              _Section(title: l10n.textYourText),
+              _WriteField(onTap: widget.onWrite),
               _Section(title: l10n.stickersForActivity),
               _Row(
                 children: [
@@ -152,47 +161,9 @@ class _StickersPanelState extends State<StickersPanel> {
                       labelText(l10n, label),
                     ),
                   tile(ExtraKind.time, '', l10n.stickersTime),
-                ],
-              ),
-              _Section(
-                title: l10n.stickersPhrases,
-                badge: ItemBadge(
-                  itemId: extraNewId(ExtraKind.phrase, ''),
-                  pro: !widget.isPro,
-                ),
-              ),
-              SizedBox(
-                height: 44,
-                child: ListView(
-                  scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.page,
-                  ),
-                  children: [
-                    for (final mood in Mood.values)
-                      Padding(
-                        padding: const EdgeInsets.only(right: AppSpacing.sm),
-                        child: ChoiceChip(
-                          label: Text(moodName(l10n, mood)),
-                          selected: mood == _mood,
-                          onSelected: (_) => setState(() => _mood = mood),
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              for (var i = 0; i < phrasesPerMood; i++)
-                _PhraseRow(
-                  text: phraseText(l10n, phraseId(_mood, i)) ?? '',
-                  onTap: () =>
-                      widget.onAdd(ExtraKind.phrase, phraseId(_mood, i)),
-                ),
-              _Section(title: l10n.stickersStamps),
-              _Row(
-                children: [
-                  for (final stamp in StampKind.values)
-                    tile(ExtraKind.stamp, stamp.name, stampText(l10n, stamp)),
+                  if ((activity.calories ?? 0) > 0)
+                    tile(ExtraKind.calories, '', l10n.stickersCalories),
+                  tile(ExtraKind.weekday, '', l10n.stickersWeekday),
                 ],
               ),
             ],
@@ -426,28 +397,64 @@ class _Tile extends StatelessWidget {
   }
 }
 
-class _PhraseRow extends StatelessWidget {
-  const _PhraseRow({required this.text, required this.onTap});
+/// "Aa  Type your own…  Add": a tap anywhere opens the typing screen.
+class _WriteField extends StatelessWidget {
+  const _WriteField({required this.onTap});
 
-  final String text;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return InkWell(
-      onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.page,
-          vertical: AppSpacing.sm + 2,
-        ),
-        child: Row(
-          children: [
-            Icon(AppIcons.plus, size: 18, color: theme.colorScheme.primary),
-            const SizedBox(width: AppSpacing.md),
-            Expanded(child: Text(text, style: theme.textTheme.bodyLarge)),
-          ],
+    final l10n = context.l10n;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
+      child: Material(
+        color: AppColors.neutral20,
+        borderRadius: BorderRadius.circular(AppRadius.thumb),
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(AppRadius.thumb),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.md,
+              AppSpacing.xs,
+              AppSpacing.xs,
+              AppSpacing.xs,
+            ),
+            child: Row(
+              children: [
+                ExcludeSemantics(
+                  child: Text(
+                    'Aa',
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.md),
+                Expanded(
+                  child: Text(
+                    l10n.textTypeYourOwn,
+                    style: theme.textTheme.bodyLarge?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ),
+                ExcludeSemantics(
+                  child: Padding(
+                    padding: const EdgeInsets.all(AppSpacing.sm),
+                    child: Text(
+                      l10n.textAdd,
+                      style: theme.textTheme.labelLarge?.copyWith(
+                        color: theme.colorScheme.primary,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
         ),
       ),
     );

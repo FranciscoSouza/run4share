@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:run4share/data/database.dart';
 import 'package:run4share/features/depth/depth.dart';
+import 'package:run4share/features/text/own_text.dart';
 import 'package:run4share/features/video/video_motion.dart';
 
 /// Output formats, chosen before editing.
@@ -288,6 +289,16 @@ enum ExtraKind {
 
   /// The calories as food, "≈ 1½ burgers"; value is the food (phase 25).
   food,
+
+  /// A person's own words (phase 41); value is the text, [ExtraSticker.look]
+  /// how it looks.
+  text,
+
+  /// The calories, "365 kcal" (phase 41).
+  calories,
+
+  /// The day of the week, "Sunday" (phase 41).
+  weekday,
 }
 
 /// One extra sticker on the image.
@@ -301,6 +312,7 @@ class ExtraSticker {
     this.colour,
     this.frame = RouteFrame.none,
     this.backing = 0,
+    this.look,
   });
 
   /// Unique within its draft.
@@ -324,21 +336,26 @@ class ExtraSticker {
 
   /// Anything but no frame is Pro to export.
   bool get framed => kind == ExtraKind.route && frame != RouteFrame.none;
+  /// How a [ExtraKind.text] looks; null for every other kind.
+  final TextLook? look;
 
   ExtraSticker copyWith({
     StickerPlacement? placement,
     StickerColour? colour,
     RouteFrame? frame,
     double? backing,
+    String? value,
+    TextLook? look,
   }) =>
       ExtraSticker(
         id: id,
         kind: kind,
-        value: value,
+        value: value ?? this.value,
         placement: placement ?? this.placement,
         colour: colour ?? this.colour,
         frame: frame ?? this.frame,
         backing: backing ?? this.backing,
+        look: look ?? this.look,
       );
 
   Map<String, Object?> toJson() => {
@@ -349,6 +366,7 @@ class ExtraSticker {
         'colour': colour?.name,
         if (frame != RouteFrame.none) 'frame': frame.name,
         if (backing != 0) 'backing': backing,
+        if (look != null) 'textLook': look!.toJson(),
       };
 
   static ExtraSticker? fromJson(Map<String, Object?> json) {
@@ -363,6 +381,9 @@ class ExtraSticker {
             RouteFrame.values.asNameMap()[json['frame']] ?? RouteFrame.none,
         backing:
             (json['backing'] as num?)?.toDouble().clamp(-1.0, 1.0) ?? 0.0,
+        look: json.containsKey('textLook')
+            ? TextLook.fromJson(json['textLook'])
+            : null,
       );
     } on Object {
       return null;
@@ -834,6 +855,33 @@ class CreationDraftNotifier extends Notifier<CreationDraft?> {
           placement,
         ),
       );
+
+  /// Adds a person's own text like [addExtra]; returns its ID.
+  int addText(String text, TextLook look) {
+    final draft = state;
+    if (draft == null) return -1;
+    final id = draft.extras.fold(0, (max, e) => e.id > max ? e.id : max) + 1;
+    _change(
+      draft,
+      draft.copyWith(
+        extras: [
+          ...draft.extras,
+          ExtraSticker(
+            id: id,
+            kind: ExtraKind.text,
+            value: text,
+            look: look,
+            placement: const StickerPlacement(center: Offset(0.5, 0.4)),
+          ),
+        ],
+      ),
+    );
+    return id;
+  }
+
+  /// New words or look for the text sticker [id], where it is.
+  void editText(int id, String text, TextLook look) =>
+      _updateExtra(id, (e) => e.copyWith(value: text, look: look));
 
   void setExtraColour(int id, StickerColour colour) =>
       _updateExtra(id, (e) => e.copyWith(colour: colour));

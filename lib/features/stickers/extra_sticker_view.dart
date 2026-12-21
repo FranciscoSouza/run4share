@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
-import 'package:intl/intl.dart' show DateFormat;
+import 'package:intl/intl.dart'
+    show DateFormat, NumberFormat, toBeginningOfSentenceCase;
 import 'package:run4share/app/app_icons.dart';
 import 'package:run4share/app/material.dart';
 import 'package:run4share/app/theme/app_colors.dart';
@@ -16,6 +17,7 @@ import 'package:run4share/features/stickers/data_sticker_views.dart';
 import 'package:run4share/features/stickers/food.dart';
 import 'package:run4share/features/stickers/polyline.dart';
 import 'package:run4share/features/stickers/sticker_catalogue.dart';
+import 'package:run4share/features/text/own_text.dart';
 import 'package:run4share/l10n/l10n.dart';
 
 const _shadow = [
@@ -75,6 +77,7 @@ class ExtraStickerView extends StatelessWidget {
     this.colour,
     this.frame = RouteFrame.none,
     this.backing = 0,
+    this.look,
     super.key,
   });
 
@@ -88,6 +91,8 @@ class ExtraStickerView extends StatelessWidget {
   /// A route's frame and its backing (phase 39); others ignore them.
   final RouteFrame frame;
   final double backing;
+  /// How a person's text looks ([ExtraKind.text] only).
+  final TextLook? look;
 
   @override
   Widget build(BuildContext context) =>
@@ -167,6 +172,28 @@ class ExtraStickerView extends StatelessWidget {
               ),
             _ => const SizedBox.shrink(),
           },
+        ExtraKind.text => OwnTextView(
+            text: value,
+            // Painted: the paint is the colour.
+            look: colour == null
+                ? look ?? const TextLook()
+                : (look ?? const TextLook()).copyWith(colour: c.color),
+          ),
+        ExtraKind.calories => _Line(
+            icon: AppIcons.flame,
+            text: '${NumberFormat('0', l10n.localeName).format(
+              activity.calories ?? 0,
+            )} kcal',
+            colour: c,
+          ),
+        ExtraKind.weekday => _Line(
+            icon: AppIcons.calendar,
+            text: toBeginningOfSentenceCase(
+              DateFormat.EEEE(l10n.localeName).format(activity.startLocal),
+              l10n.localeName,
+            ),
+            colour: c,
+          ),
         ExtraKind.phrase => _Phrase(
             text: phraseText(l10n, value) ?? value,
             colour: c,
@@ -261,6 +288,35 @@ class _Time extends StatelessWidget {
         Text(
           DateFormat.Hm(locale).format(start),
           style: _bold(170, c, shadow: shadow).copyWith(
+            fontWeight: FontWeight.w700,
+            fontStyle: FontStyle.normal,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// An icon and a short line, drawn like the start time.
+class _Line extends StatelessWidget {
+  const _Line({required this.icon, required this.text, required this.colour});
+
+  final IconData icon;
+  final String text;
+  final StickerColour colour;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = colour.color;
+    final shadow = colour.isLight;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(icon, size: 110, color: c, shadows: shadow ? _shadow : null),
+        const SizedBox(width: 28),
+        Text(
+          text,
+          style: _bold(150, c, shadow: shadow).copyWith(
             fontWeight: FontWeight.w700,
             fontStyle: FontStyle.normal,
           ),
@@ -439,6 +495,7 @@ List<CanvasItem> extraItems(
               colour: surfaceColour(extra.placement.surface, extra.colour),
               frame: extra.frame,
               backing: extra.backing,
+              look: extra.look,
             ),
           ),
         ),

@@ -2,7 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:run4share/app/material.dart';
 import 'package:run4share/data/database.dart';
 import 'package:run4share/features/analytics/analytics.dart';
-import 'package:run4share/features/map_video/map_video_activity_screen.dart';
+import 'package:run4share/features/create/create_screen.dart';
 import 'package:run4share/features/news/whats_new.dart';
 import 'package:run4share/l10n/app_localizations.dart';
 
@@ -53,13 +53,14 @@ void main() {
     expect(analytics.last(AnalyticsEvent.whatsNew), {'action': 'close'});
   });
 
-  testWidgets('its button opens the map video', (tester) async {
+  testWidgets('its button opens Create', (tester) async {
     await launch(tester);
-    await tester.tap(find.text('Make a map video'));
+    expect(find.text('Made from your feedback. Thank you!'), findsOneWidget);
+    await tester.tap(find.text('Try it now'));
     await settle(tester);
-    expect(find.byType(MapVideoActivityScreen), findsOneWidget);
+    expect(find.byType(CreateScreen), findsOneWidget);
     expect(await seen(tester), whatsNewVersion);
-    expect(analytics.last(AnalyticsEvent.whatsNew), {'action': 'map'});
+    expect(analytics.last(AnalyticsEvent.whatsNew), {'action': 'create'});
   });
 
   testWidgets('not there otherwise', (tester) async {

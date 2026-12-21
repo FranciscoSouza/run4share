@@ -239,7 +239,7 @@ void main() {
         lessThanOrEqualTo(951 / 2),
       );
       expect(
-        tester.getRect(find.byIcon(AppIcons.sticker).last).left,
+        tester.getRect(find.byIcon(AppIcons.text).last).left,
         greaterThanOrEqualTo(951 / 2),
       );
     },
@@ -344,7 +344,7 @@ final _screens = <_Screen>[
   _s('editor', AppRoutes.editor, before: _edit),
   _s('editor laptop', AppRoutes.editor, before: _edit),
   for (final (name, icon) in [
-    ('stickers', AppIcons.sticker),
+    ('stickers', AppIcons.text),
     ('data', AppIcons.chart),
     ('photo', AppIcons.image),
     ('motion', AppIcons.motion),

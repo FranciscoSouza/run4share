@@ -8,7 +8,7 @@ import 'package:run4share/features/settings/units.dart';
 import 'package:run4share/l10n/l10n.dart';
 import 'package:run4share/shared/widgets/activity_card.dart';
 
-enum SportKind { run, ride, hike, walk, workout, other }
+enum SportKind { run, ride, hike, walk, workout, pilates, other }
 
 SportKind sportKindOf(String sportType) => switch (sportType) {
       'Run' || 'TrailRun' || 'VirtualRun' => SportKind.run,
@@ -23,6 +23,7 @@ SportKind sportKindOf(String sportType) => switch (sportType) {
         SportKind.ride,
       'Hike' => SportKind.hike,
       'Walk' => SportKind.walk,
+      'Pilates' => SportKind.pilates,
       'Workout' ||
       'WeightTraining' ||
       'Crossfit' ||
@@ -165,7 +166,9 @@ class ActivityFormat {
           value: this.speed(speed),
           unit: speedUnit,
         )
-      else if (kind != SportKind.other && kind != SportKind.workout)
+      else if (kind != SportKind.other &&
+          kind != SportKind.workout &&
+          kind != SportKind.pilates)
         ActivityStat(label: l10n.statPace, value: pace(speed), unit: paceUnit),
     ];
   }
@@ -207,5 +210,6 @@ IconData sportIcon(SportKind kind) => switch (kind) {
       SportKind.ride => AppIcons.bike,
       SportKind.hike => AppIcons.hike,
       SportKind.workout => AppIcons.gym,
+      SportKind.pilates => AppIcons.pilates,
       SportKind.other => AppIcons.pulse,
     };

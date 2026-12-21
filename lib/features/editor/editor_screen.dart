@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
+import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:run4share/app/app_icons.dart';
@@ -27,6 +28,7 @@ import 'package:run4share/features/editor/photo_effect.dart';
 import 'package:run4share/features/editor/photo_effects_panel.dart';
 import 'package:run4share/features/editor/sticker_data.dart';
 import 'package:run4share/features/editor/sticker_theme.dart';
+import 'package:run4share/features/editor/sticker_view.dart' show canvasUnits;
 import 'package:run4share/features/editor/story_canvas.dart';
 import 'package:run4share/features/editor/style_panels.dart';
 import 'package:run4share/features/editor/theme_messages.dart';
@@ -42,6 +44,8 @@ import 'package:run4share/features/stickers/sticker_catalogue.dart';
 import 'package:run4share/features/stickers/sticker_facts.dart';
 import 'package:run4share/features/stickers/stickers_panel.dart';
 import 'package:run4share/features/templates/template_info.dart';
+import 'package:run4share/features/text/own_text.dart';
+import 'package:run4share/features/text/own_text_editor.dart';
 import 'package:run4share/features/video/loop_clock.dart';
 import 'package:run4share/features/video/motion_panel.dart';
 import 'package:run4share/features/video/moving_canvas.dart';
@@ -73,6 +77,15 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
 
   /// The selected item: [themeItemId], an extra sticker's ID, or null.
   Object? _selected;
+
+  /// The canvas, for its size on screen when typing over it.
+  final GlobalKey _canvasKey = GlobalKey();
+
+  /// Around the canvas: the typing screen gets a still of the picture.
+  final GlobalKey _shotKey = GlobalKey();
+
+  /// The text sticker being typed again: hidden under the typing screen.
+  int? _typing;
 
   StickerTool? get _tool => switch (_panel) {
         _Panel.textColour => StickerTool.textColour,
@@ -290,6 +303,77 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
       _selected = id;
     });
   }
+
+  /// The typing screen, for a new text or the text sticker [id]. Done
+  /// places a new text and selects it; emptied, an old one goes.
+  Future<void> _writeText([int? id]) async {
+    final drafts = ref.read(creationDraftProvider.notifier);
+    final old = ref
+        .read(creationDraftProvider)
+        ?.extras
+        .where((e) => e.id == id && e.kind == ExtraKind.text)
+        .firstOrNull;
+    if (id != null && old == null) return;
+    final width = _canvasKey.currentContext?.size?.width ??
+        MediaQuery.sizeOf(context).width;
+    // Without the text being edited and without handles, then a still of
+    // the picture for the typing screen to show behind the words.
+    setState(() {
+      _typing = id;
+      _selected = null;
+    });
+    await WidgetsBinding.instance.endOfFrame;
+    if (!mounted) return;
+    final result = await showOwnTextEditor(
+      context,
+      scale: width / canvasUnits,
+      picture: _still(),
+      text: old?.value ?? '',
+      look: old?.look ?? const TextLook(),
+    );
+    if (!mounted) return;
+    setState(() => _typing = null);
+    if (result == null) return;
+    if (old != null) {
+      if (result.text.isEmpty) {
+        _remove(old.id);
+      } else {
+        drafts.editText(old.id, result.text, result.look);
+        setState(() => _selected = old.id);
+      }
+      return;
+    }
+    if (result.text.isEmpty) return;
+    final added = drafts.addText(result.text, result.look);
+    ref.track(AnalyticsEvent.stickerAdded, {'kind': ExtraKind.text.name});
+    ref.read(newItemsProvider.notifier).used(extraNewId(ExtraKind.text, ''));
+    setState(() {
+      if (!_roomy) _panel = null;
+      _selected = added;
+    });
+  }
+
+  /// The canvas as it shows now, or null if it can't be had.
+  ui.Image? _still() {
+    final boundary = _shotKey.currentContext?.findRenderObject();
+    if (boundary is! RenderRepaintBoundary || boundary.debugNeedsPaint) {
+      return null;
+    }
+    try {
+      return boundary.toImageSync(
+        pixelRatio: MediaQuery.devicePixelRatioOf(context),
+      );
+    } on Object {
+      return null;
+    }
+  }
+
+  bool _isText(Object? id) =>
+      ref
+          .read(creationDraftProvider)
+          ?.extras
+          .any((e) => e.id == id && e.kind == ExtraKind.text) ??
+      false;
 
   /// Share, unless the image carries Pro-only stickers (a free template's
   /// chart or route) and there's no Pro: then say so first.
@@ -539,7 +623,7 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
             (_Panel.themes, AppIcons.layers, l10n.editorTheme, news.themes),
             (
               _Panel.stickers,
-              AppIcons.sticker,
+              AppIcons.text,
               l10n.editorStickers,
               news.stickers,
             ),
@@ -582,7 +666,8 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
                               facts,
                               look,
                             );
-                            return StoryCanvas(
+                            final story = StoryCanvas(
+                              key: _canvasKey,
                               watermark: !isPro && scene == null,
                               foreground: sceneMark(draft, watermark: !isPro),
                               format: draft.format,
@@ -601,7 +686,10 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
                               cutOut: cutOut.value,
                               colourPop: draft.depth.colourPop,
                               layers: draft.canHaveDepth,
-                              extras: shown.extras,
+                              extras: [
+                                for (final item in shown.extras)
+                                  if (item.id != _typing) item,
+                              ],
                               editable: true,
                               selected: _selected,
                               activeTool: _tool,
@@ -614,7 +702,18 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
                                 layer: l10n.layerTitle,
                               ),
                               onSelect: _select,
+                              onDoubleTap: (id) {
+                                if (_isText(id)) {
+                                  unawaited(_writeText(id as int));
+                                }
+                              },
                               onTool: (id, tool) => setState(() {
+                                // A text's colour is in its typing screen.
+                                if (tool == StickerTool.textColour &&
+                                    _isText(id)) {
+                                  unawaited(_writeText(id as int));
+                                  return;
+                                }
                                 final panel = switch (tool) {
                                   StickerTool.textColour => _Panel.textColour,
                                   StickerTool.surface => _Panel.surface,
@@ -625,6 +724,10 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
                               onPlacement: _place,
                               onRemove: _remove,
                               oneHandle: shape.isWide,
+                            );
+                            return RepaintBoundary(
+                              key: _shotKey,
+                              child: story,
                             );
                           },
                         );
@@ -650,6 +753,7 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
                                           const [],
                                   isPro: ref.watch(isProProvider),
                                   onAdd: _addExtra,
+                                  onWrite: _writeText,
                                   onClose: () => setState(() => _panel = null),
                                 ),
                               _Panel.data => StickersPanel(

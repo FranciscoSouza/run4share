@@ -1344,6 +1344,98 @@ languages) and Play production (full rollout, en-US and pt-BR). Steps:
 - `flutter build ipa` hangs at "Running Xcode build" while the project is
   open in Xcode: it waits for a file lock. Close it there, or build a copy
   of the project in another folder (it needs `firebase.json` too).
+**Phase 42 status (alignment guides; "phase 39" on its branch):** code done on
+`phase-39-alignment-guides` (21 Dec 2026), from user feedback; Francisco
+approved the design on https://claude.ai/artifact/TAFRNjt57eGjUVrXxrxDVg.
+Not tried on a phone yet. The editor had no guides before this (only
+rotation snapping).
+- Dragging any sticker (`StoryCanvas`, editable only) snaps its centre or
+  edges within 6 px to: the canvas centre lines, the safe margins
+  (`safeMargins`: 6 % sides, 7 % top, 12 % bottom), and the edges and
+  centres of the other stickers. Once on a line, that part of the sticker
+  keeps it until dragged 18 px away, unless another part comes closer to a
+  line. `lib/features/editor/alignment_guides.dart`.
+- Light blue lines (#4CC9FF) for the lines it is on, and the safe area
+  dashed, only while a finger is on the sticker; never exported.
+- One haptic tap each time a part lands on a line (iPhone light impact,
+  Android `selectionClick` = clock tick). It follows the phone's own
+  haptics setting; no switch in the app (Francisco).
+- Rotation still snaps to 0°, 90°, 180° or 270° within 3 degrees, now with
+  the same tap when it becomes straight (the approved spec).
+- Tests: `test/editor/alignment_guides_test.dart`.
+
+**Phase 43 status (Pilates; "phase 40" on its branch):** code done on `phase-40-pilates` (stacked on
+`phase-39-alignment-guides`, 21 Dec 2026), from the designs Francisco approved
+(https://claude.ai/artifact/DFZvWg8ng9Qz97Gi8Nby5y). Not tried on a phone yet.
+- `SportKind.pilates` (after workout, before other): Strava `Pilates`, Health
+  Connect / Apple Health `PILATES` (`sportTypeFor`), and a sixth type on the
+  manual form. No pace, like Workout. Icon: Lucide `flower2` (Lucide has no
+  Pilates or yoga figure). "Pilates" in all five languages; filter chip and
+  names come with it.
+- Reminders still say "workout" for Pilates: the sentences and the phones'
+  own sport keys (`reminderSports`, Swift, Kotlin) were left alone.
+- Pictures: Reformer Light and Mat & Ring (free), The Hundred and Prop Wall
+  (Pro), drawn in `tool/art/pictures.dart` from `scenes_pilates.dart`'s
+  reformer and dial; JPG by ImageMagick (`convert -quality 88`) here instead
+  of `sips`. Stickers: Big Time + banana food (Reformer Light), Time &
+  Calories (Mat & Ring), Big Time in the dial + heart-rate chart (The
+  Hundred), Day Ticket + latte (Prop Wall, both Pro). The pale three take
+  black text, as in the designs (the only templates with a colour).
+  The designs' "≈ 2 croissants" became bananas: there is no croissant food.
+- Videos (`lib/features/video/scenes_pilates.dart`): Carriage Glide (free;
+  the carriage glides, time counts up, calories as the roundest free food)
+  and Hundred Breaths (Pro; 100 dots light, then the time, kcal and average
+  heart rate). The design's heart-rate line became figures: scenes have no
+  chart data. New strings `sceneTheHundred` (kept in English everywhere,
+  as studios say it) and `sceneBreaths`.
+- Sample: 52:30, 287 kcal, about 104 bpm (`demoStreams(heartBase:)`).
+- NEW tags at `2.4.0`; the free sets per sport in the tests include Pilates'
+  two.
+
+**Phase 44 status (Text; "phase 41" on its branch):** code done on `phase-41-text` (stacked on
+`phase-40-pilates`, 21 Dec 2026), from the design Francisco approved on the
+feedback board. Not tried on a phone yet.
+- The editor's Stickers tool is now Text (Lucide `type`). Its panel: "Your
+  text" (a "Type your own…" field with Aa and Add), then "For this activity":
+  the labels, start time, calories ("365 kcal") and the weekday ("Sunday").
+  The mood phrases and the stamps are gone from the panel; creations that
+  have them still draw them (kinds kept, JSON unchanged).
+- Typing screen (`lib/features/text/own_text_editor.dart`): the picture dims,
+  the words show live at their canvas size; Cancel / "18 / 60" / Done; a
+  size slider on the left; alignment, capitals, Pill and Shadow; 7 fonts;
+  7 colours plus a hue/shade picker. 60 characters, 3 lines (`OwnTextLimit`).
+  Done leaves it on the picture; a double tap on it (or its "A" handle)
+  opens it again; emptied, it's removed. Capitals store the words in
+  capitals.
+- `ExtraKind.text` (value = the words, `ExtraSticker.look` = `TextLook`,
+  saved as `textLook`: `look` was already the Surface's key), `calories`,
+  `weekday`, appended. Text is free; calories and weekday are Pro like the
+  start time. NEW tags at `2.4.0`.
+- Fonts (OFL, `assets/fonts/OFL-*.txt`): Inter Bold, Playfair Display Bold
+  Italic and Caveat Bold (static 700 cut from the variable files with
+  fontTools), Archivo Black, DM Mono Medium, Pacifico.
+- Typing screen over a still (Francisco, 21 Dec 2026, after trying it on
+  the iPhone: the editor showing through was hard to read): the editor
+  takes a still of its canvas (`RepaintBoundary` + `toImageSync`), and the
+  typing screen is opaque: that still full size, blurred and dimmed to
+  65 %, so the keyboard covers it rather than shrinking it. The tools sit
+  on a solid strip of the keyboard's grey; the size slider is at most
+  220 pt tall.
+- The double tap is timed by hand in `StoryCanvas` (a GestureDetector
+  double tap would delay every single tap).
+- `tool/preview/text_preview_test.dart` renders the typing screen and every
+  font.
+
+**Release 2.6.0 (10) (21 Dec 2026):** phases 42–44 (built in another
+session on top of 2.3.0 and labelled 2.4.0 (7) there) combined with 2.4.0
+and 2.5.0 on `release-2.6.0` (Francisco). The other session planned the
+release for Friday 25 Dec 2026; its store steps and 2.4.0 texts were not
+used. What's new card (`whatsNewVersion` 2.6.0) keeps its text (thanks for
+the feedback, own text, guides, Pilates). NEW tags for Pilates and Text are
+at 2.6.0. Instagram posts and reels in `store/instagram/2.4.0/` are for
+this release despite the folder name, to be scheduled only once both
+stores show it (Francisco will say).
+
 
 ## Decisions already taken (do not reopen without asking)
 
@@ -1426,3 +1518,6 @@ Still open from design: invite reward, Effort formula.
 - Strava secrets never go into the repo.
 - Repo: https://github.com/FranciscoSouza/run4share.git
 - Conversations in English or Brazilian Portuguese.
+- Instagram (Francisco, 21 Dec 2026): every post goes out in both languages,
+  English and Brazilian Portuguese; reels always get a track added in
+  Instagram (the rendered files are silent).

@@ -70,8 +70,25 @@ abstract final class AppIcons {
   static const IconData hike = LucideIcons.mountain;
   static const IconData walk = LucideIcons.personStanding;
   static const IconData gym = LucideIcons.dumbbell;
+
+  /// Lucide has no Pilates or yoga figure; a calm flower stands in.
+  static const IconData pilates = LucideIcons.flower2;
+
+  /// The alignment guides (What's new).
+  static const IconData guides = LucideIcons.alignHorizontalJustifyCenter;
+
+  /// Thanks for people's feedback (What's new).
+  static const IconData thanks = LucideIcons.messageSquareHeart;
   static const IconData more = LucideIcons.ellipsisVertical;
   static const IconData calendar = LucideIcons.calendar;
+  static const IconData flame = LucideIcons.flame;
+  static const IconData text = LucideIcons.type;
+  static const IconData alignLeft = LucideIcons.textAlignStart;
+  static const IconData alignCentre = LucideIcons.textAlignCenter;
+  static const IconData alignRight = LucideIcons.textAlignEnd;
+  static const IconData palette = LucideIcons.palette;
+  static const IconData caseAsTyped = LucideIcons.caseSensitive;
+  static const IconData caseUpper = LucideIcons.caseUpper;
   static const IconData edit = LucideIcons.pencil;
   static const IconData trash = LucideIcons.trash2;
   static const IconData banana = LucideIcons.banana;

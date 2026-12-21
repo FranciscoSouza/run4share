@@ -8,6 +8,7 @@ import 'package:run4share/features/video/scene_canvas.dart';
 import 'package:run4share/features/video/scene_kit.dart';
 import 'package:run4share/features/video/scenes_gear.dart';
 import 'package:run4share/features/video/scenes_pets.dart';
+import 'package:run4share/features/video/scenes_pilates.dart';
 
 import '../video/drafts/scenes_player.dart';
 
@@ -541,6 +542,119 @@ void _heavyMetal(SceneCanvas c) {
   }
 }
 
+// Pilates (approved 21 Dec 2026). The figures are the template's stickers.
+
+void _reformerLight(SceneCanvas c) {
+  reformerRoom(c);
+  reformer(c, 118);
+}
+
+void _matAndRing(SceneCanvas c) {
+  for (var i = 0; i < 8; i++) {
+    c
+      ..rect(
+        i * 45.0,
+        0,
+        45,
+        640,
+        i.isOdd ? const Color(0xFFE0C6A2) : const Color(0xFFE7CFAD),
+      )
+      ..rect(i * 45.0, 0, 1.5, 640, const Color(0xFFCFB18A));
+  }
+  // The mat, a little askew.
+  c
+    ..group(x: 180, y: 400, turn: -9, () {
+      c.rect(-78, -214, 156, 430, const Color(0xFF7FA392), r: 14);
+      for (var i = 0; i < 12; i++) {
+        c.rect(-70, -200.0 + i * 34, 140, 2, const Color(0xFF739886));
+      }
+      c.rect(-78, -214, 156, 30, const Color(0xFF6E9381), r: 14);
+    })
+    // The ring with its pads.
+    ..group(x: 250, y: 300, () {
+      c
+        ..stroke(
+          Path()..addOval(Rect.fromCircle(center: Offset.zero, radius: 44)),
+          const Color(0xFF3E4F63),
+          10,
+        )
+        ..rect(-14, -54, 28, 18, const Color(0xFFD9917F), r: 7)
+        ..rect(-14, 36, 28, 18, const Color(0xFFD9917F), r: 7);
+    })
+    ..circle(118, 520, 30, const Color(0xFFF2C14E))
+    ..circle(108, 510, 9, const Color(0xFFF8DB8E))
+    // A folded towel.
+    ..group(x: 291, y: 518, turn: 14, () {
+      c
+        ..rect(-39, -32, 78, 64, const Color(0xFFF7F2EA), r: 5)
+        ..rect(-39, -20, 78, 5, const Color(0xFFD9917F))
+        ..rect(-39, 16, 78, 5, const Color(0xFFD9917F));
+    })
+    ..circle(52, 244, 20, const Color(0xFF3E4F63))
+    ..circle(52, 244, 12, const Color(0xFF5C7088));
+}
+
+void _theHundred(SceneCanvas c) => hundredDial(c);
+
+void _propWall(SceneCanvas c) {
+  c
+    ..rect(0, 0, 360, 640, const Color(0xFFF4EBDF))
+    ..rect(38, 344, 284, 164, const Color(0xFFB98A5E), r: 6);
+  const balls = [
+    Color(0xFF7FA392),
+    Color(0xFFE58E7A),
+    Color(0xFF7C9CC4),
+    Color(0xFFF1C35A),
+    Color(0xFFC9B6CC),
+    Color(0xFFE58E7A),
+  ];
+  const groove = Color(0x1F000000);
+  for (final (i, colour) in balls.indexed) {
+    final x = 46.0 + (i % 3) * 92;
+    final y = 352.0 + (i ~/ 3) * 74;
+    c
+      ..rect(x, y, 84, 66, const Color(0xFFE9D8C3))
+      ..circle(x + 42, y + 36, 26, colour);
+    for (final r in const [18.0, 9.0]) {
+      c.stroke(
+        Path()
+          ..addOval(Rect.fromCircle(center: Offset(x + 42, y + 36), radius: r)),
+        groove,
+        2,
+      );
+    }
+  }
+  c
+    ..rect(0, 508, 360, 132, const Color(0xFFC9A47D))
+    ..rect(0, 506, 360, 5, const Color(0xFFAE8963))
+    ..rect(40, 268, 280, 6, const Color(0xFF8A6A55), r: 3);
+  // Two rings on pegs above the shelf.
+  for (final x in const [90.0, 150.0]) {
+    c
+      ..rect(x - 2, 200, 4, 12, const Color(0xFF8A6A55))
+      ..stroke(
+        Path()..addOval(Rect.fromCircle(center: Offset(x, 236), radius: 26)),
+        const Color(0xFF3E4F63),
+        8,
+      )
+      ..rect(x - 9, 202, 18, 12, const Color(0xFFE58E7A), r: 5)
+      ..rect(x - 9, 258, 18, 12, const Color(0xFFE58E7A), r: 5);
+  }
+  c
+    ..circle(226, 250, 18, const Color(0xFFF1C35A))
+    ..circle(262, 250, 18, const Color(0xFFE58E7A))
+    ..circle(296, 252, 16, const Color(0xFF7C9CC4))
+    ..stroke(
+      parsePath(
+        'M300 506Q290 470 300 440M300 506Q320 466 340 452 '
+        'M300 506Q280 480 262 470',
+      ),
+      const Color(0xFF5E8A6C),
+      7,
+    )
+    ..rect(288, 486, 26, 22, const Color(0xFFC9775A), r: 4);
+}
+
 const List<Picture> draftPictures = [
   (
     template: StoryTemplate(
@@ -635,5 +749,49 @@ const List<Picture> draftPictures = [
       position: Offset(0.5, 0.17),
     ),
     paint: _heavyMetal,
+  ),
+  (
+    template: StoryTemplate(
+      id: 'reformer-light',
+      name: 'Reformer Light',
+      themeId: 'big-time',
+      format: ShareFormat.story,
+      colours: _none,
+      sport: SportKind.pilates,
+    ),
+    paint: _reformerLight,
+  ),
+  (
+    template: StoryTemplate(
+      id: 'mat-and-ring',
+      name: 'Mat & Ring',
+      themeId: 'time-calories',
+      format: ShareFormat.story,
+      colours: _none,
+      sport: SportKind.pilates,
+    ),
+    paint: _matAndRing,
+  ),
+  (
+    template: StoryTemplate(
+      id: 'the-hundred',
+      name: 'The Hundred',
+      themeId: 'big-time',
+      format: ShareFormat.story,
+      colours: _none,
+      sport: SportKind.pilates,
+    ),
+    paint: _theHundred,
+  ),
+  (
+    template: StoryTemplate(
+      id: 'prop-wall',
+      name: 'Prop Wall',
+      themeId: 'day-ticket',
+      format: ShareFormat.story,
+      colours: _none,
+      sport: SportKind.pilates,
+    ),
+    paint: _propWall,
   ),
 ];

@@ -24,6 +24,7 @@ String sportName(AppLocalizations l10n, SportKind sport) => switch (sport) {
       SportKind.ride => l10n.typeRide,
       SportKind.hike => l10n.typeHike,
       SportKind.walk => l10n.typeWalk,
+      SportKind.pilates => l10n.typePilates,
       SportKind.workout || SportKind.other => l10n.typeWorkout,
     };
 
@@ -42,7 +43,12 @@ String extraName(AppLocalizations l10n, TemplateExtra extra) =>
         },
       ExtraKind.shoe => l10n.stickersYourData,
       ExtraKind.time => l10n.stickersTime,
-      ExtraKind.phrase || ExtraKind.stamp => l10n.editorStickers,
+      ExtraKind.calories => l10n.stickersCalories,
+      ExtraKind.weekday => l10n.stickersWeekday,
+      ExtraKind.phrase ||
+      ExtraKind.stamp ||
+      ExtraKind.text =>
+        l10n.editorStickers,
     };
 
 /// "Hike · Elevation · Pro": sport, first extra, and Pro while locked.
@@ -126,7 +132,13 @@ void useTemplate(
       ExtraKind.food => (facts.activity.calories ?? 0) > 0,
       ExtraKind.label => labelsFor(facts.activity, history)
           .any((l) => labelValue(l) == extra.value),
-      ExtraKind.time || ExtraKind.phrase || ExtraKind.stamp => true,
+      ExtraKind.calories => (facts.activity.calories ?? 0) > 0,
+      ExtraKind.time ||
+      ExtraKind.weekday ||
+      ExtraKind.phrase ||
+      ExtraKind.stamp ||
+      ExtraKind.text =>
+        true,
     };
     if (has) {
       kept.add(

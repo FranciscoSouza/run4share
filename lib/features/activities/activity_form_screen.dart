@@ -19,7 +19,14 @@ import 'package:run4share/shared/widgets/buttons.dart';
 import 'package:run4share/shared/widgets/pills.dart';
 
 /// Activity types offered for manual entry, as Strava sport types.
-const manualSportTypes = ['Run', 'Ride', 'Hike', 'Walk', 'Workout'];
+const manualSportTypes = [
+  'Run',
+  'Ride',
+  'Hike',
+  'Walk',
+  'Workout',
+  'Pilates',
+];
 
 /// Seconds from "1:02:05", "33:14" or "45" (minutes); null if invalid.
 int? parseDuration(String text) {
@@ -159,6 +166,7 @@ class _ActivityFormState extends ConsumerState<ActivityFormScreen> {
       'Hike' => l10n.typeHike,
       'Walk' => l10n.typeWalk,
       'Workout' => l10n.typeWorkout,
+      'Pilates' => l10n.typePilates,
       _ => l10n.typeRun,
     };
   }

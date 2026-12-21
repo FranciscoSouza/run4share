@@ -1,6 +1,8 @@
+import 'dart:async';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
+import 'package:flutter/gestures.dart' show kDoubleTapTimeout;
 import 'package:flutter/rendering.dart';
 import 'package:run4share/app/app_icons.dart';
 import 'package:run4share/app/material.dart';
@@ -8,6 +10,7 @@ import 'package:run4share/app/theme/app_colors.dart';
 import 'package:run4share/features/create/creation_draft.dart';
 import 'package:run4share/features/depth/cut_out.dart';
 import 'package:run4share/features/depth/depth.dart';
+import 'package:run4share/features/editor/alignment_guides.dart';
 import 'package:run4share/features/editor/photo_effect.dart';
 import 'package:run4share/features/editor/sticker_data.dart';
 import 'package:run4share/features/editor/sticker_theme.dart';
@@ -18,10 +21,16 @@ import 'package:run4share/shared/widgets/logo.dart';
 /// Rotations this close to straight snap to straight.
 const double _snapAngle = 3 * math.pi / 180;
 
-double snapRotation(double radians) {
+double snapRotation(double radians) =>
+    isStraight(radians) ? _nearestQuarter(radians) : radians;
+
+/// Within the snap of 0°, 90°, 180° or 270°.
+bool isStraight(double radians) =>
+    (radians - _nearestQuarter(radians)).abs() < _snapAngle;
+
+double _nearestQuarter(double radians) {
   const quarter = math.pi / 2;
-  final nearest = (radians / quarter).round() * quarter;
-  return (radians - nearest).abs() < _snapAngle ? nearest : radians;
+  return (radians / quarter).round() * quarter;
 }
 
 /// ID of the theme sticker among the canvas items.
@@ -103,6 +112,7 @@ class StoryCanvas extends StatefulWidget {
     this.editable = false,
     this.selected,
     this.onSelect,
+    this.onDoubleTap,
     this.onPlacement,
     this.onRemove,
     this.onTool,
@@ -151,6 +161,9 @@ class StoryCanvas extends StatefulWidget {
   /// The selected item's ID ([themeItemId] or an extra's), or null.
   final Object? selected;
   final ValueChanged<Object?>? onSelect;
+
+  /// A double tap on an item (a person's text opens for editing).
+  final ValueChanged<Object>? onDoubleTap;
   final void Function(Object id, StickerPlacement placement)? onPlacement;
   final ValueChanged<Object>? onRemove;
   final void Function(Object id, StickerTool tool)? onTool;
@@ -178,6 +191,31 @@ class _StoryCanvasState extends State<StoryCanvas> {
   Offset? _startFocal;
   double _startAngle = 0;
   double _startDistance = 1;
+
+  /// While a sticker is dragged: the lines it is on (and the safe
+  /// margins). Null otherwise.
+  Snap? _snap;
+
+  /// Whether the active item is turned straight (for the rotation tap).
+  bool _straight = true;
+
+  /// The last tap, to tell a double tap without delaying single ones (a
+  /// GestureDetector's onDoubleTap holds every tap back).
+  ({Object id, DateTime at})? _lastTap;
+
+  void _onTap(Object id) {
+    widget.onSelect?.call(id);
+    final now = DateTime.now();
+    final last = _lastTap;
+    if (last != null &&
+        last.id == id &&
+        now.difference(last.at) < kDoubleTapTimeout) {
+      _lastTap = null;
+      widget.onDoubleTap?.call(id);
+    } else {
+      _lastTap = (id: id, at: now);
+    }
+  }
 
   List<CanvasItem> get _items {
     final theme = widget.theme;
@@ -216,6 +254,7 @@ class _StoryCanvasState extends State<StoryCanvas> {
   void _onScaleStart(CanvasItem item, ScaleStartDetails details) {
     _active = item.id;
     _start = item.placement;
+    _straight = isStraight(item.placement.rotation);
     _startFocal = details.focalPoint;
     widget.onSelect?.call(item.id);
   }
@@ -226,20 +265,100 @@ class _StoryCanvasState extends State<StoryCanvas> {
     final focal = _startFocal;
     if (id == null || start == null || focal == null) return;
     final delta = details.focalPoint - focal;
-    final center = start.center +
+    final raw = start.center +
         Offset(delta.dx / canvas.width, delta.dy / canvas.height);
+    final scale = (start.scale * details.scale).clamp(
+      StickerPlacement.minScale,
+      StickerPlacement.maxScale,
+    );
+    final snap = _snapFor(
+      id,
+      Offset(raw.dx.clamp(0, 1), raw.dy.clamp(0, 1)),
+      scale,
+      start.rotation,
+      canvas,
+    );
+    final previous = _snap;
+    // A tap each time a part of the sticker lands on a line.
+    final landed = (snap.vertical != null &&
+            (snap.vertical != previous?.vertical ||
+                snap.verticalAnchor != previous?.verticalAnchor)) ||
+        (snap.horizontal != null &&
+            (snap.horizontal != previous?.horizontal ||
+                snap.horizontalAnchor != previous?.horizontalAnchor));
+    if (landed) unawaited(guideTap());
+    setState(() => _snap = snap);
+    final center = snap.center;
     _emit(
       id,
       start.copyWith(
         center: Offset(center.dx.clamp(0, 1), center.dy.clamp(0, 1)),
-        scale: (start.scale * details.scale).clamp(
-          StickerPlacement.minScale,
-          StickerPlacement.maxScale,
-        ),
+        scale: scale,
         rotation: details.pointerCount > 1
-            ? snapRotation(start.rotation + details.rotation)
+            ? _turn(start.rotation + details.rotation)
             : start.rotation,
       ),
+    );
+  }
+
+  /// [raw] snapped straight, with a tap when it becomes straight (the
+  /// approved guides: rotation snaps with the same tap).
+  double _turn(double raw) {
+    final straight = isStraight(raw);
+    if (straight && !_straight) unawaited(guideTap());
+    _straight = straight;
+    return snapRotation(raw);
+  }
+
+  void _onScaleEnd() {
+    if (_snap != null) setState(() => _snap = null);
+  }
+
+  /// A box in canvas fractions for the item with its centre at [center].
+  Rect? _boxOf(Object id, Offset center, double scale, double rotation) {
+    final measured = _sizes[id];
+    if (measured == null) return null;
+    // Turned in canvas units (canvasUnits wide, canvasUnits / ratio high),
+    // then made fractions.
+    final half = rotatedHalf(
+      measured.width * scale,
+      measured.height * scale,
+      rotation,
+    );
+    return Rect.fromCenter(
+      center: center,
+      width: half.width * 2 / canvasUnits,
+      height: half.height * 2 * widget.format.ratio / canvasUnits,
+    );
+  }
+
+  Snap _snapFor(
+    Object id,
+    Offset raw,
+    double scale,
+    double rotation,
+    Size canvas,
+  ) {
+    final box = _boxOf(id, raw, scale, rotation);
+    if (box == null) return Snap(raw);
+    final others = [
+      for (final item in _items)
+        if (item.id != id)
+          if (_boxOf(
+            item.id,
+            item.placement.center,
+            item.placement.scale,
+            item.placement.rotation,
+          )
+              case final r?)
+            r,
+    ];
+    return snapPosition(
+      raw: raw,
+      half: Size(box.width / 2, box.height / 2),
+      others: others,
+      canvas: canvas,
+      previous: _snap,
     );
   }
 
@@ -251,6 +370,7 @@ class _StoryCanvasState extends State<StoryCanvas> {
   ) {
     _active = item.id;
     _start = item.placement;
+    _straight = isStraight(item.placement.rotation);
     final v = details.globalPosition - _toGlobal(centerLocal);
     _startAngle = v.direction;
     _startDistance = math.max(v.distance, 1);
@@ -264,7 +384,7 @@ class _StoryCanvasState extends State<StoryCanvas> {
     _emit(
       id,
       start.copyWith(
-        rotation: snapRotation(start.rotation + v.direction - _startAngle),
+        rotation: _turn(start.rotation + v.direction - _startAngle),
       ),
     );
   }
@@ -297,7 +417,7 @@ class _StoryCanvasState extends State<StoryCanvas> {
           StickerPlacement.minScale,
           StickerPlacement.maxScale,
         ),
-        rotation: snapRotation(start.rotation + v.direction - _startAngle),
+        rotation: _turn(start.rotation + v.direction - _startAngle),
       ),
     );
   }
@@ -321,9 +441,10 @@ class _StoryCanvasState extends State<StoryCanvas> {
     if (widget.editable) {
       child = GestureDetector(
         behavior: HitTestBehavior.opaque,
-        onTap: () => widget.onSelect?.call(item.id),
+        onTap: () => _onTap(item.id),
         onScaleStart: (d) => _onScaleStart(item, d),
         onScaleUpdate: (d) => _onScaleUpdate(d, size),
+        onScaleEnd: (_) => _onScaleEnd(),
         child: child,
       );
     }
@@ -485,6 +606,12 @@ class _StoryCanvasState extends State<StoryCanvas> {
                       : _background(),
                 ),
                 for (final item in items) _positioned(item, size, k),
+                if (widget.editable && _snap != null)
+                  Positioned.fill(
+                    child: IgnorePointer(
+                      child: CustomPaint(painter: GuidePainter(_snap!)),
+                    ),
+                  ),
                 if (widget.foreground case final foreground?)
                   Positioned.fill(child: IgnorePointer(child: foreground)),
                 if (widget.watermark)

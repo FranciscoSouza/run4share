@@ -9,6 +9,8 @@ import 'package:run4share/features/stickers/food.dart';
 /// route's frame (phase 39; see `ExtraSticker.framed`).
 bool extraIsFree(ExtraKind kind, String value) => switch (kind) {
       ExtraKind.label => true,
+      // People's own text and all its styling (Francisco, 21 Dec 2026).
+      ExtraKind.text => true,
       ExtraKind.route => value == RouteStyle.neon.name,
       ExtraKind.food => Food.values.asNameMap()[value]?.free ?? false,
       _ => false,

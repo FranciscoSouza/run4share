@@ -43,6 +43,7 @@ void main() {
     expect(sportTypeFor('WALKING'), 'Walk');
     expect(sportTypeFor('HIKING'), 'Hike');
     expect(sportTypeFor('YOGA'), 'Workout');
+    expect(sportTypeFor('PILATES'), 'Pilates');
   });
 
   group('duplicates', () {

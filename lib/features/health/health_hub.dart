@@ -95,6 +95,7 @@ String sportTypeFor(String healthType) {
   if (t.contains('HIKING')) return 'Hike';
   if (t.contains('WALKING')) return 'Walk';
   if (t.contains('SWIMMING')) return 'Swim';
+  if (t.contains('PILATES')) return 'Pilates';
   return 'Workout';
 }
 

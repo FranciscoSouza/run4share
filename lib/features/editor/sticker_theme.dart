@@ -300,6 +300,10 @@ const templatePhotos = <String>{
   'race-kit',
   'gel-wall',
   'heavy-metal',
+  'reformer-light',
+  'mat-and-ring',
+  'the-hundred',
+  'prop-wall',
 };
 
 /// The asset path of a picture in [templatePhotos].
@@ -975,6 +979,73 @@ const storyTemplates = <StoryTemplate>[
         kind: ExtraKind.heartRate,
         center: Offset(0.5, 0.88),
         scale: 0.9,
+      ),
+    ],
+  ),
+  // Pilates (Francisco, 21 Dec 2026): Reformer Light and Mat & Ring are
+  // free, The Hundred and Prop Wall Pro. Pale pictures take dark text.
+  StoryTemplate(
+    id: 'reformer-light',
+    name: 'Reformer Light',
+    themeId: 'big-time',
+    format: ShareFormat.story,
+    morePictures: ['mat-and-ring', 'prop-wall'],
+    colours: [Color(0xFFF1E4D3), Color(0xFFE6B6A2), Color(0xFFD8B48A)],
+    sport: SportKind.pilates,
+    position: Offset(0.5, 0.14),
+    style: StickerStyle(colour: StickerColour.black),
+    extras: [
+      TemplateExtra(
+        kind: ExtraKind.food,
+        value: 'banana',
+        center: Offset(0.5, 0.88),
+      ),
+    ],
+  ),
+  StoryTemplate(
+    id: 'mat-and-ring',
+    name: 'Mat & Ring',
+    themeId: 'time-calories',
+    format: ShareFormat.story,
+    morePictures: ['reformer-light', 'the-hundred'],
+    colours: [Color(0xFFE7CFAD), Color(0xFF7FA392), Color(0xFF3E4F63)],
+    sport: SportKind.pilates,
+    position: Offset(0.5, 0.12),
+    style: StickerStyle(colour: StickerColour.black),
+  ),
+  StoryTemplate(
+    id: 'the-hundred',
+    name: 'The Hundred',
+    themeId: 'big-time',
+    format: ShareFormat.story,
+    morePictures: ['reformer-light', 'mat-and-ring'],
+    colours: [Color(0xFFC4643F), Color(0xFF9C4630), Color(0xFFFCEBD8)],
+    sport: SportKind.pilates,
+    position: Offset(0.5, 0.47),
+    proOnly: true,
+    extras: [
+      TemplateExtra(
+        kind: ExtraKind.heartRate,
+        center: Offset(0.5, 0.87),
+        scale: 0.9,
+      ),
+    ],
+  ),
+  StoryTemplate(
+    id: 'prop-wall',
+    name: 'Prop Wall',
+    themeId: 'day-ticket',
+    format: ShareFormat.story,
+    morePictures: ['reformer-light', 'mat-and-ring'],
+    colours: [Color(0xFFF4EBDF), Color(0xFFB98A5E), Color(0xFFC9A47D)],
+    sport: SportKind.pilates,
+    position: Offset(0.5, 0.16),
+    style: StickerStyle(colour: StickerColour.black),
+    extras: [
+      TemplateExtra(
+        kind: ExtraKind.food,
+        value: 'latte',
+        center: Offset(0.5, 0.88),
       ),
     ],
   ),

@@ -1395,3 +1395,6 @@ Still open from design: invite reward, Effort formula.
 - Strava secrets never go into the repo.
 - Repo: https://github.com/FranciscoSouza/run4share.git
 - Conversations in English or Brazilian Portuguese.
+- Instagram (Francisco, 21 Dec 2026): every post goes out in both languages,
+  English and Brazilian Portuguese; reels always get a track added in
+  Instagram (the rendered files are silent).

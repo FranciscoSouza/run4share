@@ -14,8 +14,9 @@ nothing is scheduled.
 | `reel-pilates.mp4` | Reel, 11.6 s: the two Pilates videos | 1080 × 1920 |
 | `story.png` | Story: what's new (add a link sticker to the store) | 1080 × 1920 |
 
-Reels have no sound: pick a track in Instagram (its licensed library) when
-posting.
+Always add a track to the reels in Instagram (its licensed library) when
+posting: the files have no sound. Post everything in both languages, English
+and Brazilian Portuguese (Francisco).
 
 ## Suggested order
 

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
@@ -8,6 +9,7 @@ import 'package:run4share/app/theme/app_colors.dart';
 import 'package:run4share/features/create/creation_draft.dart';
 import 'package:run4share/features/depth/cut_out.dart';
 import 'package:run4share/features/depth/depth.dart';
+import 'package:run4share/features/editor/alignment_guides.dart';
 import 'package:run4share/features/editor/photo_effect.dart';
 import 'package:run4share/features/editor/sticker_data.dart';
 import 'package:run4share/features/editor/sticker_theme.dart';
@@ -179,6 +181,10 @@ class _StoryCanvasState extends State<StoryCanvas> {
   double _startAngle = 0;
   double _startDistance = 1;
 
+  /// While a sticker is dragged: the lines it is on (and the safe
+  /// margins). Null otherwise.
+  Snap? _snap;
+
   List<CanvasItem> get _items {
     final theme = widget.theme;
     final data = widget.data;
@@ -226,20 +232,91 @@ class _StoryCanvasState extends State<StoryCanvas> {
     final focal = _startFocal;
     if (id == null || start == null || focal == null) return;
     final delta = details.focalPoint - focal;
-    final center = start.center +
+    final raw = start.center +
         Offset(delta.dx / canvas.width, delta.dy / canvas.height);
+    final scale = (start.scale * details.scale).clamp(
+      StickerPlacement.minScale,
+      StickerPlacement.maxScale,
+    );
+    final snap = _snapFor(
+      id,
+      Offset(raw.dx.clamp(0, 1), raw.dy.clamp(0, 1)),
+      scale,
+      start.rotation,
+      canvas,
+    );
+    final previous = _snap;
+    // A tap each time a part of the sticker lands on a line.
+    final landed = (snap.vertical != null &&
+            (snap.vertical != previous?.vertical ||
+                snap.verticalAnchor != previous?.verticalAnchor)) ||
+        (snap.horizontal != null &&
+            (snap.horizontal != previous?.horizontal ||
+                snap.horizontalAnchor != previous?.horizontalAnchor));
+    if (landed) unawaited(guideTap());
+    setState(() => _snap = snap);
+    final center = snap.center;
     _emit(
       id,
       start.copyWith(
         center: Offset(center.dx.clamp(0, 1), center.dy.clamp(0, 1)),
-        scale: (start.scale * details.scale).clamp(
-          StickerPlacement.minScale,
-          StickerPlacement.maxScale,
-        ),
+        scale: scale,
         rotation: details.pointerCount > 1
             ? snapRotation(start.rotation + details.rotation)
             : start.rotation,
       ),
+    );
+  }
+
+  void _onScaleEnd() {
+    if (_snap != null) setState(() => _snap = null);
+  }
+
+  /// A box in canvas fractions for the item with its centre at [center].
+  Rect? _boxOf(Object id, Offset center, double scale, double rotation) {
+    final measured = _sizes[id];
+    if (measured == null) return null;
+    // Turned in canvas units (canvasUnits wide, canvasUnits / ratio high),
+    // then made fractions.
+    final half = rotatedHalf(
+      measured.width * scale,
+      measured.height * scale,
+      rotation,
+    );
+    return Rect.fromCenter(
+      center: center,
+      width: half.width * 2 / canvasUnits,
+      height: half.height * 2 * widget.format.ratio / canvasUnits,
+    );
+  }
+
+  Snap _snapFor(
+    Object id,
+    Offset raw,
+    double scale,
+    double rotation,
+    Size canvas,
+  ) {
+    final box = _boxOf(id, raw, scale, rotation);
+    if (box == null) return Snap(raw);
+    final others = [
+      for (final item in _items)
+        if (item.id != id)
+          if (_boxOf(
+            item.id,
+            item.placement.center,
+            item.placement.scale,
+            item.placement.rotation,
+          )
+              case final r?)
+            r,
+    ];
+    return snapPosition(
+      raw: raw,
+      half: Size(box.width / 2, box.height / 2),
+      others: others,
+      canvas: canvas,
+      previous: _snap,
     );
   }
 
@@ -324,6 +401,7 @@ class _StoryCanvasState extends State<StoryCanvas> {
         onTap: () => widget.onSelect?.call(item.id),
         onScaleStart: (d) => _onScaleStart(item, d),
         onScaleUpdate: (d) => _onScaleUpdate(d, size),
+        onScaleEnd: (_) => _onScaleEnd(),
         child: child,
       );
     }
@@ -485,6 +563,12 @@ class _StoryCanvasState extends State<StoryCanvas> {
                       : _background(),
                 ),
                 for (final item in items) _positioned(item, size, k),
+                if (widget.editable && _snap != null)
+                  Positioned.fill(
+                    child: IgnorePointer(
+                      child: CustomPaint(painter: GuidePainter(_snap!)),
+                    ),
+                  ),
                 if (widget.foreground case final foreground?)
                   Positioned.fill(child: IgnorePointer(child: foreground)),
                 if (widget.watermark)

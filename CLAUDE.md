@@ -1224,6 +1224,25 @@ and pt-BR.
 - The AAB and the iOS upload are Francisco's steps (10 MB browser limit;
   keychain). App Store Connect has an iPhone Duo screenshot slot, empty.
 
+**Phase 39 status (alignment guides):** code done on
+`phase-39-alignment-guides` (21 Dec 2026), from user feedback; Francisco
+approved the design on https://claude.ai/artifact/TAFRNjt57eGjUVrXxrxDVg.
+Not tried on a phone yet. The editor had no guides before this (only
+rotation snapping).
+- Dragging any sticker (`StoryCanvas`, editable only) snaps its centre or
+  edges within 6 px to: the canvas centre lines, the safe margins
+  (`safeMargins`: 6 % sides, 7 % top, 12 % bottom), and the edges and
+  centres of the other stickers. Once on a line, that part of the sticker
+  keeps it until dragged 18 px away, unless another part comes closer to a
+  line. `lib/features/editor/alignment_guides.dart`.
+- Light blue lines (#4CC9FF) for the lines it is on, and the safe area
+  dashed, only while a finger is on the sticker; never exported.
+- One haptic tap each time a part lands on a line (iPhone light impact,
+  Android `selectionClick` = clock tick). It follows the phone's own
+  haptics setting; no switch in the app (Francisco).
+- Rotation still snaps to straight within 3 degrees (unchanged).
+- Tests: `test/editor/alignment_guides_test.dart`.
+
 ## Decisions already taken (do not reopen without asking)
 
 - Clean start: nothing from `~/development/src/run_sharing` (older

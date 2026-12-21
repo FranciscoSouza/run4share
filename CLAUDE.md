@@ -1272,6 +1272,33 @@ rotation snapping).
 - NEW tags at `2.4.0`; the free sets per sport in the tests include Pilates'
   two.
 
+**Phase 41 status (Text):** code done on `phase-41-text` (stacked on
+`phase-40-pilates`, 21 Dec 2026), from the design Francisco approved on the
+feedback board. Not tried on a phone yet.
+- The editor's Stickers tool is now Text (Lucide `type`). Its panel: "Your
+  text" (a "Type your own…" field with Aa and Add), then "For this activity":
+  the labels, start time, calories ("365 kcal") and the weekday ("Sunday").
+  The mood phrases and the stamps are gone from the panel; creations that
+  have them still draw them (kinds kept, JSON unchanged).
+- Typing screen (`lib/features/text/own_text_editor.dart`): the picture dims,
+  the words show live at their canvas size; Cancel / "18 / 60" / Done; a
+  size slider on the left; alignment, capitals, Pill and Shadow; 7 fonts;
+  7 colours plus a hue/shade picker. 60 characters, 3 lines (`OwnTextLimit`).
+  Done leaves it on the picture; a double tap on it (or its "A" handle)
+  opens it again; emptied, it's removed. Capitals store the words in
+  capitals.
+- `ExtraKind.text` (value = the words, `ExtraSticker.look` = `TextLook`,
+  saved as `textLook`: `look` was already the Surface's key), `calories`,
+  `weekday`, appended. Text is free; calories and weekday are Pro like the
+  start time. NEW tags at `2.4.0`.
+- Fonts (OFL, `assets/fonts/OFL-*.txt`): Inter Bold, Playfair Display Bold
+  Italic and Caveat Bold (static 700 cut from the variable files with
+  fontTools), Archivo Black, DM Mono Medium, Pacifico.
+- The double tap is timed by hand in `StoryCanvas` (a GestureDetector
+  double tap would delay every single tap).
+- `tool/preview/text_preview_test.dart` renders the typing screen and every
+  font.
+
 ## Decisions already taken (do not reopen without asking)
 
 - Clean start: nothing from `~/development/src/run_sharing` (older

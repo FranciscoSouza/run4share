@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
+import 'package:flutter/gestures.dart' show kDoubleTapTimeout;
 import 'package:flutter/rendering.dart';
 import 'package:run4share/app/app_icons.dart';
 import 'package:run4share/app/material.dart';
@@ -111,6 +112,7 @@ class StoryCanvas extends StatefulWidget {
     this.editable = false,
     this.selected,
     this.onSelect,
+    this.onDoubleTap,
     this.onPlacement,
     this.onRemove,
     this.onTool,
@@ -159,6 +161,9 @@ class StoryCanvas extends StatefulWidget {
   /// The selected item's ID ([themeItemId] or an extra's), or null.
   final Object? selected;
   final ValueChanged<Object?>? onSelect;
+
+  /// A double tap on an item (a person's text opens for editing).
+  final ValueChanged<Object>? onDoubleTap;
   final void Function(Object id, StickerPlacement placement)? onPlacement;
   final ValueChanged<Object>? onRemove;
   final void Function(Object id, StickerTool tool)? onTool;
@@ -193,6 +198,24 @@ class _StoryCanvasState extends State<StoryCanvas> {
 
   /// Whether the active item is turned straight (for the rotation tap).
   bool _straight = true;
+
+  /// The last tap, to tell a double tap without delaying single ones (a
+  /// GestureDetector's onDoubleTap holds every tap back).
+  ({Object id, DateTime at})? _lastTap;
+
+  void _onTap(Object id) {
+    widget.onSelect?.call(id);
+    final now = DateTime.now();
+    final last = _lastTap;
+    if (last != null &&
+        last.id == id &&
+        now.difference(last.at) < kDoubleTapTimeout) {
+      _lastTap = null;
+      widget.onDoubleTap?.call(id);
+    } else {
+      _lastTap = (id: id, at: now);
+    }
+  }
 
   List<CanvasItem> get _items {
     final theme = widget.theme;
@@ -418,7 +441,7 @@ class _StoryCanvasState extends State<StoryCanvas> {
     if (widget.editable) {
       child = GestureDetector(
         behavior: HitTestBehavior.opaque,
-        onTap: () => widget.onSelect?.call(item.id),
+        onTap: () => _onTap(item.id),
         onScaleStart: (d) => _onScaleStart(item, d),
         onScaleUpdate: (d) => _onScaleUpdate(d, size),
         onScaleEnd: (_) => _onScaleEnd(),

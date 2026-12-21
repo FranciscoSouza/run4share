@@ -112,6 +112,10 @@ const newItemVersions = <String, String>{
   'template:prop-wall': '2.4.0',
   'video:carriage-glide': '2.4.0',
   'video:hundred-breaths': '2.4.0',
+  // Own text (phase 41) and the new activity stickers beside it.
+  'sticker:text': '2.4.0',
+  'sticker:calories': '2.4.0',
+  'sticker:weekday': '2.4.0',
 };
 
 /// How long an unused item stays NEW.
@@ -158,7 +162,10 @@ bool isDataSticker(ExtraKind kind) => switch (kind) {
       ExtraKind.label ||
       ExtraKind.time ||
       ExtraKind.phrase ||
-      ExtraKind.stamp =>
+      ExtraKind.stamp ||
+      ExtraKind.text ||
+      ExtraKind.calories ||
+      ExtraKind.weekday =>
         false,
       _ => true,
     };

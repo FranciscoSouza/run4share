@@ -125,7 +125,7 @@ void main() {
     await openEditor(tester);
     for (final tool in [
       'Theme',
-      'Stickers',
+      'Text',
       'Your data',
       'Photo',
       'Motion',
@@ -322,7 +322,7 @@ void main() {
   });
 
   Future<void> openStickers(WidgetTester tester) async {
-    await tester.tap(find.text('Stickers'));
+    await tester.tap(find.text('Text'));
     await settle(tester);
   }
 
@@ -331,7 +331,7 @@ void main() {
     await settle(tester);
   }
 
-  testWidgets('Your data is its own tool; Stickers no longer lists it', (
+  testWidgets('Your data is its own tool; Text no longer lists it', (
     tester,
   ) async {
     await openEditor(tester);
@@ -344,10 +344,11 @@ void main() {
     await settle(tester);
     // A manual run without a route, shoe or streams.
     expect(find.text('Your data'), findsOneWidget, reason: 'panel title');
-    expect(find.text('Stickers'), findsNothing, reason: 'toolbar hidden');
+    expect(find.text('Text'), findsNothing, reason: 'toolbar hidden');
   });
 
-  testWidgets('Stickers without Pro lead to the Pro screen', (tester) async {
+  testWidgets('Activity stickers without Pro lead to the Pro screen',
+      (tester) async {
     await openEditor(tester);
     await openStickers(tester);
     expect(find.text('For this activity'.toUpperCase()), findsOneWidget);
@@ -405,19 +406,42 @@ void main() {
     expect(draft().extras, isEmpty);
     expect(draft().sticker, isNotNull, reason: 'theme sticker stays');
 
-    // A phrase, by mood.
-    await tester.tap(find.text('Stickers'));
+    // Their own words, free, typed on the typing screen.
+    await openStickers(tester);
+    await tester.tap(find.text('Type your own…'));
     await settle(tester);
-    // The panel scrolls: Your data comes before the phrases.
-    await tester.ensureVisible(find.text('Tired'));
+    await tester.enterText(find.byType(TextField), 'Sunday reset');
     await settle(tester);
-    await tester.tap(find.text('Tired'));
+    expect(find.text('12 / 60'), findsOneWidget);
+    await tester.tap(find.text('Done'));
     await settle(tester);
-    await tester.ensureVisible(find.text('Tired, but not done.'));
+    expect(draft().extras.single.kind, ExtraKind.text);
+    expect(draft().extras.single.value, 'Sunday reset');
+    expect(find.text('Sunday reset'), findsOneWidget, reason: 'on the image');
+
+    // A double tap edits it again: capitals, then the new words.
+    await tester.tap(find.text('Sunday reset'));
+    await tester.pump(const Duration(milliseconds: 80));
+    await tester.tap(find.text('Sunday reset'));
     await settle(tester);
-    await tester.tap(find.text('Tired, but not done.'));
+    expect(find.text('12 / 60'), findsOneWidget, reason: 'typing screen');
+    await tester.tap(find.byTooltip('Capitals'));
     await settle(tester);
-    expect(draft().extras.single.value, 'tired.1');
+    await tester.enterText(find.byType(TextField), 'Core day');
+    await tester.tap(find.text('Done'));
+    await settle(tester);
+    expect(draft().extras.single.value, 'CORE DAY');
+    expect(draft().extras.single.look?.upper, isTrue);
+
+    // Emptied, it goes.
+    await tester.tap(find.text('CORE DAY'));
+    await tester.pump(const Duration(milliseconds: 80));
+    await tester.tap(find.text('CORE DAY'));
+    await settle(tester);
+    await tester.enterText(find.byType(TextField), '');
+    await tester.tap(find.text('Done'));
+    await settle(tester);
+    expect(draft().extras, isEmpty);
   });
 
   testWidgets('chart stickers appear only for the streams the activity has', (
@@ -567,9 +591,9 @@ void main() {
   ) async {
     await openEditor(tester);
     expect(find.text('PRO'), findsNothing, reason: 'tools hold free items');
-    await tester.tap(find.text('Stickers'));
+    await tester.tap(find.text('Text'));
     await settle(tester);
-    // Start time, phrases and stamps are Pro.
+    // Start time and the day of the week are Pro.
     expect(find.text('PRO'), findsWidgets);
   });
 

@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:run4share/data/database.dart';
 import 'package:run4share/features/depth/depth.dart';
+import 'package:run4share/features/text/own_text.dart';
 import 'package:run4share/features/video/video_motion.dart';
 
 /// Output formats, chosen before editing.
@@ -288,6 +289,16 @@ enum ExtraKind {
 
   /// The calories as food, "≈ 1½ burgers"; value is the food (phase 25).
   food,
+
+  /// A person's own words (phase 41); value is the text, [ExtraSticker.look]
+  /// how it looks.
+  text,
+
+  /// The calories, "365 kcal" (phase 41).
+  calories,
+
+  /// The day of the week, "Sunday" (phase 41).
+  weekday,
 }
 
 /// One extra sticker on the image.
@@ -299,6 +310,7 @@ class ExtraSticker {
     required this.value,
     required this.placement,
     this.colour,
+    this.look,
   });
 
   /// Unique within its draft.
@@ -313,13 +325,22 @@ class ExtraSticker {
   /// Null: the sticker's own colours.
   final StickerColour? colour;
 
-  ExtraSticker copyWith({StickerPlacement? placement, StickerColour? colour}) =>
+  /// How a [ExtraKind.text] looks; null for every other kind.
+  final TextLook? look;
+
+  ExtraSticker copyWith({
+    StickerPlacement? placement,
+    StickerColour? colour,
+    String? value,
+    TextLook? look,
+  }) =>
       ExtraSticker(
         id: id,
         kind: kind,
-        value: value,
+        value: value ?? this.value,
         placement: placement ?? this.placement,
         colour: colour ?? this.colour,
+        look: look ?? this.look,
       );
 
   Map<String, Object?> toJson() => {
@@ -328,6 +349,7 @@ class ExtraSticker {
         'value': value,
         ...placement.toJson(),
         'colour': colour?.name,
+        if (look != null) 'textLook': look!.toJson(),
       };
 
   static ExtraSticker? fromJson(Map<String, Object?> json) {
@@ -338,6 +360,9 @@ class ExtraSticker {
         value: json['value']! as String,
         placement: StickerPlacement.fromJson(json),
         colour: StickerColour.values.asNameMap()[json['colour']],
+        look: json.containsKey('textLook')
+            ? TextLook.fromJson(json['textLook'])
+            : null,
       );
     } on Object {
       return null;
@@ -796,6 +821,33 @@ class CreationDraftNotifier extends Notifier<CreationDraft?> {
           placement,
         ),
       );
+
+  /// Adds a person's own text like [addExtra]; returns its ID.
+  int addText(String text, TextLook look) {
+    final draft = state;
+    if (draft == null) return -1;
+    final id = draft.extras.fold(0, (max, e) => e.id > max ? e.id : max) + 1;
+    _change(
+      draft,
+      draft.copyWith(
+        extras: [
+          ...draft.extras,
+          ExtraSticker(
+            id: id,
+            kind: ExtraKind.text,
+            value: text,
+            look: look,
+            placement: const StickerPlacement(center: Offset(0.5, 0.4)),
+          ),
+        ],
+      ),
+    );
+    return id;
+  }
+
+  /// New words or look for the text sticker [id], where it is.
+  void editText(int id, String text, TextLook look) =>
+      _updateExtra(id, (e) => e.copyWith(value: text, look: look));
 
   void setExtraColour(int id, StickerColour colour) =>
       _updateExtra(id, (e) => e.copyWith(colour: colour));

@@ -16,6 +16,7 @@ import 'package:run4share/features/stickers/food.dart';
 import 'package:run4share/features/stickers/polyline.dart';
 import 'package:run4share/features/stickers/sticker_catalogue.dart';
 import 'package:run4share/features/strava/strava_demo.dart';
+import 'package:run4share/features/text/own_text.dart';
 import 'package:run4share/l10n/app_localizations.dart';
 
 import '../helpers/pump_app.dart';
@@ -91,6 +92,13 @@ final everySticker = <(ExtraKind, String)>[
   (ExtraKind.heartRate, ''),
   (ExtraKind.pace, ''),
   for (final food in Food.values) (ExtraKind.food, food.name),
+  // Phase 41: the longest text the typing screen takes, on three lines.
+  (
+    ExtraKind.text,
+    'Sunday reset, legs\nshaking, coffee next\nand a nap after it'
+  ),
+  (ExtraKind.calories, ''),
+  (ExtraKind.weekday, ''),
 ];
 
 void main() {
@@ -279,6 +287,44 @@ void main() {
       ),
     );
     expect(find.text('05:42'), findsOneWidget);
+  });
+
+  testWidgets('calories and the day of the week', (tester) async {
+    Future<void> show(ExtraKind kind) => tester.pumpInApp(
+          Center(
+            child: FittedBox(
+              child: ExtraStickerView(kind: kind, value: '', facts: _facts),
+            ),
+          ),
+        );
+    await show(ExtraKind.calories);
+    expect(find.text('640 kcal'), findsOneWidget);
+    await show(ExtraKind.weekday);
+    expect(find.text('Sunday'), findsOneWidget, reason: '15 Nov 2026');
+  });
+
+  testWidgets('own text: as typed, in capitals, recoloured', (tester) async {
+    Future<void> show(TextLook look, {StickerColour? colour}) =>
+        tester.pumpInApp(
+          Center(
+            child: FittedBox(
+              child: ExtraStickerView(
+                kind: ExtraKind.text,
+                value: 'Core on fire',
+                facts: _facts,
+                look: look,
+                colour: colour,
+              ),
+            ),
+          ),
+        );
+    await show(const TextLook());
+    expect(find.text('Core on fire'), findsOneWidget);
+    await show(const TextLook(upper: true));
+    expect(find.text('CORE ON FIRE'), findsOneWidget);
+    await show(const TextLook(), colour: StickerColour.red);
+    final text = tester.widget<Text>(find.text('Core on fire'));
+    expect(text.style?.color, StickerColour.red.color);
   });
 
   testWidgets('split bars: one row per km, times, the short last one', (

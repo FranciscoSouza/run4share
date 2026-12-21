@@ -73,6 +73,14 @@ abstract final class AppIcons {
   static const IconData pilates = LucideIcons.flower2;
   static const IconData more = LucideIcons.ellipsisVertical;
   static const IconData calendar = LucideIcons.calendar;
+  static const IconData flame = LucideIcons.flame;
+  static const IconData text = LucideIcons.type;
+  static const IconData alignLeft = LucideIcons.textAlignStart;
+  static const IconData alignCentre = LucideIcons.textAlignCenter;
+  static const IconData alignRight = LucideIcons.textAlignEnd;
+  static const IconData palette = LucideIcons.palette;
+  static const IconData caseAsTyped = LucideIcons.caseSensitive;
+  static const IconData caseUpper = LucideIcons.caseUpper;
   static const IconData edit = LucideIcons.pencil;
   static const IconData trash = LucideIcons.trash2;
   static const IconData banana = LucideIcons.banana;

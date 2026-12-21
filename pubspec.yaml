@@ -84,6 +84,30 @@ flutter:
           weight: 500
         - asset: assets/fonts/Inter-SemiBold.ttf
           weight: 600
+        - asset: assets/fonts/Inter-Bold.ttf
+          weight: 700
+    # Fonts for people's own text (phase 41), SIL Open Font License; static
+    # instances of Google Fonts' files (variable ones cut at 700 by
+    # fontTools' varLib.instancer).
+    - family: PlayfairDisplay
+      fonts:
+        - asset: assets/fonts/PlayfairDisplay-BoldItalic.ttf
+          weight: 700
+          style: italic
+    - family: Caveat
+      fonts:
+        - asset: assets/fonts/Caveat-Bold.ttf
+          weight: 700
+    - family: ArchivoBlack
+      fonts:
+        - asset: assets/fonts/ArchivoBlack-Regular.ttf
+    - family: DMMono
+      fonts:
+        - asset: assets/fonts/DMMono-Medium.ttf
+          weight: 500
+    - family: Pacifico
+      fonts:
+        - asset: assets/fonts/Pacifico-Regular.ttf
 
 # App icon and launch screen, generated from assets/icon (see
 # tool/icon/render_icons_test.dart):

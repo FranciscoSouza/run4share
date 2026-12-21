@@ -3,7 +3,7 @@ import 'package:run4share/data/database.dart';
 
 /// The release the "What's new" card is about. To show a card again, change
 /// this and the card's texts together.
-const whatsNewVersion = '2.2.0';
+const whatsNewVersion = '2.4.0';
 
 /// Preference: the last [whatsNewVersion] that was closed, or that a new
 /// user started with.

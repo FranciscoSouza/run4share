@@ -71,6 +71,12 @@ abstract final class AppIcons {
 
   /// Lucide has no Pilates or yoga figure; a calm flower stands in.
   static const IconData pilates = LucideIcons.flower2;
+
+  /// The alignment guides (What's new).
+  static const IconData guides = LucideIcons.alignHorizontalJustifyCenter;
+
+  /// Thanks for people's feedback (What's new).
+  static const IconData thanks = LucideIcons.messageSquareHeart;
   static const IconData more = LucideIcons.ellipsisVertical;
   static const IconData calendar = LucideIcons.calendar;
   static const IconData flame = LucideIcons.flame;

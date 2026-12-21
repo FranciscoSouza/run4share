@@ -6,12 +6,10 @@ import 'package:run4share/app/app_icons.dart';
 import 'package:run4share/app/material.dart';
 import 'package:run4share/app/router.dart';
 import 'package:run4share/app/theme/app_spacing.dart';
-import 'package:run4share/features/activities/activity_format.dart';
 import 'package:run4share/features/analytics/analytics.dart';
-import 'package:run4share/features/map_video/map_video.dart';
-import 'package:run4share/features/map_video/map_video_view.dart';
 import 'package:run4share/features/news/whats_new.dart';
-import 'package:run4share/features/templates/template_samples.dart';
+import 'package:run4share/features/video/video_template_view.dart';
+import 'package:run4share/features/video/video_templates.dart';
 import 'package:run4share/l10n/l10n.dart';
 import 'package:run4share/shared/widgets/buttons.dart';
 
@@ -68,17 +66,9 @@ class WhatsNewCard extends ConsumerWidget {
                       width: 92,
                       child: ClipRRect(
                         borderRadius: BorderRadius.circular(AppRadius.tile),
-                        child: MapVideoView(
-                          activity: sampleActivityFor(
-                            SportKind.run,
-                            name: l10n.onboardingMorningRun,
-                          ),
-                          video: MapVideo(
-                            activityId: 0,
-                            photoId: mapColours.first.photoId,
-                            seconds: 6,
-                          ),
-                          sample: true,
+                        child: VideoTemplateView(
+                          template: videoTemplateById('carriage-glide')!,
+                          watermark: false,
                         ),
                       ),
                     ),
@@ -107,10 +97,10 @@ class WhatsNewCard extends ConsumerWidget {
                             ),
                           ],
                         ),
-                        line(AppIcons.route, l10n.whatsNewMap),
-                        line(AppIcons.grid, l10n.whatsNewTemplates),
-                        line(AppIcons.bell, l10n.whatsNewReminder),
-                        line(AppIcons.shield, l10n.whatsNewPrivacy),
+                        line(AppIcons.thanks, l10n.whatsNewThanks),
+                        line(AppIcons.text, l10n.whatsNewText),
+                        line(AppIcons.guides, l10n.whatsNewGuides),
+                        line(AppIcons.pilates, l10n.whatsNewPilates),
                       ],
                     ),
                   ),
@@ -118,10 +108,10 @@ class WhatsNewCard extends ConsumerWidget {
               ),
               const SizedBox(height: AppSpacing.md),
               AppButton(
-                label: l10n.mapVideoUse,
+                label: l10n.whatsNewTry,
                 onPressed: () {
-                  close('map');
-                  unawaited(context.push(AppRoutes.mapVideoActivity));
+                  close('create');
+                  unawaited(context.push(AppRoutes.create()));
                 },
               ),
             ],

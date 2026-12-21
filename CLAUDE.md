@@ -1306,6 +1306,14 @@ feedback board. Not tried on a phone yet.
 - `tool/preview/text_preview_test.dart` renders the typing screen and every
   font.
 
+**Release 2.4.0 (7) (21 Dec 2026):** phases 39–41, scheduled for Friday
+25 Dec 2026 (Francisco). Steps and store scheduling in
+`docs/release-2.4.0.md`. What's new card now about 2.4.0 (thanks for the
+feedback, own text, guides, Pilates; button opens Create). Release notes
+thank people for their feedback. Instagram posts and reels in
+`store/instagram/2.4.0/`, to be scheduled only once both stores show 2.4.0
+(Francisco will say).
+
 ## Decisions already taken (do not reopen without asking)
 
 - Clean start: nothing from `~/development/src/run_sharing` (older

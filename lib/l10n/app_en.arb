@@ -337,8 +337,12 @@
   "@textCount": {
     "description": "Characters typed out of the most allowed, above the text being typed.",
     "placeholders": {
-      "count": {"type": "int"},
-      "max": {"type": "int"}
+      "count": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
     }
   },
   "stickersTime": "Start time",
@@ -490,10 +494,11 @@
   "onboardingEveningRide": "Evening Ride",
   "onboardingStrength": "Strength",
   "whatsNewTitle": "What's new",
-  "whatsNewMap": "Map video: your route draws itself",
-  "whatsNewTemplates": "13 new templates with pets and gear",
-  "whatsNewReminder": "A nudge when your workout is ready to share",
-  "whatsNewPrivacy": "Hide where your route starts and ends",
+  "whatsNewThanks": "Made from your feedback. Thank you!",
+  "whatsNewText": "Your own words, in 7 fonts and any colour",
+  "whatsNewGuides": "Guides that snap stickers into line",
+  "whatsNewPilates": "Pilates: 4 picture and 2 video templates",
+  "whatsNewTry": "Try it now",
   "settingsShowIntro": "Show introduction again",
   "@onboardingSeeProPrice": {
     "placeholders": {

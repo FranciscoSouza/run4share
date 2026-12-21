@@ -5,6 +5,7 @@ import 'package:run4share/app/material.dart';
 import 'package:run4share/data/activity_repository.dart';
 import 'package:run4share/data/database.dart';
 import 'package:run4share/features/activities/activity_form_screen.dart';
+import 'package:run4share/features/activities/activity_format.dart';
 
 import '../helpers/pump_app.dart';
 import '../strava/fakes.dart';
@@ -174,6 +175,28 @@ void main() {
     await scrollTo(tester, find.text('CALORIES'));
     expect(find.text('Workout'), findsOneWidget, reason: 'default name');
     expect(find.text('189 kcal', findRichText: true), findsOneWidget);
+  });
+
+  testWidgets('Pilates is a sport of its own', (tester) async {
+    await pump(tester);
+    await tester.showOnHome(find.text('Add activity manually'));
+    await tester.tap(find.text('Add activity manually'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Pilates'));
+    await setDuration(tester, const Duration(minutes: 52, seconds: 30));
+    await tester.enterText(field('calories'), '287');
+    await tester.tap(find.text('Save activity'));
+    await tester.pumpAndSettle();
+
+    final saved = (await tester.runAsync(
+      () => db.select(db.activities).get(),
+    ))!
+        .single;
+    expect(saved.sportType, 'Pilates');
+    expect(sportKindOf(saved.sportType), SportKind.pilates);
+    await scrollTo(tester, find.text('CALORIES'));
+    expect(find.text('Pilates'), findsOneWidget, reason: 'default name');
   });
 
   testWidgets('a typed shoe is saved like Strava gear', (tester) async {

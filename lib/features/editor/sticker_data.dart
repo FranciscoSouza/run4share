@@ -138,6 +138,7 @@ StickerData stickerDataFor(Activity activity, ActivityFormat format) {
     SportKind.ride => l10n.typeRide,
     SportKind.hike => l10n.typeHike,
     SportKind.walk => l10n.typeWalk,
+    SportKind.pilates => l10n.typePilates,
     SportKind.workout || SportKind.other => l10n.typeWorkout,
   };
   return StickerData(

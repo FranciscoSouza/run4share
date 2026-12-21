@@ -1244,6 +1244,34 @@ rotation snapping).
   the same tap when it becomes straight (the approved spec).
 - Tests: `test/editor/alignment_guides_test.dart`.
 
+**Phase 40 status (Pilates):** code done on `phase-40-pilates` (stacked on
+`phase-39-alignment-guides`, 21 Dec 2026), from the designs Francisco approved
+(https://claude.ai/artifact/DFZvWg8ng9Qz97Gi8Nby5y). Not tried on a phone yet.
+- `SportKind.pilates` (after workout, before other): Strava `Pilates`, Health
+  Connect / Apple Health `PILATES` (`sportTypeFor`), and a sixth type on the
+  manual form. No pace, like Workout. Icon: Lucide `flower2` (Lucide has no
+  Pilates or yoga figure). "Pilates" in all five languages; filter chip and
+  names come with it.
+- Reminders still say "workout" for Pilates: the sentences and the phones'
+  own sport keys (`reminderSports`, Swift, Kotlin) were left alone.
+- Pictures: Reformer Light and Mat & Ring (free), The Hundred and Prop Wall
+  (Pro), drawn in `tool/art/pictures.dart` from `scenes_pilates.dart`'s
+  reformer and dial; JPG by ImageMagick (`convert -quality 88`) here instead
+  of `sips`. Stickers: Big Time + banana food (Reformer Light), Time &
+  Calories (Mat & Ring), Big Time in the dial + heart-rate chart (The
+  Hundred), Day Ticket + latte (Prop Wall, both Pro). The pale three take
+  black text, as in the designs (the only templates with a colour).
+  The designs' "≈ 2 croissants" became bananas: there is no croissant food.
+- Videos (`lib/features/video/scenes_pilates.dart`): Carriage Glide (free;
+  the carriage glides, time counts up, calories as the roundest free food)
+  and Hundred Breaths (Pro; 100 dots light, then the time, kcal and average
+  heart rate). The design's heart-rate line became figures: scenes have no
+  chart data. New strings `sceneTheHundred` (kept in English everywhere,
+  as studios say it) and `sceneBreaths`.
+- Sample: 52:30, 287 kcal, about 104 bpm (`demoStreams(heartBase:)`).
+- NEW tags at `2.4.0`; the free sets per sport in the tests include Pilates'
+  two.
+
 ## Decisions already taken (do not reopen without asking)
 
 - Clean start: nothing from `~/development/src/run_sharing` (older

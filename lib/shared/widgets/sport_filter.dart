@@ -10,7 +10,7 @@ SportKind filterSport(SportKind kind) =>
     kind == SportKind.other ? SportKind.workout : kind;
 
 /// The sports present in [kinds], in the forms' order (Run, Ride, Hike,
-/// Walk, Workout).
+/// Walk, Workout, Pilates).
 List<SportKind> sportsIn(Iterable<SportKind> kinds) {
   final present = kinds.map(filterSport).toSet();
   return [...SportKind.values.where(present.contains)];

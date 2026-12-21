@@ -68,6 +68,9 @@ abstract final class AppIcons {
   static const IconData hike = LucideIcons.mountain;
   static const IconData walk = LucideIcons.personStanding;
   static const IconData gym = LucideIcons.dumbbell;
+
+  /// Lucide has no Pilates or yoga figure; a calm flower stands in.
+  static const IconData pilates = LucideIcons.flower2;
   static const IconData more = LucideIcons.ellipsisVertical;
   static const IconData calendar = LucideIcons.calendar;
   static const IconData edit = LucideIcons.pencil;

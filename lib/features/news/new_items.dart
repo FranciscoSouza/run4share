@@ -105,6 +105,13 @@ const newItemVersions = <String, String>{
   'video:loud': '2.2.0',
   'video:cap-on': '2.2.0',
   'video:gel-boost': '2.2.0',
+  // Pilates (21 Dec 2026): a new label, so their 30 days start with them.
+  'template:reformer-light': '2.4.0',
+  'template:mat-and-ring': '2.4.0',
+  'template:the-hundred': '2.4.0',
+  'template:prop-wall': '2.4.0',
+  'video:carriage-glide': '2.4.0',
+  'video:hundred-breaths': '2.4.0',
 };
 
 /// How long an unused item stays NEW.

@@ -302,7 +302,8 @@ List<StravaActivity> demoActivities(DateTime now) {
 /// Laboratory only: made-up streams shaped like Strava's, so the
 /// charts can be tried without Strava access. Every fifth activity has
 /// no heart-rate strap; activities without a route have no GPS streams.
-ActivityStreams demoStreams(StravaActivity a) {
+/// The heart rate starts at [heartBase] and rises about 34 bpm.
+ActivityStreams demoStreams(StravaActivity a, {double heartBase = 128}) {
   final id = a.id;
   final gps = a.polyline != null && a.distance > 0;
   final hrm = id % 5 != 0;
@@ -335,7 +336,9 @@ ActivityStreams demoStreams(StravaActivity a) {
     velocity.add(v);
     moving.add(!paused);
     heart.add(
-      paused ? 118 : 128 + 34 * (1 - math.exp(-f * 6)) + 6 * math.sin(f * 40),
+      paused
+          ? heartBase - 10
+          : heartBase + 34 * (1 - math.exp(-f * 6)) + 6 * math.sin(f * 40),
     );
   }
   Map<String, Object> stream(List<Object> data) => {'data': data};

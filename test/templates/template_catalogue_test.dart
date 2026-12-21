@@ -14,12 +14,12 @@ void main() {
   setUpAll(initializeDateFormatting);
 
   test('ids unique, every theme exists, Pro as decided', () {
-    expect(storyTemplates.map((t) => t.id).toSet(), hasLength(44));
+    expect(storyTemplates.map((t) => t.id).toSet(), hasLength(48));
     for (final t in storyTemplates) {
       expect(themeById(t.themeId), isNotNull, reason: t.id);
     }
     // Three free templates per sport, the rest Pro (Francisco, 4 Dec
-    // 2026), plus Good Dog (10 Dec 2026).
+    // 2026), plus Good Dog (10 Dec 2026); Pilates two (21 Dec 2026).
     final free = <SportKind, List<String>>{};
     for (final t in storyTemplates) {
       if (!t.pro) (free[t.sport] ??= []).add(t.id);
@@ -30,6 +30,7 @@ void main() {
       SportKind.walk: ['good-dog', 'coast-walk', 'garden-stroll', 'city-walk'],
       SportKind.ride: ['top-line', 'solo-sunrise', 'indoor-trainer'],
       SportKind.hike: ['autumn-trail', 'snowy-pass', 'coastal-cliffs'],
+      SportKind.pilates: ['reformer-light', 'mat-and-ring'],
     });
     expect(
       featuredTemplates.map((t) => t.name),

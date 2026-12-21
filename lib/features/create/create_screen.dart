@@ -735,6 +735,7 @@ class _PhotoExample extends ConsumerWidget {
       SportKind.ride => 'cafe-stop',
       SportKind.hike => 'spring-lake',
       SportKind.workout => 'gym-hour',
+      SportKind.pilates => 'reformer-light',
       _ => 'coast-walk',
     };
     return StoryCanvas(

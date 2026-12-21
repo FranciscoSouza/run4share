@@ -98,6 +98,15 @@ void main() {
     expect(bare.map((s) => s.label), ['Time']);
   });
 
+  test("Strava's Pilates is its own sport, with its own icon", () {
+    expect(sportKindOf('Pilates'), SportKind.pilates);
+    expect(sportKindOf('Yoga'), SportKind.other);
+    expect(sportIcon(SportKind.pilates), isNot(sportIcon(SportKind.workout)));
+    // A Pilates session with a distance (a watch's guess) has no pace.
+    final stats = format('en').stats(row(sportType: 'Pilates'));
+    expect(stats.map((s) => s.label), ['Distance', 'Time']);
+  });
+
   test('manual activities are labelled as such', () {
     final card = format('en').card(row(source: ActivitySource.manual));
     expect(card.subtitle, 'Manual · Thu 12 Nov · 12:31');

@@ -1,5 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:run4share/features/create/creation_draft.dart';
 import 'package:run4share/features/editor/sticker_theme.dart';
 
 void main() {
@@ -40,8 +41,18 @@ void main() {
         'cardio-room',
         'muddy-paws',
       }.contains(t.id);
+      // Pilates' pale studios take dark text, as in their approved designs.
+      final dark = {
+        'reformer-light',
+        'mat-and-ring',
+        'prop-wall',
+      }.contains(t.id);
       expect(t.style.background, pale ? 0.3 : 0, reason: t.id);
-      expect(t.style.colour, isNull, reason: 'theme colour kept');
+      expect(
+        t.style.colour,
+        dark ? StickerColour.black : isNull,
+        reason: 'theme colour kept',
+      );
     }
   });
 }

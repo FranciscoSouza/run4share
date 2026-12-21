@@ -138,6 +138,7 @@
   "typeHike": "Hike",
   "typeWalk": "Walk",
   "typeWorkout": "Workout",
+  "typePilates": "Pilates",
   "@homeSyncedMinutes": {
     "placeholders": {
       "minutes": {
@@ -780,6 +781,11 @@
   "sceneBySea": "{unit, select, mi{MILES BY THE SEA} other{KILOMETRES BY THE SEA}}",
   "sceneClimbed": "{unit, select, mi{FEET CLIMBED} other{METRES CLIMBED}}",
   "sceneWorkoutTime": "WORKOUT TIME",
+  "sceneTheHundred": "THE HUNDRED",
+  "@sceneTheHundred": {
+    "description": "Title of a Pilates video: the name of the classic Pilates exercise, usually kept in English in studios."
+  },
+  "sceneBreaths": "BREATHS",
   "@videoSample": {
     "placeholders": {
       "seconds": {

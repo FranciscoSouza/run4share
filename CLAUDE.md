@@ -1240,7 +1240,8 @@ rotation snapping).
 - One haptic tap each time a part lands on a line (iPhone light impact,
   Android `selectionClick` = clock tick). It follows the phone's own
   haptics setting; no switch in the app (Francisco).
-- Rotation still snaps to straight within 3 degrees (unchanged).
+- Rotation still snaps to 0°, 90°, 180° or 270° within 3 degrees, now with
+  the same tap when it becomes straight (the approved spec).
 - Tests: `test/editor/alignment_guides_test.dart`.
 
 ## Decisions already taken (do not reopen without asking)

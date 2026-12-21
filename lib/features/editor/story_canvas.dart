@@ -20,10 +20,16 @@ import 'package:run4share/shared/widgets/logo.dart';
 /// Rotations this close to straight snap to straight.
 const double _snapAngle = 3 * math.pi / 180;
 
-double snapRotation(double radians) {
+double snapRotation(double radians) =>
+    isStraight(radians) ? _nearestQuarter(radians) : radians;
+
+/// Within the snap of 0°, 90°, 180° or 270°.
+bool isStraight(double radians) =>
+    (radians - _nearestQuarter(radians)).abs() < _snapAngle;
+
+double _nearestQuarter(double radians) {
   const quarter = math.pi / 2;
-  final nearest = (radians / quarter).round() * quarter;
-  return (radians - nearest).abs() < _snapAngle ? nearest : radians;
+  return (radians / quarter).round() * quarter;
 }
 
 /// ID of the theme sticker among the canvas items.
@@ -185,6 +191,9 @@ class _StoryCanvasState extends State<StoryCanvas> {
   /// margins). Null otherwise.
   Snap? _snap;
 
+  /// Whether the active item is turned straight (for the rotation tap).
+  bool _straight = true;
+
   List<CanvasItem> get _items {
     final theme = widget.theme;
     final data = widget.data;
@@ -222,6 +231,7 @@ class _StoryCanvasState extends State<StoryCanvas> {
   void _onScaleStart(CanvasItem item, ScaleStartDetails details) {
     _active = item.id;
     _start = item.placement;
+    _straight = isStraight(item.placement.rotation);
     _startFocal = details.focalPoint;
     widget.onSelect?.call(item.id);
   }
@@ -262,10 +272,19 @@ class _StoryCanvasState extends State<StoryCanvas> {
         center: Offset(center.dx.clamp(0, 1), center.dy.clamp(0, 1)),
         scale: scale,
         rotation: details.pointerCount > 1
-            ? snapRotation(start.rotation + details.rotation)
+            ? _turn(start.rotation + details.rotation)
             : start.rotation,
       ),
     );
+  }
+
+  /// [raw] snapped straight, with a tap when it becomes straight (the
+  /// approved guides: rotation snaps with the same tap).
+  double _turn(double raw) {
+    final straight = isStraight(raw);
+    if (straight && !_straight) unawaited(guideTap());
+    _straight = straight;
+    return snapRotation(raw);
   }
 
   void _onScaleEnd() {
@@ -328,6 +347,7 @@ class _StoryCanvasState extends State<StoryCanvas> {
   ) {
     _active = item.id;
     _start = item.placement;
+    _straight = isStraight(item.placement.rotation);
     final v = details.globalPosition - _toGlobal(centerLocal);
     _startAngle = v.direction;
     _startDistance = math.max(v.distance, 1);
@@ -341,7 +361,7 @@ class _StoryCanvasState extends State<StoryCanvas> {
     _emit(
       id,
       start.copyWith(
-        rotation: snapRotation(start.rotation + v.direction - _startAngle),
+        rotation: _turn(start.rotation + v.direction - _startAngle),
       ),
     );
   }
@@ -374,7 +394,7 @@ class _StoryCanvasState extends State<StoryCanvas> {
           StickerPlacement.minScale,
           StickerPlacement.maxScale,
         ),
-        rotation: snapRotation(start.rotation + v.direction - _startAngle),
+        rotation: _turn(start.rotation + v.direction - _startAngle),
       ),
     );
   }

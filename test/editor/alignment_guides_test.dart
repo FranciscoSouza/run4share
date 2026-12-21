@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:run4share/app/app_icons.dart';
 import 'package:run4share/app/material.dart';
 import 'package:run4share/features/create/creation_draft.dart';
 import 'package:run4share/features/editor/alignment_guides.dart';
@@ -183,5 +184,74 @@ void main() {
     await gesture.up();
     await tester.pump();
     expect(guides(), findsNothing, reason: 'lines go when let go');
+  });
+
+  testWidgets('turning onto straight taps once', (tester) async {
+    final haptics = <String>[];
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (call) async {
+        if (call.method == 'HapticFeedback.vibrate') {
+          haptics.add(call.arguments as String);
+        }
+        return null;
+      },
+    );
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        null,
+      ),
+    );
+
+    var placement = const StickerPlacement(
+      center: Offset(0.5, 0.5),
+      rotation: 0.3,
+    );
+    await tester.pumpInApp(
+      Center(
+        child: SizedBox(
+          width: 360,
+          child: StatefulBuilder(
+            builder: (context, setState) => StoryCanvas(
+              format: ShareFormat.story,
+              background: const ColoredBox(color: Colors.blueGrey),
+              watermark: false,
+              editable: true,
+              selected: 'box',
+              extras: [
+                CanvasItem(
+                  id: 'box',
+                  child: const SizedBox(
+                    width: 200,
+                    height: 100,
+                    child: ColoredBox(color: Colors.white),
+                  ),
+                  placement: placement,
+                ),
+              ],
+              onPlacement: (_, p) => setState(() => placement = p),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    final centre = tester.getRect(find.byType(StoryCanvas)).center;
+    final handle = tester.getCenter(find.byIcon(AppIcons.refresh));
+    final arm = handle - centre;
+    final gesture = await tester.startGesture(handle);
+    // Turn back in 0.01 rad steps, past straight.
+    var landedAt = -1;
+    for (var i = 1; i <= 40; i++) {
+      final a = arm.direction - i * 0.01;
+      await gesture.moveTo(centre + Offset.fromDirection(a, arm.distance));
+      await tester.pump();
+      if (landedAt < 0 && placement.rotation == 0) landedAt = haptics.length;
+    }
+    await gesture.up();
+    expect(landedAt, 1, reason: 'one tap on becoming straight');
+    expect(haptics, hasLength(1), reason: 'no tap while it stays straight');
   });
 }

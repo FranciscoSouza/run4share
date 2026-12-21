@@ -1,8 +1,14 @@
-// Draws the Instagram pieces for 2.4.0 from the app's own templates, fonts
+// Draws the Instagram pieces for 2.6.0 from the app's own templates, fonts
 // and pictures. Not part of the suite:
 //   flutter test tool/store/render_instagram_test.dart
-// INSTA_DIR (build/instagram), INSTA_LANGS (en,pt), INSTA_ONLY (stills,
-// update, pilates). Reels go through ffmpeg as raw frames (H.264, 30 fps).
+// INSTA_DIR (build/instagram), INSTA_ONLY (posts, update, pilates).
+// One set for English and Portuguese followers alike (Francisco,
+// 21 Dec 2026): few words, big, in English when words are needed; the
+// captions carry the rest.
+// Posts and the story are 6 s loops (the scenes' own loop) with a PNG
+// cover; reels are longer. Video goes as raw frames (H.264, 30 fps) to
+// ffmpeg, or to INSTA_ENCODER, a frames_to_mp4 built from
+// tool/store/frames_to_mp4.swift.
 import 'dart:io';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
@@ -40,20 +46,14 @@ class Words {
   const Words({
     required this.asked,
     required this.listened,
-    required this.version,
-    required this.chips,
     required this.pilates,
     required this.isHere,
-    required this.pilatesSub,
     required this.guides,
     required this.snap,
-    required this.guidesSub,
     required this.yourWords,
     required this.yourStyle,
-    required this.textSub,
     required this.update,
     required this.now,
-    required this.thanks,
     required this.stores,
     required this.typed,
     required this.breaths,
@@ -62,72 +62,36 @@ class Words {
 
   final String asked;
   final String listened;
-  final String version;
-  final List<String> chips;
   final String pilates;
   final String isHere;
-  final String pilatesSub;
   final String guides;
   final String snap;
-  final String guidesSub;
   final String yourWords;
   final String yourStyle;
-  final String textSub;
   final String update;
   final String now;
-  final String thanks;
   final String stores;
   final String typed;
   final String breaths;
   final String counted;
 }
 
-const words = {
-  'en': Words(
-    asked: 'YOU ASKED.',
-    listened: 'WE LISTENED.',
-    version: "What's new in run4share 2.4",
-    chips: ['Pilates', 'Alignment guides', 'Your own text'],
-    pilates: 'PILATES',
-    isHere: 'IS HERE',
-    pilatesSub: '4 picture templates · 2 videos',
-    guides: 'GUIDES THAT',
-    snap: 'SNAP INTO LINE',
-    guidesSub: 'Feel a gentle tap when it lines up',
-    yourWords: 'YOUR WORDS,',
-    yourStyle: 'YOUR STYLE',
-    textSub: '7 fonts · any colour · a pill or a shadow',
-    update: 'UPDATE',
-    now: 'NOW',
-    thanks: 'Thank you for every message and review.',
-    stores: 'App Store · Google Play',
-    typed: 'Sunday reset',
-    breaths: '100 BREATHS,',
-    counted: 'COUNTED',
-  ),
-  'pt': Words(
-    asked: 'VOCÊS PEDIRAM.',
-    listened: 'A GENTE OUVIU.',
-    version: 'Novidades do run4share 2.4',
-    chips: ['Pilates', 'Guias de alinhamento', 'Seu próprio texto'],
-    pilates: 'O PILATES',
-    isHere: 'CHEGOU',
-    pilatesSub: '4 modelos de foto · 2 vídeos',
-    guides: 'GUIAS QUE',
-    snap: 'ALINHAM TUDO',
-    guidesSub: 'Sinta um toque leve quando alinhar',
-    yourWords: 'SUAS PALAVRAS,',
-    yourStyle: 'SEU ESTILO',
-    textSub: '7 fontes · qualquer cor · fundo ou sombra',
-    update: 'ATUALIZE',
-    now: 'AGORA',
-    thanks: 'Obrigado por cada mensagem e avaliação.',
-    stores: 'App Store · Google Play',
-    typed: 'Domingo zen',
-    breaths: '100 RESPIRAÇÕES,',
-    counted: 'CONTADAS',
-  ),
-};
+const l = Words(
+  asked: 'NEW',
+  listened: 'VERSION!',
+  pilates: 'PILATES',
+  isHere: 'TEMPLATES!',
+  guides: 'ALIGNMENT',
+  snap: 'GUIDES!',
+  yourWords: 'YOUR TEXT,',
+  yourStyle: 'YOUR STYLE!',
+  update: 'UPDATE',
+  now: 'NOW!',
+  stores: 'App Store · Google Play',
+  typed: 'Sunday reset',
+  breaths: '100 BREATHS,',
+  counted: 'COUNTED',
+);
 
 late Map<String, ui.Image> pictures;
 late ui.Image icon;
@@ -476,49 +440,6 @@ void appMark(Canvas c, Offset centre, double side, double alpha) {
     ..restore();
 }
 
-void chips(Canvas c, List<String> items, double y, double t) {
-  for (final (i, s) in items.indexed) {
-    final a = out(span(t, 0.5 + i * 0.18, 0.9 + i * 0.18));
-    if (a == 0) continue;
-    final p = TextPainter(
-      textDirection: TextDirection.ltr,
-      text: TextSpan(
-        text: s,
-        style: const TextStyle(
-          fontFamily: 'Inter',
-          fontWeight: FontWeight.w600,
-          fontSize: 44,
-          color: Colors.white,
-        ),
-      ),
-    )..layout();
-    final yy = y + i * 120 + 30 * (1 - a);
-    final box = Rect.fromCenter(
-      center: Offset(w / 2, yy),
-      width: p.width + 90,
-      height: 96,
-    );
-    c
-      ..drawRRect(
-        RRect.fromRectAndRadius(box, const Radius.circular(48)),
-        Paint()..color = Colors.white.withValues(alpha: 0.12 * a),
-      )
-      ..drawRRect(
-        RRect.fromRectAndRadius(box, const Radius.circular(48)),
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 3
-          ..color = lime.withValues(alpha: 0.7 * a),
-      )
-      ..saveLayer(
-        box.inflate(4),
-        Paint()..color = Colors.white.withValues(alpha: a),
-      );
-    p.paint(c, Offset(w / 2 - p.width / 2, yy - p.height / 2));
-    c.restore();
-  }
-}
-
 // ---------------------------------------------------------------- the reels
 
 /// The update tour, about 15 s.
@@ -527,8 +448,12 @@ void updateReel(Canvas c, Size size, double at, Words l) {
   if (at < 2.8) {
     glow(c, size, const Color(0xFF3A1F8F));
     headline(c, l.asked, l.listened, at + 0.3, top: 300, size: 150, end: 3.1);
-    sub(c, l.version, 640, out(span(at, 0.6, 1)) * (1 - span(at, 2.55, 2.8)));
-    chips(c, l.chips, 1000, at);
+    card(
+      c,
+      Offset(w / 2, h * 0.66 + 700 * (1 - out(span(at, 0.2, 0.8)))),
+      520,
+      picture('prop-wall', (c, s) => textLoop(c, s, at, l.typed, 3)),
+    );
   } else if (at < 6.6) {
     final t = at - 2.8;
     glow(c, size, const Color(0xFF8A5A16));
@@ -549,12 +474,6 @@ void updateReel(Canvas c, Size size, double at, Words l) {
       turn: 0.07,
     );
     headline(c, l.pilates, l.isHere, t, end: 3.8);
-    sub(
-      c,
-      l.pilatesSub,
-      450,
-      out(span(t, 0.5, 0.9)) * (1 - span(t, 3.55, 3.8)),
-    );
   } else if (at < 10.8) {
     final t = at - 6.6;
     glow(c, size, const Color(0xFF0F5E7A));
@@ -570,7 +489,6 @@ void updateReel(Canvas c, Size size, double at, Words l) {
       alpha: out(span(t, 0, 0.35)),
     );
     headline(c, l.guides, l.snap, t, end: 4.2);
-    sub(c, l.guidesSub, 450, out(span(t, 0.5, 0.9)) * (1 - span(t, 3.95, 4.2)));
   } else if (at < 14) {
     final t = at - 10.8;
     glow(c, size, const Color(0xFF7A1F4A));
@@ -593,14 +511,12 @@ void updateReel(Canvas c, Size size, double at, Words l) {
       alpha: out(span(t, 0, 0.35)),
     );
     headline(c, l.yourWords, l.yourStyle, t, end: 3.2);
-    sub(c, l.textSub, 450, out(span(t, 0.5, 0.9)) * (1 - span(t, 2.95, 3.2)));
   } else {
     final t = at - 14;
     glow(c, size, const Color(0xFF3A1F8F));
     appMark(c, const Offset(w / 2, 760), 260 * out(span(t, 0, 0.5)) + 1, 1);
     headline(c, l.update, l.now, t, top: 950, size: 170, brightFirst: true);
-    sub(c, l.thanks, 1340, out(span(t, 0.5, 0.9)));
-    sub(c, l.stores, 1410, out(span(t, 0.7, 1.1)));
+    sub(c, l.stores, 1340, out(span(t, 0.5, 0.9)));
   }
 }
 
@@ -641,129 +557,147 @@ void pilatesReel(Canvas c, Size size, double at, Words l) {
 
 const pilatesSeconds = 11.6;
 
-// --------------------------------------------------------------- the stills
+// ---------------------------------------------------------------- the posts
 
-/// Carousel slides (1080 x 1350) and the story (1080 x 1920).
-void slide(Canvas c, Size size, int i, Words l) {
+/// Posts and the story loop every 6 s, the scenes' own loop, so the cut
+/// back to the start can't be seen.
+const postSeconds = 6.0;
+
+/// The guides on a card, over and over: dragged in, a tap as it lands,
+/// held, then dragged away again.
+void guidesLoop(Canvas c, Size size, double t) {
+  final back = span(t, 4.6, 5.6);
+  final p = back > 0 ? 1 - back : span(t, 0.6, 2);
+  guidesOn(c, size, p, hold: (t > 0.4 && t < 2.8) || (t > 4.4 && t < 5.8));
+  tapRing(c, size, span(t, 1.75, 2.35));
+}
+
+/// The words typed, then the looks going round; [first] picks the look.
+void textLoop(Canvas c, Size size, double t, String s, int first) {
+  dimmed(c, size);
+  final letters = (s.length * span(t, 0.3, 1.4)).round();
+  final look =
+      t < 1.6 ? first : (first + 1 + ((t - 1.6) / 0.55).floor()) % looks.length;
+  ownText(
+    c,
+    size,
+    s.substring(0, letters),
+    looks[look],
+    caret: t < 1.6 && (t * 2.5).floor().isEven,
+  );
+}
+
+/// Carousel posts (1080 x 1350) at [t] seconds into their loop.
+void slide(Canvas c, Size size, int i, Words l, double t) {
   final h = size.height;
-  const done = 9.0; // headlines fully in
-  // Cards sit between the words (to about 440) and the foot.
-  final mid = (440 + h - 50) / 2;
+  const done = 9.0; // the words stay put: only the templates move
+  final mid = (400 + h - 40) / 2;
   switch (i) {
     case 0:
       glow(c, size, const Color(0xFF3A1F8F));
-      headline(c, l.asked, l.listened, done, top: 110, size: 130);
-      sub(c, l.version, 400, 1);
+      headline(c, l.asked, l.listened, done, top: 80, size: 150);
       card(
         c,
-        Offset(w / 2 - 270, mid + 30),
-        300,
-        scene('carriage-glide', 3),
+        Offset(w / 2 - 280, mid + 40),
+        310,
+        scene('carriage-glide', t),
         turn: -0.12,
       );
       card(
         c,
-        Offset(w / 2 + 270, mid + 30),
-        300,
-        scene('hundred-breaths', 4.5),
+        Offset(w / 2 + 280, mid + 40),
+        310,
+        scene('hundred-breaths', t + 3),
         turn: 0.12,
       );
       card(
         c,
-        Offset(w / 2, mid),
-        330,
-        picture('mat-and-ring', (c, s) {
-          dimmed(c, s);
-          ownText(c, s, l.typed, looks[1]);
-        }),
+        Offset(w / 2, mid + 10),
+        340,
+        picture('mat-and-ring', (c, s) => textLoop(c, s, t, l.typed, 1)),
       );
     case 1:
       glow(c, size, const Color(0xFF8A5A16));
-      headline(c, l.pilates, l.isHere, done, top: 90, size: 130);
-      sub(c, l.pilatesSub, 370, 1);
+      headline(c, l.pilates, l.isHere, done, top: 80, size: 150);
       card(
         c,
-        Offset(w / 2 - 200, mid),
-        380,
-        picture('reformer-light'),
+        Offset(w / 2 - 200, mid + 20),
+        390,
+        scene('carriage-glide', t),
         turn: -0.06,
       );
       card(
         c,
-        Offset(w / 2 + 200, mid + 20),
-        380,
-        scene('carriage-glide', 4),
+        Offset(w / 2 + 200, mid + 40),
+        390,
+        scene('hundred-breaths', t),
         turn: 0.06,
       );
     case 2:
       glow(c, size, const Color(0xFF0F5E7A));
-      headline(c, l.guides, l.snap, done, top: 90, size: 130);
-      sub(c, l.guidesSub, 370, 1);
+      headline(c, l.guides, l.snap, done, top: 80, size: 150);
       card(
         c,
-        Offset(w / 2, mid),
-        440,
-        picture('reformer-light', (c, s) {
-          guidesOn(c, s, 1, hold: true);
-          tapRing(c, s, 0.35);
-        }),
+        Offset(w / 2, mid + 30),
+        460,
+        picture('reformer-light', (c, s) => guidesLoop(c, s, t)),
       );
     case 3:
       glow(c, size, const Color(0xFF7A1F4A));
-      headline(c, l.yourWords, l.yourStyle, done, top: 90, size: 130);
-      sub(c, l.textSub, 370, 1);
-      for (final (j, look) in [looks[1], looks[0], looks[4]].indexed) {
+      headline(c, l.yourWords, l.yourStyle, done, top: 80, size: 150);
+      for (final j in [0, 2, 1]) {
         card(
           c,
-          Offset(w / 2 + (j - 1) * 320, mid + (j == 1 ? -10 : 30)),
-          j == 1 ? 400 : 320,
+          Offset(w / 2 + (j - 1) * 320, mid + (j == 1 ? 10 : 50)),
+          j == 1 ? 410 : 320,
           picture(
-            j == 1 ? 'reformer-light' : 'mat-and-ring',
-            (c, s) {
-              dimmed(c, s);
-              ownText(c, s, l.typed, look);
-            },
+            const ['mat-and-ring', 'reformer-light', 'prop-wall'][j],
+            (c, s) => textLoop(c, s, (t + j * 2) % postSeconds, l.typed, j * 2),
           ),
           turn: (j - 1) * 0.08,
         );
       }
     default:
       glow(c, size, const Color(0xFF3A1F8F));
-      appMark(c, Offset(w / 2, h * 0.3), 240, 1);
+      final beat = 1 + 0.04 * math.sin(t / postSeconds * 2 * math.pi * 2);
+      appMark(c, Offset(w / 2, h * 0.34), 280 * beat, 1);
       headline(
         c,
         l.update,
         l.now,
         done,
-        top: h * 0.3 + 190,
-        size: 170,
+        top: h * 0.34 + 210,
+        size: 180,
         brightFirst: true,
       );
-      sub(c, l.thanks, h * 0.3 + 560, 1);
-      sub(c, l.stores, h * 0.3 + 630, 1);
+      sub(c, l.stores, h * 0.34 + 620, 1);
   }
 }
 
-/// The story: the cover, standing taller.
-void story(Canvas c, Size size, Words l) {
+/// The story (1080 x 1920): the first post, standing taller.
+void story(Canvas c, Size size, Words l, double t) {
   glow(c, size, const Color(0xFF3A1F8F));
-  headline(c, l.asked, l.listened, 9, top: 230, size: 150);
-  sub(c, l.version, 570, 1);
-  chips(c, l.chips, 740, 9);
+  headline(c, l.asked, l.listened, 9, top: 260, size: 190);
   // Clear of the reply bar at the foot.
   card(
     c,
-    const Offset(w / 2 - 260, 1410),
-    300,
-    scene('carriage-glide', 3),
+    const Offset(w / 2 - 290, 1200),
+    340,
+    scene('carriage-glide', t),
     turn: -0.1,
   );
   card(
     c,
-    const Offset(w / 2 + 260, 1410),
-    300,
-    picture('reformer-light', (c, s) => guidesOn(c, s, 1, hold: true)),
+    const Offset(w / 2 + 290, 1200),
+    340,
+    scene('hundred-breaths', t + 3),
     turn: 0.1,
+  );
+  card(
+    c,
+    const Offset(w / 2, 1170),
+    380,
+    picture('reformer-light', (c, s) => guidesLoop(c, s, t)),
   );
 }
 
@@ -787,16 +721,21 @@ Future<void> png(String path, Size size, void Function(Canvas) paint) async {
 Future<void> reel(
   String path,
   double seconds,
-  void Function(Canvas, Size, double) paint,
-) async {
-  const size = Size(w, 1920);
-  final ffmpeg = await Process.start('ffmpeg', [
-    '-y', '-loglevel', 'error', //
-    '-f', 'rawvideo', '-pix_fmt', 'rgba', '-s', '1080x1920',
-    '-r', '$fps', '-i', '-',
-    '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '18',
-    '-preset', 'medium', '-movflags', '+faststart', path,
-  ]);
+  void Function(Canvas, Size, double) paint, {
+  Size size = const Size(w, 1920),
+}) async {
+  final wide = size.width.round();
+  final tall = size.height.round();
+  final encoder = Platform.environment['INSTA_ENCODER'];
+  final ffmpeg = encoder != null
+      ? await Process.start(encoder, ['$wide', '$tall', '$fps', path])
+      : await Process.start('ffmpeg', [
+          '-y', '-loglevel', 'error', //
+          '-f', 'rawvideo', '-pix_fmt', 'rgba', '-s', '${wide}x$tall',
+          '-r', '$fps', '-i', '-',
+          '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '18',
+          '-preset', 'medium', '-movflags', '+faststart', path,
+        ]);
   final errors = ffmpeg.stderr.transform(const SystemEncoding().decoder).join();
   for (var f = 0; f < (seconds * fps).round(); f++) {
     final image = await draw(size, (c) => paint(c, size, f / fps));
@@ -812,7 +751,7 @@ Future<void> reel(
 
 void main() {
   testWidgets(
-    'Instagram pieces for 2.4.0',
+    'Instagram pieces for 2.6.0',
     (tester) async {
       await tester.runAsync(() async {
         await loadPreviewFonts();
@@ -825,16 +764,20 @@ void main() {
         }
 
         pictures = {
-          for (final id in ['mat-and-ring', 'reformer-light'])
+          for (final id in [
+            'mat-and-ring',
+            'reformer-light',
+            'prop-wall',
+          ])
             id: await load('assets/templates/$id.jpg'),
         };
         icon = await load('assets/icon/icon.png');
         final env = Platform.environment;
-        final only = (env['INSTA_ONLY'] ?? 'stills,update,pilates').split(',');
-        for (final lang in (env['INSTA_LANGS'] ?? 'en,pt').split(',')) {
-          final l = words[lang]!;
+        final only = (env['INSTA_ONLY'] ?? 'posts,update,pilates').split(',');
+        {
+          const lang = 'en';
           final format = ActivityFormat(
-            l10n: lookupAppLocalizations(Locale(lang)),
+            l10n: lookupAppLocalizations(const Locale(lang)),
             locale: lang,
             units: Units.km,
           );
@@ -842,20 +785,31 @@ void main() {
             sampleActivityFor(SportKind.pilates, name: 'Pilates'),
             format,
           );
-          final out =
-              Directory('${env['INSTA_DIR'] ?? 'build/instagram'}/$lang')
-                ..createSync(recursive: true);
-          if (only.contains('stills')) {
+          final out = Directory(env['INSTA_DIR'] ?? 'build/instagram')
+            ..createSync(recursive: true);
+          if (only.contains('posts')) {
+            const size = Size(w, 1350);
+            const tall = Size(w, 1920);
             for (var i = 0; i < 5; i++) {
-              const size = Size(w, 1350);
-              await png(
-                '${out.path}/post-${i + 1}.png',
-                size,
-                (c) => slide(c, size, i, l),
+              final name = '${out.path}/post-${i + 1}';
+              await png('$name.png', size, (c) => slide(c, size, i, l, 2.5));
+              await reel(
+                '$name.mp4',
+                postSeconds,
+                (c, s, t) => slide(c, s, i, l, t),
+                size: size,
               );
             }
-            const tall = Size(w, 1920);
-            await png('${out.path}/story.png', tall, (c) => story(c, tall, l));
+            await png(
+              '${out.path}/story.png',
+              tall,
+              (c) => story(c, tall, l, 2.5),
+            );
+            await reel(
+              '${out.path}/story.mp4',
+              postSeconds,
+              (c, s, t) => story(c, s, l, t),
+            );
           }
           if (only.contains('update')) {
             await reel(

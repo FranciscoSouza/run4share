@@ -1432,9 +1432,13 @@ and 2.5.0 on `release-2.6.0` (Francisco). The other session planned the
 release for Friday 25 Dec 2026; its store steps and 2.4.0 texts were not
 used. What's new card (`whatsNewVersion` 2.6.0) keeps its text (thanks for
 the feedback, own text, guides, Pilates). NEW tags for Pilates and Text are
-at 2.6.0. Instagram posts and reels in `store/instagram/2.4.0/` are for
-this release despite the folder name, to be scheduled only once both
-stores show it (Francisco will say).
+at 2.6.0. Instagram pieces in `store/instagram/2.6.0/`, to be
+scheduled only once both stores show it (Francisco will say). One set for
+everyone: posts are 6 s loops with two big English words each and no
+version number (Francisco: people don't read text on posts, and one set
+should fit both audiences, English when words are needed); captions carry
+English then Portuguese; `tool/store/frames_to_mp4.swift` encodes them
+where ffmpeg isn't installed (`INSTA_ENCODER`).
 
 
 ## Decisions already taken (do not reopen without asking)
@@ -1518,6 +1522,7 @@ Still open from design: invite reward, Effort formula.
 - Strava secrets never go into the repo.
 - Repo: https://github.com/FranciscoSouza/run4share.git
 - Conversations in English or Brazilian Portuguese.
-- Instagram (Francisco, 21 Dec 2026): every post goes out in both languages,
-  English and Brazilian Portuguese; reels always get a track added in
-  Instagram (the rendered files are silent).
+- Instagram (Francisco, 21 Dec 2026): one set of pictures for everyone,
+  few words and in English when words are needed; each caption in English
+  then Brazilian Portuguese; reels always get a track added in Instagram
+  (the rendered files are silent).

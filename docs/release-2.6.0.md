@@ -36,9 +36,9 @@ removed WorkManager's constructor in 2.2.0; debug builds don't show that).
 ## App Store
 
 App Store Connect takes one version in review at a time, and 2.5.0 (9)
-was still waiting for review on 21 Dec. Either wait until 2.5.0 is
-approved, or remove 2.5.0 from review and send 2.6.0 instead (it contains
-everything 2.5.0 has).
+was still waiting for review on 21 Dec. Francisco chose to wait for 2.5.0's
+verdict (it tells whether Flutter 3.50.3 fixed Apple's crash report), then
+send 2.6.0. Build 2.6.0 (10) was uploaded on 21 Dec 2026.
 
 1. Add Version **2.6.0**, paste What's New in the five languages, pick
    Build 2.6.0 (10).
@@ -64,8 +64,6 @@ for the approval.
 
 ## Instagram
 
-Posts and reels for this update: `store/instagram/2.4.0/` (the folder kept
-the other session's version number). Posted only once both stores show
-2.6.0 (Francisco says when). The pictures and the captions in its README
-still say "run4share 2.4": change the two `version:` lines in
-`tool/store/render_instagram_test.dart` and render them again first.
+Posts, story and reels for this update: `store/instagram/2.6.0/` (captions
+in its README). Posted only once both stores show 2.6.0 (Francisco says
+when).

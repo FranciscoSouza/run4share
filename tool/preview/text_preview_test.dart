@@ -17,7 +17,8 @@ import 'package:run4share/l10n/app_localizations.dart';
 import '../../test/helpers/pump_app.dart';
 import 'theme_preview_test.dart' show loadPreviewFonts;
 
-Future<void> _loadTextFonts() async {
+/// The fonts of people's own text (Inter Bold and the five others).
+Future<void> loadTextFonts() async {
   for (final (family, file) in [
     // Inter again with its bold: a second loader for a family adds to it.
     ('Inter', 'Inter-Bold'),
@@ -71,7 +72,7 @@ void main() {
   testWidgets('render the typing screen', (tester) async {
     await tester.runAsync(() async {
       await loadPreviewFonts();
-      await _loadTextFonts();
+      await loadTextFonts();
     });
     // Decoded up front: file images never finish loading in a test.
     final picture = await tester.runAsync(() async {
@@ -101,7 +102,7 @@ void main() {
   testWidgets('render every font', (tester) async {
     await tester.runAsync(() async {
       await loadPreviewFonts();
-      await _loadTextFonts();
+      await loadTextFonts();
     });
     final key = GlobalKey();
     await _pump(

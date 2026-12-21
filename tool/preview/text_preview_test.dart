@@ -81,21 +81,17 @@ void main() {
       return (await codec.getNextFrame()).image;
     });
     final key = GlobalKey();
+    // The keyboard's room (an iPhone's, in pixels at 2x); drawn black.
+    tester.view.viewInsets = const FakeViewPadding(bottom: 336 * 2);
     await _pump(
       tester,
       RepaintBoundary(
         key: key,
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            RawImage(image: picture, fit: BoxFit.cover),
-            const ColoredBox(color: Color(0x8C000000)),
-            const OwnTextEditor(
-              text: 'Core on fire\nSunday reset',
-              look: TextLook(font: TextFont.playfair, size: 130),
-              scale: 390 / 1080,
-            ),
-          ],
+        child: OwnTextEditor(
+          text: 'Core on fire\nSunday reset',
+          look: const TextLook(font: TextFont.playfair, size: 130),
+          scale: 390 / 1080,
+          picture: picture,
         ),
       ),
     );

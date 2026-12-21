@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
+import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:run4share/app/app_icons.dart';
@@ -79,6 +80,9 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
 
   /// The canvas, for its size on screen when typing over it.
   final GlobalKey _canvasKey = GlobalKey();
+
+  /// Around the canvas: the typing screen gets a still of the picture.
+  final GlobalKey _shotKey = GlobalKey();
 
   /// The text sticker being typed again: hidden under the typing screen.
   int? _typing;
@@ -312,10 +316,18 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
     if (id != null && old == null) return;
     final width = _canvasKey.currentContext?.size?.width ??
         MediaQuery.sizeOf(context).width;
-    setState(() => _typing = id);
+    // Without the text being edited and without handles, then a still of
+    // the picture for the typing screen to show behind the words.
+    setState(() {
+      _typing = id;
+      _selected = null;
+    });
+    await WidgetsBinding.instance.endOfFrame;
+    if (!mounted) return;
     final result = await showOwnTextEditor(
       context,
       scale: width / canvasUnits,
+      picture: _still(),
       text: old?.value ?? '',
       look: old?.look ?? const TextLook(),
     );
@@ -327,6 +339,7 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
         _remove(old.id);
       } else {
         drafts.editText(old.id, result.text, result.look);
+        setState(() => _selected = old.id);
       }
       return;
     }
@@ -338,6 +351,21 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
       if (!_roomy) _panel = null;
       _selected = added;
     });
+  }
+
+  /// The canvas as it shows now, or null if it can't be had.
+  ui.Image? _still() {
+    final boundary = _shotKey.currentContext?.findRenderObject();
+    if (boundary is! RenderRepaintBoundary || boundary.debugNeedsPaint) {
+      return null;
+    }
+    try {
+      return boundary.toImageSync(
+        pixelRatio: MediaQuery.devicePixelRatioOf(context),
+      );
+    } on Object {
+      return null;
+    }
   }
 
   bool _isText(Object? id) =>
@@ -630,7 +658,7 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
                               facts,
                               look,
                             );
-                            return StoryCanvas(
+                            final story = StoryCanvas(
                               key: _canvasKey,
                               watermark: !isPro && scene == null,
                               foreground: sceneMark(draft, watermark: !isPro),
@@ -688,6 +716,10 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
                               onPlacement: _place,
                               onRemove: _remove,
                               oneHandle: shape.isWide,
+                            );
+                            return RepaintBoundary(
+                              key: _shotKey,
+                              child: story,
                             );
                           },
                         );

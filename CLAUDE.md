@@ -1294,6 +1294,13 @@ feedback board. Not tried on a phone yet.
 - Fonts (OFL, `assets/fonts/OFL-*.txt`): Inter Bold, Playfair Display Bold
   Italic and Caveat Bold (static 700 cut from the variable files with
   fontTools), Archivo Black, DM Mono Medium, Pacifico.
+- Typing screen over a still (Francisco, 21 Dec 2026, after trying it on
+  the iPhone: the editor showing through was hard to read): the editor
+  takes a still of its canvas (`RepaintBoundary` + `toImageSync`), and the
+  typing screen is opaque: that still full size, blurred and dimmed to
+  65 %, so the keyboard covers it rather than shrinking it. The tools sit
+  on a solid strip of the keyboard's grey; the size slider is at most
+  220 pt tall.
 - The double tap is timed by hand in `StoryCanvas` (a GestureDetector
   double tap would delay every single tap).
 - `tool/preview/text_preview_test.dart` renders the typing screen and every

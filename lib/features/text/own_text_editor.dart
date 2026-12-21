@@ -1,8 +1,12 @@
+import 'dart:math' as math;
+import 'dart:ui' as ui;
+
 import 'package:flutter/services.dart';
 import 'package:run4share/app/app_icons.dart';
 import 'package:run4share/app/material.dart';
 import 'package:run4share/app/theme/app_spacing.dart';
 import 'package:run4share/app/theme/app_theme.dart';
+import 'package:run4share/features/editor/sticker_view.dart' show canvasUnits;
 import 'package:run4share/features/text/own_text.dart';
 import 'package:run4share/l10n/l10n.dart';
 
@@ -15,20 +19,27 @@ typedef OwnText = ({String text, TextLook look});
 /// colours above the keyboard. Null when cancelled. [scale] is the
 /// canvas's size on screen per canvas unit, so the words show at the size
 /// they will have.
+///
+/// [picture] is a still of the canvas: shown full size, blurred and dimmed
+/// behind the words, in place of the editor and its buttons (Francisco,
+/// 21 Dec 2026: the editor showing through was hard to read).
 Future<OwnText?> showOwnTextEditor(
   BuildContext context, {
   required double scale,
+  ui.Image? picture,
   String text = '',
   TextLook look = const TextLook(),
 }) =>
     Navigator.of(context).push<OwnText>(
       PageRouteBuilder(
-        opaque: false,
-        barrierColor: const Color(0x8C000000),
         transitionDuration: const Duration(milliseconds: 160),
         reverseTransitionDuration: const Duration(milliseconds: 120),
-        pageBuilder: (context, _, __) =>
-            OwnTextEditor(text: text, look: look, scale: scale),
+        pageBuilder: (context, _, __) => OwnTextEditor(
+          text: text,
+          look: look,
+          scale: scale,
+          picture: picture,
+        ),
         transitionsBuilder: (context, animation, _, child) =>
             FadeTransition(opacity: animation, child: child),
       ),
@@ -38,17 +49,23 @@ Future<OwnText?> showOwnTextEditor(
 final ButtonStyle _onPicture =
     TextButton.styleFrom(foregroundColor: Colors.white);
 
+/// The strip under the tools: the dark keyboard's grey, so tools and
+/// keyboard read as one block.
+const _tray = Color(0xFF2B2B2E);
+
 class OwnTextEditor extends StatefulWidget {
   const OwnTextEditor({
     required this.text,
     required this.look,
     required this.scale,
+    this.picture,
     super.key,
   });
 
   final String text;
   final TextLook look;
   final double scale;
+  final ui.Image? picture;
 
   @override
   State<OwnTextEditor> createState() => _OwnTextEditorState();
@@ -66,6 +83,7 @@ class _OwnTextEditorState extends State<OwnTextEditor> {
 
   @override
   void dispose() {
+    widget.picture?.dispose();
     _controller.dispose();
     super.dispose();
   }
@@ -99,80 +117,127 @@ class _OwnTextEditorState extends State<OwnTextEditor> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final count = _controller.text.characters.length;
+    final picture = widget.picture;
+    final screen = MediaQuery.sizeOf(context);
+    // The words at the size they will have on the picture as shown here.
+    final scale = picture == null
+        ? widget.scale
+        : math.min(
+              screen.width,
+              screen.height * picture.width / picture.height,
+            ) /
+            canvasUnits;
+    final keyboard = MediaQuery.viewInsetsOf(context).bottom > 0;
+    final bottom = MediaQuery.viewPaddingOf(context).bottom;
     return Theme(
       // The app's dark theme, as on every creation screen.
       data: AppTheme.dark,
-      child: Scaffold(
-        backgroundColor: Colors.transparent,
-        body: SafeArea(
-          child: Column(
-            children: [
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
-                child: Row(
+      child: ColoredBox(
+        color: Colors.black,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            // Outside the Scaffold: the keyboard covers the picture's
+            // lower part instead of shrinking it.
+            if (picture != null)
+              Center(
+                child: ImageFiltered(
+                  imageFilter: ui.ImageFilter.blur(sigmaX: 6, sigmaY: 6),
+                  child: RawImage(image: picture, fit: BoxFit.contain),
+                ),
+              ),
+            const ColoredBox(color: Color(0xA6000000)),
+            Scaffold(
+              backgroundColor: Colors.transparent,
+              body: SafeArea(
+                bottom: false,
+                child: Column(
                   children: [
-                    TextButton(
-                      style: _onPicture,
-                      onPressed: () => Navigator.pop(context),
-                      child: Text(
-                        MaterialLocalizations.of(context).cancelButtonLabel,
+                    _topBar(l10n, count),
+                    Expanded(
+                      child: Row(
+                        children: [
+                          LayoutBuilder(
+                            builder: (context, box) => SizedBox(
+                              height: math.min(box.maxHeight * 0.7, 220),
+                              child: _SizeSlider(
+                                value: _look.size,
+                                label: l10n.textSize,
+                                onChanged: (v) => _set(_look.copyWith(size: v)),
+                              ),
+                            ),
+                          ),
+                          Expanded(child: Center(child: _field(l10n, scale))),
+                          const SizedBox(width: 48),
+                        ],
                       ),
                     ),
-                    Expanded(
-                      child: Text(
-                        l10n.textCount(count, ownTextMaxLength),
-                        textAlign: TextAlign.center,
-                        style: AppTheme.dark.textTheme.labelLarge?.copyWith(
-                          color: Colors.white70,
+                    ColoredBox(
+                      color: _tray,
+                      child: Padding(
+                        padding: EdgeInsets.only(
+                          top: AppSpacing.sm,
+                          bottom: AppSpacing.sm + (keyboard ? 0 : bottom),
+                        ),
+                        child: Column(
+                          children: [
+                            _Tools(look: _look, onLook: _set, onUpper: _upper),
+                            const SizedBox(height: AppSpacing.sm),
+                            _Fonts(
+                              selected: _look.font,
+                              onFont: (f) => _set(_look.copyWith(font: f)),
+                            ),
+                            const SizedBox(height: AppSpacing.sm),
+                            _Colours(
+                              selected: _look.colour,
+                              onColour: (c) => _set(_look.copyWith(colour: c)),
+                              onMore: _pickColour,
+                            ),
+                          ],
                         ),
                       ),
                     ),
-                    TextButton(
-                      style: _onPicture,
-                      onPressed: _done,
-                      child: Text(
-                        l10n.actionDone,
-                        style: const TextStyle(fontWeight: FontWeight.w700),
-                      ),
-                    ),
                   ],
                 ),
               ),
-              Expanded(
-                child: Row(
-                  children: [
-                    _SizeSlider(
-                      value: _look.size,
-                      label: l10n.textSize,
-                      onChanged: (v) => _set(_look.copyWith(size: v)),
-                    ),
-                    Expanded(child: Center(child: _field(l10n))),
-                    const SizedBox(width: 48),
-                  ],
-                ),
-              ),
-              _Tools(look: _look, onLook: _set, onUpper: _upper),
-              const SizedBox(height: AppSpacing.sm),
-              _Fonts(
-                selected: _look.font,
-                onFont: (f) => _set(_look.copyWith(font: f)),
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              _Colours(
-                selected: _look.colour,
-                onColour: (c) => _set(_look.copyWith(colour: c)),
-                onMore: _pickColour,
-              ),
-              const SizedBox(height: AppSpacing.sm),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
   }
 
-  Widget _field(AppLocalizations l10n) {
-    final scale = widget.scale;
+  Widget _topBar(AppLocalizations l10n, int count) => Padding(
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+        child: Row(
+          children: [
+            TextButton(
+              style: _onPicture,
+              onPressed: () => Navigator.pop(context),
+              child: Text(MaterialLocalizations.of(context).cancelButtonLabel),
+            ),
+            Expanded(
+              child: Text(
+                l10n.textCount(count, ownTextMaxLength),
+                textAlign: TextAlign.center,
+                style: AppTheme.dark.textTheme.labelLarge?.copyWith(
+                  color: Colors.white70,
+                ),
+              ),
+            ),
+            TextButton(
+              style: _onPicture,
+              onPressed: _done,
+              child: Text(
+                l10n.actionDone,
+                style: const TextStyle(fontWeight: FontWeight.w700),
+              ),
+            ),
+          ],
+        ),
+      );
+
+  Widget _field(AppLocalizations l10n, double scale) {
     final style = _look.textStyle(scale: scale);
     return SingleChildScrollView(
       child: ConstrainedBox(

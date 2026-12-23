@@ -38,6 +38,8 @@ removed WorkManager's constructor in 2.2.0; debug builds don't show that).
 Submitted 22 Dec 2026 (Waiting for Review), once 2.5.0 (9) was approved
 and live: build 10, What's New in five languages, automatic release no
 earlier than 25 Dec 2026, 09:00 GMT, all users at once.
+Approved, and released early on 23 Dec 2026 (Francisco), by hand, in 174
+countries or regions.
 
 App Store Connect takes one version in review at a time, and 2.5.0 (9)
 was still waiting for review on 21 Dec. Francisco chose to wait for 2.5.0's
@@ -55,8 +57,8 @@ send 2.6.0. Build 2.6.0 (10) was uploaded on 21 Dec 2026.
 
 Sent for review 21 Dec 2026 (production, full rollout, en-US and pt-BR
 notes) with managed publishing on. Approved: since 21 Dec it waits in
-Publishing overview › Publish changes. Francisco (22 Dec) wants it
-published together with the iPhone, on their word.
+Publishing overview › Publish changes. Published 23 Dec 2026, right after
+the iPhone (Francisco).
 
 1. **Publishing overview › Managed publishing: on** (before sending for
    review), so an approved update waits.

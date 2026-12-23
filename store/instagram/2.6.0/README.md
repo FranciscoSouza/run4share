@@ -25,6 +25,13 @@ posting: the files have no sound.
 2. **Day 1, evening or day 2:** `reel-update.mp4`.
 3. **Day 3:** `reel-pilates.mp4`, and the story again.
 
+Dates approved by Francisco (23 Dec 2026, London time): carousel and story
+Thu 24 Dec 12:00; `reel-update.mp4` Fri 25 Dec 19:00; `reel-pilates.mp4`
+and the story again Sat 26 Dec 12:00. Posted from the Instagram app, with a
+track on the posts and the reels. Francisco doesn't want Meta Business
+Suite; instagram.com can only share at once and showed no music.
+`captions.txt` has the captions ready to paste.
+
 ## Captions
 
 ### Carousel

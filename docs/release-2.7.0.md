@@ -30,3 +30,17 @@ flutter build appbundle --release --dart-define-from-file=config/strava.json
 
 The Android build uses the Java in `~/.local/jdk-21` (set with `flutter
 config --jdk-dir`). Close the project in Xcode first.
+
+## Status
+
+- 24 Dec 2026: `main` pushed (privacy policy public). Play: production, full
+  rollout, all countries, en-US and pt-BR notes, with the Data safety change;
+  sent for review. Managed publishing is on: once approved, someone has to
+  press Publish changes in Publishing overview.
+- 24 Dec 2026: App Store: version 2.7.0 made, What's New in five languages,
+  automatic release, all users at once; App Privacy published (Device ID:
+  App Functionality added). Build 11 submitted: Waiting for Review.
+- Seen on the way, not changed: App Privacy lists only Device ID, Crash,
+  Performance and Other Diagnostic Data, while `docs/firebase.md` also asks
+  for Product Interaction and Coarse Location. Play's Device or other IDs
+  also has the purpose Developer communications. Ask Francisco.

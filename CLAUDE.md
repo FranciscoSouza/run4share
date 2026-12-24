@@ -1442,7 +1442,7 @@ where ffmpeg isn't installed (`INSTA_ENCODER`).
 
 
 **Phase 45 status (Recap):** code done on `phase-45-recap` (24 Dec 2026),
-not committed; Francisco approved it on their iPhone (24 Dec 2026). From the
+in 2.7.0 (11); Francisco approved it on their iPhone (24 Dec 2026). From the
 prototype Francisco approved (`design/recap/index.html`,
 https://claude.ai/artifact/PVnSbjLPuNN4XfEK8K8gSp).
 - Many workouts in one 10 s video or an image, 9:16: `lib/features/recap/`.
@@ -1486,6 +1486,12 @@ https://claude.ai/artifact/PVnSbjLPuNN4XfEK8K8gSp).
 - `tool/preview/recap_preview_test.dart` renders the styles and screens.
 - Running test shards at the same time in one folder breaks the build of
   sqlite; use a copy of the project per shard.
+
+**Release 2.7.0 (11) (24 Dec 2026):** the recap (phase 45). Sent for review
+on both stores: App Store (automatic release, all users at once, five
+languages) and Play production (full rollout, en-US and pt-BR; managed
+publishing on, so it waits for Publish changes once approved). Steps and
+status: `docs/release-2.7.0.md`. Next build 12.
 
 ## Decisions already taken (do not reopen without asking)
 

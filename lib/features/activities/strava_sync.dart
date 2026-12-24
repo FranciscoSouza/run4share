@@ -67,6 +67,15 @@ class StravaSync extends Notifier<SyncState> {
   static const _lastSyncedKey = 'strava.lastSyncedAt';
   static const _reachedEndKey = 'strava.reachedEnd';
 
+  /// Activities older than this came with a recap, not by scrolling Home:
+  /// their photos aren't asked for, one request each (Strava's limits are
+  /// shared by every user).
+  static const _photosSinceKey = 'strava.photosSince';
+
+  /// Strava's largest page: a recap's months in as few requests as can be.
+  static const recapPageSize = 200;
+  static const maxRecapPages = 8;
+
   AppDatabase get _db => ref.read(appDatabaseProvider);
   ActivityRepository get _repo => ref.read(activityRepositoryProvider);
   StravaApi get _api => ref.read(stravaApiProvider);
@@ -146,11 +155,61 @@ class StravaSync extends Notifier<SyncState> {
       await _repo.upsertStrava(batch);
       final reachedEnd = batch.length < pageSize;
       await _db.writePreference(_reachedEndKey, '$reachedEnd');
+      // Scrolled this far down: these cards show their photos too.
+      await _db.writePreference(_photosSinceKey, null);
       state = state.copyWith(loadingOlder: false, reachedEnd: reachedEnd);
       unawaited(fetchPhotoLists());
     } on Object catch (error, stack) {
       debugPrint('Loading older Strava activities failed: $error\n$stack');
       state = state.copyWith(loadingOlder: false, failed: true);
+    }
+  }
+
+  /// Makes sure every activity since [from] is on the phone, for a recap.
+  /// Asks Strava only for what's missing, so a period costs requests once.
+  /// False when some couldn't be fetched: a total would be too low.
+  Future<bool> loadBackTo(DateTime from) async {
+    await _loadSaved();
+    if (!await _connected()) return true;
+    // Home may be busy with the same.
+    for (var i = 0; i < 100 && (state.syncing || state.loadingOlder); i++) {
+      await Future<void>.delayed(const Duration(milliseconds: 200));
+    }
+    if (state.syncing || state.loadingOlder) return false;
+    var oldest = await _repo.oldestStravaStart();
+    if (oldest == null) {
+      if (state.lastSyncedAt == null) await sync();
+      oldest = await _repo.oldestStravaStart();
+      // Never posted anything, or never reached Strava.
+      if (oldest == null) return !state.failed;
+    }
+    if (state.reachedEnd || oldest.isBefore(from)) return true;
+    state = state.copyWith(loadingOlder: true, failed: false);
+    try {
+      if (await _db.readPreference(_photosSinceKey) == null) {
+        await _db.writePreference(_photosSinceKey, oldest.toIso8601String());
+      }
+      var reachedEnd = false;
+      for (var page = 0; page < maxRecapPages; page++) {
+        final batch =
+            await _api.activities(perPage: recapPageSize, before: oldest);
+        await _repo.upsertStrava(batch);
+        final next = await _repo.oldestStravaStart();
+        // Strava's pages can be short before the end; an empty one is it.
+        if (batch.isEmpty || next == null || !next.isBefore(oldest!)) {
+          reachedEnd = true;
+          break;
+        }
+        oldest = next;
+        if (oldest.isBefore(from)) break;
+      }
+      await _db.writePreference(_reachedEndKey, '$reachedEnd');
+      state = state.copyWith(loadingOlder: false, reachedEnd: reachedEnd);
+      return reachedEnd || oldest!.isBefore(from);
+    } on Object catch (error, stack) {
+      debugPrint('Loading a recap from Strava failed: $error\n$stack');
+      state = state.copyWith(loadingOlder: false);
+      return false;
     }
   }
 
@@ -214,7 +273,11 @@ class StravaSync extends Notifier<SyncState> {
   /// After a sync: thumbnails for activities with photos, one request
   /// each, at most 10 per run (Strava's limits are shared by every user).
   Future<void> fetchPhotoLists() async {
-    for (final activity in await _repo.missingPhotos()) {
+    final since = await _db.readPreference(_photosSinceKey);
+    final missing = await _repo.missingPhotos(
+      since: since == null ? null : DateTime.tryParse(since),
+    );
+    for (final activity in missing) {
       final id = int.tryParse(activity.sourceId ?? '');
       if (id == null) continue;
       try {
@@ -237,6 +300,7 @@ class StravaSync extends Notifier<SyncState> {
     await ref.read(stravaPhotoStoreProvider).clear();
     await _db.writePreference(_lastSyncedKey, null);
     await _db.writePreference(_reachedEndKey, null);
+    await _db.writePreference(_photosSinceKey, null);
     state = const SyncState();
     _loaded = true;
   }

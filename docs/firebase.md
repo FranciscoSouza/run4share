@@ -80,6 +80,20 @@ Collection stays off until someone answers **Allow** on the sheet shown once aft
 
 **Privacy policy:** `docs/privacy-policy.md` is already updated (section *Usage and crash reports*). Its public page updates when the v2 branch reaches `main`, so merge it to `main` only when v2 is released.
 
+## Turning the recap off (Remote Config)
+
+The recap (many workouts in one video or image) can be turned off for everyone without a release, for example when Strava's request limit is reached:
+
+1. Open https://console.firebase.google.com/project/run4share-e30dc/config
+2. Edit `recap_enabled` (Boolean) and set its default value to `false`.
+3. Press **Publish changes**. Nothing happens before that.
+
+Phones with the app open are told within seconds; the others when the app is next opened or brought back to the screen (at most 15 minutes later). A phone without a connection keeps the last value it got. While it's off, the recap disappears from Create and the Pro screen, its page says it's taking a short break, and nothing is asked of Strava for it. Videos already made stay in My Creations. Set it back to `true` the same way.
+
+The code is `lib/features/remote/remote_flags.dart`; without an answer from Firebase a feature is on. This works whatever the person answered about usage reports.
+
+**Store forms, with the first release that has it:** Remote Config sends a Firebase installation ID, not only from people who allowed usage reports. On Google Play, **Device or other IDs** is then required rather than optional, with purpose App functionality added; on the App Store, add **App Functionality** to **Device ID**.
+
 ## What the app sends
 
 See `AnalyticsEvent` in `lib/features/analytics/analytics.dart` for every event.

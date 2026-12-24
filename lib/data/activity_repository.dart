@@ -72,13 +72,20 @@ class ActivityRepository {
   }
 
   /// Strava activities with photos whose thumbnails aren't cached, or
-  /// whose photo count changed since; newest first.
-  Future<List<Activity>> missingPhotos({int limit = 10}) async {
+  /// whose photo count changed since; newest first, none that started
+  /// before [since].
+  Future<List<Activity>> missingPhotos({
+    int limit = 10,
+    DateTime? since,
+  }) async {
     final candidates = await (_db.select(_table)
           ..where(
             (a) =>
                 a.source.equalsValue(ActivitySource.strava) &
-                a.photoCount.isBiggerThanValue(0),
+                a.photoCount.isBiggerThanValue(0) &
+                (since == null
+                    ? const Constant(true)
+                    : a.startUtc.isBiggerOrEqualValue(since)),
           )
           ..orderBy([(a) => OrderingTerm.desc(a.startLocal)]))
         .get();

@@ -3,13 +3,17 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:run4share/app/app_icons.dart';
+import 'package:run4share/app/clock.dart';
 import 'package:run4share/app/material.dart';
 import 'package:run4share/app/router.dart';
 import 'package:run4share/app/theme/app_spacing.dart';
 import 'package:run4share/features/analytics/analytics.dart';
+import 'package:run4share/features/map_video/map_video.dart';
 import 'package:run4share/features/news/whats_new.dart';
-import 'package:run4share/features/video/video_template_view.dart';
-import 'package:run4share/features/video/video_templates.dart';
+import 'package:run4share/features/recap/recap.dart';
+import 'package:run4share/features/recap/recap_card.dart';
+import 'package:run4share/features/recap/recap_view.dart';
+import 'package:run4share/features/remote/remote_flags.dart';
 import 'package:run4share/l10n/l10n.dart';
 import 'package:run4share/shared/widgets/buttons.dart';
 
@@ -19,8 +23,15 @@ class WhatsNewCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    if (!ref.watch(whatsNewProvider)) return const SizedBox.shrink();
+    // It's about the recap: nothing to say while recaps are off.
+    if (!ref.watch(whatsNewProvider) || !ref.watch(recapEnabledProvider)) {
+      return const SizedBox.shrink();
+    }
     final l10n = context.l10n;
+    final month = ref.recapMonth();
+    final enough = month.enough && month.complete;
+    final now = ref.watch(clockProvider)();
+    final colour = mapColours.last;
     final theme = Theme.of(context);
     final colours = theme.colorScheme;
 
@@ -66,10 +77,27 @@ class WhatsNewCard extends ConsumerWidget {
                       width: 92,
                       child: ClipRRect(
                         borderRadius: BorderRadius.circular(AppRadius.tile),
-                        child: VideoTemplateView(
-                          template: videoTemplateById('carriage-glide')!,
-                          watermark: false,
-                        ),
+                        // Their own month, once there's enough of it.
+                        child: enough
+                            ? RecapView(
+                                recap: Recap(
+                                  until: DateTime(now.year, now.month, now.day),
+                                  period: month.period,
+                                  photoId: colour.photoId,
+                                ),
+                                watermark: false,
+                              )
+                            : AspectRatio(
+                                aspectRatio: 1,
+                                child: ColoredBox(
+                                  color: colour.swatch,
+                                  child: Icon(
+                                    AppIcons.calendar,
+                                    size: 36,
+                                    color: colour.ink,
+                                  ),
+                                ),
+                              ),
                       ),
                     ),
                   ),
@@ -97,10 +125,9 @@ class WhatsNewCard extends ConsumerWidget {
                             ),
                           ],
                         ),
-                        line(AppIcons.thanks, l10n.whatsNewThanks),
-                        line(AppIcons.text, l10n.whatsNewText),
-                        line(AppIcons.guides, l10n.whatsNewGuides),
-                        line(AppIcons.pilates, l10n.whatsNewPilates),
+                        line(AppIcons.calendar, l10n.whatsNewMonth),
+                        line(AppIcons.route, l10n.whatsNewRoutes),
+                        line(AppIcons.image, l10n.whatsNewYear),
                       ],
                     ),
                   ),
@@ -111,7 +138,11 @@ class WhatsNewCard extends ConsumerWidget {
                 label: l10n.whatsNewTry,
                 onPressed: () {
                   close('create');
-                  unawaited(context.push(AppRoutes.create()));
+                  if (enough) {
+                    openRecap(context, ref, photoId: colour.photoId);
+                  } else {
+                    unawaited(context.push(AppRoutes.create()));
+                  }
                 },
               ),
             ],

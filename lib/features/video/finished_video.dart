@@ -2,7 +2,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:run4share/app/clock.dart';
 import 'package:run4share/app/material.dart';
 import 'package:run4share/data/creation_repository.dart';
-import 'package:run4share/data/database.dart';
 import 'package:run4share/features/analytics/analytics.dart';
 import 'package:run4share/features/create/creation_draft.dart';
 import 'package:run4share/features/rate/rate_prompt.dart';
@@ -21,7 +20,8 @@ class FinishedVideo {
     required this.width,
     required this.height,
     required this.stillAt,
-    required this.activity,
+    required this.activityId,
+    required this.activityName,
     required this.format,
     required this.settings,
     required this.tracked,
@@ -33,7 +33,10 @@ class FinishedVideo {
 
   /// The moment My Creations shows.
   final Duration stillAt;
-  final Activity activity;
+
+  /// Null for a recap, made from many.
+  final int? activityId;
+  final String activityName;
   final ShareFormat format;
 
   /// What it was made with, for My Creations.
@@ -121,8 +124,8 @@ class FinishedVideo {
         still: still.single,
         width: width,
         height: height,
-        activityId: activity.id,
-        activityName: activity.name,
+        activityId: activityId,
+        activityName: activityName,
         format: format.name,
         settings: settings,
         now: now,

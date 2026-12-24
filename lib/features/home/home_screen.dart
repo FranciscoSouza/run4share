@@ -25,6 +25,7 @@ import 'package:run4share/features/home/featured_templates.dart';
 import 'package:run4share/features/home/strava_photo_strip.dart';
 import 'package:run4share/features/news/whats_new_card.dart';
 import 'package:run4share/features/pro/pro.dart';
+import 'package:run4share/features/recap/recap_band.dart';
 import 'package:run4share/features/settings/units.dart';
 import 'package:run4share/features/strava/strava_connection.dart';
 import 'package:run4share/features/templates/template_cards.dart';
@@ -150,6 +151,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         if (activities == null || checking)
           const SizedBox.shrink()
         else if (connected || hasActivities) ...[
+          const RecapBand(),
           _ActivitiesHeader(sync: sync, connected: connected),
           const SizedBox(height: AppSpacing.sm),
           if (sports.length > 1) ...[
@@ -624,7 +626,7 @@ class _TemplatesPane extends StatelessWidget {
                 const _TemplatesHeading(),
                 const SizedBox(height: AppSpacing.md),
                 FeaturedTemplates(
-                  centred: true,
+                  named: true,
                   cardWidth: ((box.maxHeight - 190) * 9 / 16).clamp(140, 256),
                 ),
               ],

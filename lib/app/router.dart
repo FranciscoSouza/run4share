@@ -24,6 +24,8 @@ import 'package:run4share/features/onboarding/onboarding.dart';
 import 'package:run4share/features/onboarding/onboarding_screen.dart';
 import 'package:run4share/features/photos/photo_step_screen.dart';
 import 'package:run4share/features/pro/pro_screen.dart';
+import 'package:run4share/features/recap/recap_screen.dart';
+import 'package:run4share/features/recap/recap_share_screen.dart';
 import 'package:run4share/features/settings/settings_screen.dart';
 import 'package:run4share/features/share/saved_screen.dart';
 import 'package:run4share/features/share/share_screen.dart';
@@ -114,6 +116,10 @@ abstract final class AppRoutes {
   static const mapVideoActivity = '/map-video';
   static const mapVideo = '/create/map';
   static const mapVideoShare = '/create/map/share';
+
+  /// Many workouts in one video or image, then its Share.
+  static const recap = '/create/recap';
+  static const recapShare = '/create/recap/share';
 }
 
 /// The path of the screen on top: a pushed route's own path, not the one
@@ -310,6 +316,16 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: AppRoutes.mapVideoShare,
         parentNavigatorKey: _rootKey,
         builder: (context, state) => const MapShareScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.recap,
+        parentNavigatorKey: _rootKey,
+        builder: (context, state) => const RecapScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.recapShare,
+        parentNavigatorKey: _rootKey,
+        builder: (context, state) => const RecapShareScreen(),
       ),
       GoRoute(
         path: '/video/:id',

@@ -118,6 +118,8 @@ const newItemVersions = <String, String>{
   'sticker:text': '2.6.0',
   'sticker:calories': '2.6.0',
   'sticker:weekday': '2.6.0',
+  // Phase 45.
+  'video:recap': '2.7.0',
 };
 
 /// How long an unused item stays NEW.

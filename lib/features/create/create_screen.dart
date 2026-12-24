@@ -21,6 +21,7 @@ import 'package:run4share/features/map_video/map_video.dart';
 import 'package:run4share/features/map_video/map_video_view.dart';
 import 'package:run4share/features/news/new_items.dart';
 import 'package:run4share/features/pro/pro.dart';
+import 'package:run4share/features/recap/recap_card.dart';
 import 'package:run4share/features/stickers/sticker_facts.dart';
 import 'package:run4share/features/templates/template_cards.dart';
 import 'package:run4share/l10n/l10n.dart';
@@ -89,7 +90,14 @@ class _CreateScreenState extends ConsumerState<CreateScreen> {
           tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
           onPressed: () => context.pop(),
         ),
-        title: Text(l10n.createTitle),
+        toolbarHeight: activity == null ? null : 64,
+        title: activity == null
+            ? Text(l10n.createTitle)
+            : _WorkoutLine(
+                activity: activity,
+                title: l10n.createTitle,
+                onChange: () => unawaited(_change(activity.id)),
+              ),
       ),
       body: activities == null
           ? const SizedBox.shrink()
@@ -120,13 +128,15 @@ class _CreateScreenState extends ConsumerState<CreateScreen> {
             children: [
               if (shape.hasRail) ...[
                 _Title(l10n.createTitle),
-                const SizedBox(height: AppSpacing.sm),
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: _WorkoutLine(
+                    activity: activity,
+                    onChange: () => unawaited(_change(activity.id)),
+                  ),
+                ),
               ],
-              _WorkoutBar(
-                activity: activity,
-                onChange: () => unawaited(_change(activity.id)),
-              ),
-              const SizedBox(height: AppSpacing.lg),
+              const SizedBox(height: AppSpacing.sm),
               MakeYourOwn(
                 activity: activity,
                 pictureHeight: switch (shape) {
@@ -136,6 +146,7 @@ class _CreateScreenState extends ConsumerState<CreateScreen> {
                 },
               ),
               const SizedBox(height: AppSpacing.lg),
+              const RecapCard(),
               TemplatesHeading(activity: activity),
             ],
           ),
@@ -212,13 +223,13 @@ class _CreateScreenState extends ConsumerState<CreateScreen> {
           const SizedBox(height: AppSpacing.sm),
           _WorkoutBar(
             activity: activity,
-            figures: true,
             onChange: () => unawaited(_change(activity.id)),
           ),
           const SizedBox(height: AppSpacing.lg),
           MakeYourOwn(activity: activity, pictureHeight: 184),
+          const SizedBox(height: AppSpacing.lg),
+          const RecapCard(),
           if (hasPhotoRow(activity)) ...[
-            const SizedBox(height: AppSpacing.lg),
             _Heading(l10n.createFromWorkout),
             const SizedBox(height: AppSpacing.sm),
             StravaPhotoStrip(activity: activity, size: 104),
@@ -517,19 +528,82 @@ class _Heading extends StatelessWidget {
       );
 }
 
-/// The workout the post is about; tapping it chooses another.
-class _WorkoutBar extends ConsumerWidget {
-  const _WorkoutBar({
+/// The workout the post is about, in one small line so the choices get the
+/// room (Francisco, 24 Dec 2026); tapping it chooses another.
+class _WorkoutLine extends ConsumerWidget {
+  const _WorkoutLine({
     required this.activity,
     required this.onChange,
-    this.figures = false,
+    this.title,
   });
 
   final Activity activity;
   final VoidCallback onChange;
 
-  /// Its figures under the name, where there's room.
-  final bool figures;
+  /// The page's name above it, on the app bar.
+  final String? title;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final theme = Theme.of(context);
+    final colour = theme.colorScheme.primary;
+    final style = theme.textTheme.bodySmall?.copyWith(
+      color: colour,
+      fontWeight: FontWeight.w600,
+    );
+    final day =
+        activityFormat(context, ref).date('EEE d MMM', activity.startLocal);
+    return Semantics(
+      button: true,
+      label: '${context.l10n.createChange}: ${activity.name}, $day',
+      excludeSemantics: true,
+      child: InkWell(
+        onTap: onChange,
+        borderRadius: BorderRadius.circular(AppRadius.thumb),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 48),
+          child: Padding(
+            padding: EdgeInsets.symmetric(
+              horizontal: title == null ? 0 : AppSpacing.md,
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                if (title case final title?) Text(title),
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Flexible(
+                      child: Text(
+                        activity.name,
+                        style: style,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    Text(' · $day', style: style, maxLines: 1),
+                    Icon(AppIcons.down, size: 16, color: colour),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The same with its figures, where an open Duo has room.
+class _WorkoutBar extends ConsumerWidget {
+  const _WorkoutBar({
+    required this.activity,
+    required this.onChange,
+  });
+
+  final Activity activity;
+  final VoidCallback onChange;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -591,12 +665,10 @@ class _WorkoutBar extends ConsumerWidget {
                     Icon(AppIcons.down, size: 18, color: colours.primary),
                   ],
                 ),
-                if (figures) ...[
-                  const SizedBox(height: AppSpacing.sm),
-                  ActivityFigures(
-                    stats: activityFormat(context, ref).allStats(activity),
-                  ),
-                ],
+                const SizedBox(height: AppSpacing.sm),
+                ActivityFigures(
+                  stats: activityFormat(context, ref).allStats(activity),
+                ),
               ],
             ),
           ),

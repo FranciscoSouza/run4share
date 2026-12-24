@@ -176,6 +176,35 @@ class HealthConnectSync extends Notifier<HubState> {
     }
   }
 
+  /// For a recap: whether workouts since [from] may be missing, because
+  /// Health Connect gives only the last 30 days unless it's allowed more.
+  Future<bool> missesSince(DateTime from) async {
+    if (!state.connected) return false;
+    if (!from.isBefore(_now().subtract(recentWindow))) return false;
+    try {
+      return !await _hub.hasHistory();
+    } on Object catch (error) {
+      debugPrint('Health history unknown: $error');
+      return false;
+    }
+  }
+
+  /// Asks for older workouts, then copies them. False when refused.
+  Future<bool> loadHistory() async {
+    try {
+      if (!await _hub.requestAccess() || !await _hub.hasHistory()) return false;
+      final now = _now();
+      final workouts = await _hub.workouts(now.subtract(historyWindow), now);
+      await ref
+          .read(activityRepositoryProvider)
+          .upsertHub(workouts, source: source);
+      return true;
+    } on Object catch (error) {
+      debugPrint('Older health workouts failed: $error');
+      return false;
+    }
+  }
+
   /// Removes Health Connect's workouts from run4share and gives the
   /// permissions back. Manual and Strava activities stay.
   Future<void> disconnect() {

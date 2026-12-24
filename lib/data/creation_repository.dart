@@ -10,6 +10,7 @@ import 'package:run4share/data/database.dart';
 import 'package:run4share/features/create/creation_draft.dart';
 import 'package:run4share/features/map_video/map_video.dart';
 import 'package:run4share/features/photos/photo_library.dart';
+import 'package:run4share/features/recap/recap.dart';
 
 /// Where creation images live: a folder only run4share can see.
 typedef CreationsFolder = Future<Directory> Function();
@@ -66,7 +67,7 @@ class CreationRepository {
     required Uint8List still,
     required int width,
     required int height,
-    required int activityId,
+    required int? activityId,
     required String activityName,
     required String format,
     required Map<String, Object?> settings,
@@ -99,20 +100,44 @@ class CreationRepository {
     required String activityName,
     required bool stickerOnly,
     required DateTime now,
+  }) =>
+      addPicture(
+        png: png,
+        width: width,
+        height: height,
+        activityId: draft.activityId,
+        activityName: activityName,
+        format: draft.format.name,
+        settings: draft.toJson(),
+        stickerOnly: stickerOnly,
+        now: now,
+      );
+
+  /// Stores [png]; [activityId] is null for a recap, made from many.
+  Future<int> addPicture({
+    required Uint8List png,
+    required int width,
+    required int height,
+    required int? activityId,
+    required String activityName,
+    required String format,
+    required Map<String, Object?> settings,
+    required DateTime now,
+    bool stickerOnly = false,
   }) async {
     final name = 'creation-${now.microsecondsSinceEpoch}.png';
     await File(p.join((await _folder()).path, name)).writeAsBytes(png);
     return await _db.into(_db.creations).insert(
           CreationsCompanion.insert(
-            activityId: Value(draft.activityId),
+            activityId: Value(activityId),
             activityName: activityName,
             createdAt: now,
-            format: draft.format.name,
+            format: format,
             stickerOnly: Value(stickerOnly),
             fileName: name,
             width: width,
             height: height,
-            settings: jsonEncode(draft.toJson()),
+            settings: jsonEncode(settings),
           ),
         );
   }
@@ -167,6 +192,8 @@ class CreationRepository {
 
   CreationDraft? settingsOf(Creation creation) =>
       CreationDraft.fromJson(_json(creation));
+
+  Recap? recapOf(Creation creation) => Recap.fromJson(_json(creation));
 
   MapVideo? mapVideoOf(Creation creation) => MapVideo.fromJson(_json(creation));
 }

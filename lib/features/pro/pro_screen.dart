@@ -12,6 +12,7 @@ import 'package:run4share/app/theme/app_theme.dart';
 import 'package:run4share/features/analytics/analytics.dart';
 import 'package:run4share/features/pro/pro.dart';
 import 'package:run4share/features/pro/pro_store.dart';
+import 'package:run4share/features/remote/remote_flags.dart';
 import 'package:run4share/features/video/video_template_view.dart';
 import 'package:run4share/features/video/video_templates.dart';
 import 'package:run4share/l10n/l10n.dart';
@@ -134,6 +135,8 @@ class _ProScreenState extends ConsumerState<ProScreen> {
                         for (final benefit in [
                           l10n.proBenefitTemplates,
                           l10n.proBenefitMap,
+                          if (ref.watch(recapEnabledProvider))
+                            l10n.proBenefitRecap,
                           l10n.proBenefitData,
                           l10n.proBenefitTools,
                           l10n.proBenefitStyles,

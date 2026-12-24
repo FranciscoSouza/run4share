@@ -103,6 +103,15 @@ installation identifiers, the size of the picture, how long it took and
 error codes), never the picture itself. ML Kit does this on its own,
 whatever you answered under *Usage and crash reports*.
 
+## Turning features on and off
+
+run4share asks **Google Firebase Remote Config** which features are
+switched on, so one that causes trouble can be paused without an app
+update. This happens whatever you answered under *Usage and crash
+reports*. The request carries a random Firebase installation ID, the
+app's version, and the phone's language, country, time zone and system
+version. It never includes your workouts, photos, name or accounts.
+
 ## Strava
 
 Connecting Strava is optional. When you connect:

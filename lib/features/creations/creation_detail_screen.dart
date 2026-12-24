@@ -16,6 +16,8 @@ import 'package:run4share/features/create/creation_draft.dart';
 import 'package:run4share/features/creations/creation_image.dart';
 import 'package:run4share/features/map_video/map_video.dart';
 import 'package:run4share/features/photos/photo_library.dart';
+import 'package:run4share/features/recap/recap.dart';
+import 'package:run4share/features/remote/remote_flags.dart';
 import 'package:run4share/features/share/share_actions.dart';
 import 'package:run4share/features/video/clip_view.dart';
 import 'package:run4share/l10n/l10n.dart';
@@ -56,6 +58,21 @@ class CreationDetailScreen extends ConsumerWidget {
       ..showSnackBar(SnackBar(content: Text(text)));
 
     final creations = ref.read(creationRepositoryProvider);
+    if (creations.recapOf(creation) case final recap?) {
+      if (!ref.read(recapEnabledProvider)) return say(l10n.recapOff);
+      if (mapColourById(recap.photoId) == null &&
+          await ref
+                  .read(photoLibraryProvider)
+                  .thumbnail(recap.photoId, size: 64) ==
+              null) {
+        return say(l10n.creationPhotoGone);
+      }
+      ref
+        ..track(AnalyticsEvent.creationEditAgain)
+        ..read(recapProvider.notifier).recap = recap;
+      if (context.mounted) unawaited(context.push(AppRoutes.recap));
+      return;
+    }
     final draft = creations.settingsOf(creation);
     final map = creations.mapVideoOf(creation);
     final activityId = draft?.activityId ?? map?.activityId;
@@ -87,7 +104,8 @@ class CreationDetailScreen extends ConsumerWidget {
   static bool _editable(WidgetRef ref, Creation creation) {
     final creations = ref.read(creationRepositoryProvider);
     return creations.settingsOf(creation) != null ||
-        creations.mapVideoOf(creation) != null;
+        creations.mapVideoOf(creation) != null ||
+        creations.recapOf(creation) != null;
   }
 
   Future<void> _delete(

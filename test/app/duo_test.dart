@@ -21,6 +21,7 @@ import 'package:run4share/features/editor/story_canvas.dart';
 import 'package:run4share/features/map_video/map_video.dart';
 import 'package:run4share/features/photos/photo_library.dart';
 import 'package:run4share/features/photos/template_pictures.dart';
+import 'package:run4share/features/recap/recap.dart';
 import 'package:run4share/features/templates/template_preview_screen.dart';
 import 'package:run4share/features/templates/template_samples.dart';
 import 'package:run4share/features/video/own_video.dart';
@@ -307,6 +308,10 @@ Future<void> _map(ProviderContainer c) async =>
     c.read(mapVideoProvider.notifier).video =
         MapVideo(activityId: 1, photoId: mapColours[1].photoId);
 
+Future<void> _recap(ProviderContainer c) async =>
+    c.read(recapProvider.notifier).recap =
+        Recap(until: DateTime(2026, 12, 12), photoId: mapColours[1].photoId);
+
 Future<void> _clip(ProviderContainer c) async {
   final video = c.read(ownVideoProvider.notifier);
   await video.open(1, 'a.mov');
@@ -362,6 +367,8 @@ final _screens = <_Screen>[
   _s('route', AppRoutes.routeBackground(1)),
   _s('map setup', AppRoutes.mapVideo, before: _map),
   _s('map share', AppRoutes.mapVideoShare, before: _map),
+  _s('recap', AppRoutes.recap),
+  _s('recap share', AppRoutes.recapShare, before: _recap),
   _s('map activity', AppRoutes.mapVideoActivity),
   _s('settings', AppRoutes.settings),
   _s('form', AppRoutes.newActivity),

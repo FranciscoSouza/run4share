@@ -55,7 +55,10 @@ void main() {
 
   testWidgets('its button opens Create', (tester) async {
     await launch(tester);
-    expect(find.text('Made from your feedback. Thank you!'), findsOneWidget);
+    expect(
+      find.text('Your whole month in one 10-second video'),
+      findsOneWidget,
+    );
     await tester.tap(find.text('Try it now'));
     await settle(tester);
     expect(find.byType(CreateScreen), findsOneWidget);

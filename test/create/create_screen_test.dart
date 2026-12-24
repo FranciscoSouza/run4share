@@ -110,7 +110,7 @@ void main() {
     expect(tile('Lift Off'), findsOneWidget);
     expect(tile('Above the Clouds'), findsNothing);
 
-    await tester.tap(find.text('Change'));
+    await tester.tap(find.bySemanticsLabel(RegExp('^Change: Leg Day')));
     await settle(tester);
     await tester.tap(find.text('Morning Run'));
     await settle(tester);

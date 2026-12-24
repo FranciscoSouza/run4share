@@ -85,6 +85,22 @@ class ActivityFormat {
   String speed(double metresPerSecond) =>
       _oneDecimal.format(metresPerSecond * 3600 / metresPerUnit);
 
+  /// 1,234 or 1.234.
+  String grouped(num value) =>
+      NumberFormat('#,##0', _locale).format(value.round());
+
+  /// 4.4 or 4,4.
+  String oneDecimal(double value) => _oneDecimal.format(value);
+
+  String date(String pattern, DateTime date) =>
+      DateFormat(pattern, _locale).format(date);
+
+  /// M, T, W... from Monday.
+  List<String> get weekdayLetters {
+    final fromSunday = DateFormat.E(_locale).dateSymbols.NARROWWEEKDAYS;
+    return [...fromSunday.skip(1), fromSunday.first];
+  }
+
   /// "Thu 12 Nov 2026".
   String day(DateTime start) =>
       DateFormat('EEE d MMM y', _locale).format(start);

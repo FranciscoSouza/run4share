@@ -56,6 +56,9 @@ class _OwnVideoFinishScreenState extends ConsumerState<OwnVideoFinishScreen> {
   double _progress = 0;
   bool _failed = false;
   FinishedVideo? _video;
+
+  /// Whose stats are on it.
+  Activity? _activity;
   bool _busy = false;
   String? _message;
 
@@ -140,13 +143,15 @@ class _OwnVideoFinishScreenState extends ConsumerState<OwnVideoFinishScreen> {
         },
       );
       if (!mounted) return;
+      _activity = activity;
       _video = FinishedVideo(
         path: output,
         width: exportWidth,
         height: exportHeight(own.format),
         // With all the stats on it.
         stillAt: timing.end,
-        activity: activity,
+        activityId: activity.id,
+        activityName: activity.name,
         format: own.format,
         settings: {
           'ownVideo': true,
@@ -199,7 +204,7 @@ class _OwnVideoFinishScreenState extends ConsumerState<OwnVideoFinishScreen> {
         if (mounted) setState(() => _message = text);
       }
 
-      final activity = _video!.activity;
+      final activity = _activity!;
       final saved = await _video!.run(
         ref,
         context.l10n,
@@ -433,7 +438,7 @@ class _OwnVideoFinishScreenState extends ConsumerState<OwnVideoFinishScreen> {
           ),
         ],
       ),
-      if (_video?.activity case final activity?
+      if (_activity case final activity?
           when activity.source == ActivitySource.strava &&
               activity.sourceId != null) ...[
         const SizedBox(height: AppSpacing.md),

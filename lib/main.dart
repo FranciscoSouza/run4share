@@ -18,6 +18,7 @@ import 'package:run4share/features/photos/photo_library.dart';
 import 'package:run4share/features/privacy/route_privacy.dart';
 import 'package:run4share/features/pro/pro.dart';
 import 'package:run4share/features/reminders/reminders.dart';
+import 'package:run4share/features/remote/remote_flags.dart';
 import 'package:run4share/features/settings/language.dart';
 import 'package:run4share/features/settings/units.dart';
 import 'package:run4share/features/strava/strava_session_store.dart';
@@ -68,6 +69,7 @@ Future<void> main() async {
   );
   final analytics = await startAnalytics(consent: consent);
   errorReporter = analytics;
+  final remoteFlags = await startRemoteFlags();
   final newItems = NewItemsRecord.parse(
     await db.readPreference(newItemsPreference),
   );
@@ -91,6 +93,7 @@ Future<void> main() async {
         pretendProAtLaunchProvider.overrideWithValue(pretendPro),
         onboardingDoneAtLaunchProvider.overrideWithValue(onboardingDone),
         analyticsProvider.overrideWithValue(analytics),
+        remoteFlagsProvider.overrideWithValue(remoteFlags),
         analyticsConsentAtLaunchProvider.overrideWithValue(consent),
         newItemsAtLaunchProvider.overrideWithValue(newItems),
         whatsNewAtLaunchProvider.overrideWithValue(whatsNew),

@@ -230,11 +230,15 @@ class BarOrRail extends StatelessWidget {
   const BarOrRail({
     required this.title,
     required this.body,
+    this.bar,
     this.actions = const [],
     super.key,
   });
 
   final String title;
+
+  /// In the title's place on the app bar.
+  final Widget? bar;
   final List<Widget> actions;
   final Widget body;
 
@@ -248,7 +252,7 @@ class BarOrRail extends StatelessWidget {
               tooltip: MaterialLocalizations.of(context).backButtonTooltip,
               onPressed: () => context.pop(),
             ),
-            title: Text(title),
+            title: bar ?? Text(title),
             actions: actions,
           ),
           body: body,

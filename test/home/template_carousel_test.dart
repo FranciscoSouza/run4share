@@ -29,16 +29,17 @@ void main() {
         matching: find.byType(PageView),
       );
 
-  /// The name and "what" line under the carousel.
-  void showing(String name, String what) {
-    expect(
-      find.descendant(
-        of: find.byType(FeaturedTemplates),
-        matching: find.text(name),
-      ),
-      findsOneWidget,
-    );
-    expect(find.text(what), findsOneWidget);
+  /// The centred card, by what a screen reader says: phones don't show the
+  /// name.
+  void showing(WidgetTester tester, String name, String what) {
+    final x = tester.getCenter(carousel()).dx;
+    final card = find.bySemanticsLabel('$name, $what').evaluate().where((e) {
+      final box = e.renderObject! as RenderBox;
+      final at = box.localToGlobal(box.size.center(Offset.zero)).dx;
+      return (at - x).abs() < 2;
+    });
+    expect(card, hasLength(1));
+    expect(find.text(name), findsNothing);
   }
 
   /// One card's width to the left, at finger speed: the next template.
@@ -74,7 +75,7 @@ void main() {
       ('Night Run', 'Run · Heart rate · Pro'),
       ('Road to the Summit', 'Hike · Video · Pro'),
     ]) {
-      showing(name, what);
+      showing(tester, name, what);
       await swipe(tester);
     }
   });
@@ -134,7 +135,7 @@ void main() {
     for (var i = 0; i < 6; i++) {
       await swipe(tester);
     }
-    showing('Summit Day', 'Hike · Elevation');
+    showing(tester, 'Summit Day', 'Hike · Elevation');
   });
 
   testWidgets('a side card comes to the centre; the centre opens', (
@@ -142,7 +143,7 @@ void main() {
   ) async {
     await launch(tester);
     await tapNext(tester);
-    showing('Sunrise Half', 'Run · Pace');
+    showing(tester, 'Sunrise Half', 'Run · Pace');
     expect(find.byType(TemplatePreviewScreen), findsNothing);
 
     await tester.tap(find.bySemanticsLabel(RegExp('^Sunrise Half, ')).first);
@@ -194,13 +195,13 @@ void main() {
     await launch(tester);
     await tester.pump(const Duration(seconds: 5));
     await tester.pumpAndSettle();
-    showing('Above the Clouds', 'Run · Video');
+    showing(tester, 'Above the Clouds', 'Run · Video');
     await tester.pump(const Duration(seconds: 2));
     await tester.pumpAndSettle();
-    showing('Sunrise Half', 'Run · Pace');
+    showing(tester, 'Sunrise Half', 'Run · Pace');
     await tester.pump(const Duration(seconds: 5));
     await tester.pumpAndSettle();
-    showing('Fetch', 'Walk · Video');
+    showing(tester, 'Fetch', 'Walk · Video');
   });
 
   testWidgets('a touch pauses it for 10 s', (tester) async {
@@ -210,12 +211,12 @@ void main() {
     await tester.pumpAndSettle();
     await tester.pump(const Duration(seconds: 8));
     await tester.pumpAndSettle();
-    showing('Above the Clouds', 'Run · Video');
+    showing(tester, 'Above the Clouds', 'Run · Video');
     // The 10 quiet seconds end, then the video's own 7.
     await tester.pump(const Duration(seconds: 2));
     await tester.pump(const Duration(seconds: 7));
     await tester.pumpAndSettle();
-    showing('Sunrise Half', 'Run · Pace');
+    showing(tester, 'Sunrise Half', 'Run · Pace');
   });
 
   for (final (name, features) in const [
@@ -230,7 +231,7 @@ void main() {
       await launch(tester);
       await tester.pump(const Duration(seconds: 11));
       await tester.pumpAndSettle();
-      showing('Above the Clouds', 'Run · Video');
+      showing(tester, 'Above the Clouds', 'Run · Video');
     });
   }
 

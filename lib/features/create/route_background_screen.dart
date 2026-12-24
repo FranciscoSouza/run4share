@@ -361,7 +361,7 @@ class _RouteBackgroundScreenState extends ConsumerState<RouteBackgroundScreen> {
     ];
     final pictures = _pictures(activity);
     Widget background(int index, String id, {required double height}) =>
-        _Choice(
+        BackgroundChoice(
           label: l10n.routeBackgroundNumber(index + 1),
           selected: id == _chosen,
           height: height,
@@ -380,7 +380,7 @@ class _RouteBackgroundScreenState extends ConsumerState<RouteBackgroundScreen> {
             height: 52,
             itemCount: 1 + photos.length,
             itemBuilder: (context, i) => i == 0
-                ? _Choice(
+                ? BackgroundChoice(
                     label: l10n.mapMyPhoto,
                     selected: _isOwn && _stravaPhoto == null,
                     width: null,
@@ -403,7 +403,7 @@ class _RouteBackgroundScreenState extends ConsumerState<RouteBackgroundScreen> {
                       ),
                     ),
                   )
-                : _Choice(
+                : BackgroundChoice(
                     label: l10n.stravaPhotoLabel(i),
                     selected: _stravaPhoto == photos[i - 1].id,
                     onTap: () => _useStrava(activity, photos[i - 1]),
@@ -495,15 +495,16 @@ class _Row extends StatelessWidget {
       );
 }
 
-/// One thing to put behind the route, with a border when it's chosen.
-class _Choice extends StatelessWidget {
-  const _Choice({
+/// One thing to put behind a route or a recap, with a border when it's chosen.
+class BackgroundChoice extends StatelessWidget {
+  const BackgroundChoice({
     required this.label,
     required this.selected,
     required this.onTap,
     required this.child,
     this.width = 52,
     this.height = 52,
+    super.key,
   });
 
   final String label;

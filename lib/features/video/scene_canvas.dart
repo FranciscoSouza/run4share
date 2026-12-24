@@ -95,7 +95,8 @@ class SceneCanvas {
 
   /// [text] on baseline [y]; [x] is its middle, start or end. Squeezed as a
   /// whole to fit [maxWidth], so long figures and languages stay inside.
-  void text(
+  /// Returns how wide it is.
+  double text(
     double x,
     double y,
     double size,
@@ -107,7 +108,7 @@ class SceneCanvas {
     double spacing = 0,
     double maxWidth = 340,
   }) {
-    if (!figures) return;
+    if (!figures) return 0;
     final painter = TextPainter(
       text: TextSpan(
         text: text,
@@ -138,7 +139,9 @@ class SceneCanvas {
       y: y - baseline * k,
       scaleX: k,
     );
+    final width = painter.width * k;
     painter.dispose();
+    return width;
   }
 }
 

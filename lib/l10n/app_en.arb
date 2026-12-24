@@ -494,10 +494,9 @@
   "onboardingEveningRide": "Evening Ride",
   "onboardingStrength": "Strength",
   "whatsNewTitle": "What's new",
-  "whatsNewThanks": "Made from your feedback. Thank you!",
-  "whatsNewText": "Your own words, in 7 fonts and any colour",
-  "whatsNewGuides": "Guides that snap stickers into line",
-  "whatsNewPilates": "Pilates: 4 picture and 2 video templates",
+  "whatsNewMonth": "Your whole month in one 10-second video",
+  "whatsNewRoutes": "Six styles, drawn from your real routes",
+  "whatsNewYear": "With Pro: up to the whole year, on your photo",
   "whatsNewTry": "Try it now",
   "settingsShowIntro": "Show introduction again",
   "@onboardingSeeProPrice": {
@@ -1210,5 +1209,117 @@
         "type": "String"
       }
     }
-  }
+  },
+  "recapTitle": "Recap",
+  "recapMore": "More than one workout",
+  "recapHint": "This month, the last 30, 60 or 90 days, or the whole year",
+  "recapDays": "{count} days",
+  "@recapDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "recapMyDays": "My last {count} days",
+  "@recapMyDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "recapMyPeriod": "My {period}",
+  "@recapMyPeriod": {
+    "description": "Title drawn on the recap: \"My December\" or \"My 2026\". period is a month name or a year.",
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "recapWorkouts": "{count, plural, one{workout} other{workouts}}",
+  "@recapWorkouts": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "recapPerWeek": "workouts a week",
+  "recapLongest": "Longest",
+  "@recapLongest": {
+    "description": "Drawn before a figure: \"Longest 24.1 km\". Keep it short."
+  },
+  "recapBestWeek": "Best week",
+  "recapBestMonth": "Best month",
+  "recapMoved": "{sport, select, run{I ran} ride{I rode} hike{I hiked} walk{I walked} other{I covered}}",
+  "@recapMoved": {
+    "description": "Drawn above a big distance: \"I ran / 148 / km\".",
+    "placeholders": {
+      "sport": {
+        "type": "String"
+      }
+    }
+  },
+  "recapTrained": "I trained for",
+  "@recapTrained": {
+    "description": "Drawn above a big time: \"I trained for / 12h 30\"."
+  },
+  "recapMarathons": "That’s {count} marathons.",
+  "@recapMarathons": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "recapFavouriteDay": "My favourite day",
+  "recapMyLongest": "My longest",
+  "@recapMyLongest": {
+    "description": "Drawn above the longest workout."
+  },
+  "recapStyle": "{style, select, calendar{Calendar} weeks{Weeks} months{Months} flyThrough{Fly-through} bloom{Bloom} report{Report} other{Flashback}}",
+  "@recapStyle": {
+    "description": "Names of the recap styles.",
+    "placeholders": {
+      "style": {
+        "type": "String"
+      }
+    }
+  },
+  "recapImage": "Image",
+  "recapImageReady": "Image ready to share",
+  "recapImageFailed": "Couldn’t make the image. Try again.",
+  "recapLoading": "Getting your workouts since {date}",
+  "@recapLoading": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "recapLoadFailed": "Couldn’t get all your workouts from Strava, so the totals would be wrong. Try again later.",
+  "recapRetry": "Try again",
+  "recapEmpty": "No workouts in these days yet.",
+  "recapHistory": "Health Connect shares only the last 30 days, so older workouts may be missing.",
+  "recapHistoryAllow": "Allow older ones",
+  "recapProTitle": "Pro on this recap",
+  "recapProBody": "Your photo and the other styles are Pro. Unlock Pro to share this one, or share the month’s calendar on a colour for free.",
+  "recapOff": "Recap is taking a short break. Try again later.",
+  "proBenefitRecap": "Recaps of 30, 60 and 90 days, or the whole year",
+  "recapYourPeriod": "Your {period}",
+  "@recapYourPeriod": {
+    "description": "On Home, above the month so far: \"Your December\". period is a month name.",
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "recapToolPeriod": "Period",
+  "recapToolSport": "Sport",
+  "recapToolStyle": "Style",
+  "recapToolBackground": "Background",
+  "recapMake": "Make my recap"
 }

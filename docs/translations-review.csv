@@ -103,6 +103,7 @@ typeRide,"Activity types (also on stickers, in capitals)",,Ride,Pedal,Bici,Vélo
 typeHike,"Activity types (also on stickers, in capitals)",,Hike,Trilha,Senderismo,Randonnée,Wanderung
 typeWalk,"Activity types (also on stickers, in capitals)",,Walk,Caminhada,Caminata,Marche,Spaziergang
 typeWorkout,"Activity types (also on stickers, in capitals)",,Workout,Treino,Entreno,Entraînement,Workout
+typePilates,"Activity types (also on stickers, in capitals)",,Pilates,Pilates,Pilates,Pilates,Pilates
 actionNotNow,Buttons used in several places,,Not now,Agora não,Ahora no,Plus tard,Nicht jetzt
 cropTitle,Format and crop screen,,Format,Formato,Formato,Format,Format
 actionNext,Buttons used in several places,,Next,Avançar,Siguiente,Suivant,Weiter
@@ -195,8 +196,26 @@ labPretendPro,Settings: Laboratory (test builds only),,Pretend Pro,Simular Pro,S
 labPretendProSubtitle,Settings: Laboratory (test builds only),,"Act as if Pro was bought, without paying","Agir como se o Pro tivesse sido comprado, sem pagar","Actuar como si se hubiera comprado Pro, sin pagar","Faire comme si Pro était acheté, sans payer","So tun, als wäre Pro gekauft, ohne zu zahlen"
 actionDone,Buttons used in several places,,Done,Concluir,Listo,Terminé,Fertig
 formRace,Add / edit activity form,,This was a race,Foi uma prova,Fue una carrera,C’était une course,Das war ein Wettkampf
-editorStickers,Editor,,Stickers,Stickers,Stickers,Stickers,Sticker
+editorStickers,Editor,,Text,Texto,Texto,Texte,Text
 stickersForActivity,,,For this activity,Desta atividade,De esta actividad,Pour cette activité,Zu dieser Aktivität
+textYourText,,,Your text,Seu texto,Tu texto,Votre texte,Dein Text
+textTypeYourOwn,,,Type your own…,Escreva o seu…,Escribe el tuyo…,Écrivez le vôtre…,Schreib deinen eigenen…
+textAdd,,,Add,Adicionar,Añadir,Ajouter,Hinzufügen
+textSize,,,Size,Tamanho,Tamaño,Taille,Größe
+textAlignment,,,Alignment,Alinhamento,Alineación,Alignement,Ausrichtung
+textCapitals,,,Capitals,Maiúsculas,Mayúsculas,Majuscules,Großbuchstaben
+textPill,,,Pill,Cápsula,Cápsula,Pastille,Kapsel
+textShadow,,,Shadow,Sombra,Sombra,Ombre,Schatten
+textFont,,,Font,Fonte,Fuente,Police,Schrift
+textColour,,,Colour,Cor,Color,Couleur,Farbe
+textMoreColours,,,More colours,Mais cores,Más colores,Plus de couleurs,Weitere Farben
+textPickColour,,,Pick a colour,Escolha uma cor,Elige un color,Choisissez une couleur,Wähle eine Farbe
+textHue,,,Hue,Matiz,Tono,Teinte,Farbton
+textShade,,,Shade,Luminosidade,Luminosidad,Luminosité,Helligkeit
+textEdit,,,Edit text,Editar texto,Editar texto,Modifier le texte,Text bearbeiten
+stickersCalories,,,Calories,Calorias,Calorías,Calories,Kalorien
+stickersWeekday,,,Day of the week,Dia da semana,Día de la semana,Jour de la semaine,Wochentag
+textCount,,"Characters typed out of the most allowed, above the text being typed. Keep {count}, {max} as is.",{count} / {max},{count} / {max},{count} / {max},{count} / {max},{count} / {max}
 stickersTime,,,Start time,Horário,Hora de inicio,Heure de départ,Startzeit
 stickersPhrases,,,Phrases,Frases,Frases,Phrases,Sprüche
 stickersStamps,,,Stamps and seals,Carimbos e selos,Sellos,Tampons et sceaux,Stempel und Siegel
@@ -279,10 +298,10 @@ onboardingMorningRun,,,Morning Run,Corrida matinal,Carrera matutina,Course du ma
 onboardingEveningRide,,,Evening Ride,Pedal noturno,Bici de tarde,Vélo du soir,Abendfahrt
 onboardingStrength,,,Strength,Musculação,Fuerza,Musculation,Krafttraining
 whatsNewTitle,,,What's new,Novidades,Novedades,Nouveautés,Neu
-whatsNewMap,,,Map video: your route draws itself,Vídeo do mapa: seu percurso se desenha sozinho,Vídeo del mapa: tu ruta se dibuja sola,Vidéo carte : votre tracé se dessine tout seul,Kartenvideo: Deine Strecke zeichnet sich selbst
-whatsNewTemplates,,,13 new templates with pets and gear,13 modelos novos com pets e equipamentos,13 plantillas nuevas con mascotas y equipamiento,13 nouveaux modèles avec animaux et équipement,13 neue Vorlagen mit Haustieren und Ausrüstung
-whatsNewReminder,,,A nudge when your workout is ready to share,Um aviso quando seu treino estiver pronto para compartilhar,Un aviso cuando tu entrenamiento esté listo para compartir,Un rappel quand votre séance est prête à partager,"Ein Hinweis, wenn dein Workout bereit zum Teilen ist"
-whatsNewPrivacy,,,Hide where your route starts and ends,Esconda onde seu percurso começa e termina,Oculta dónde empieza y termina tu ruta,Masquez le départ et l’arrivée de votre tracé,Start und Ziel deiner Strecke verbergen
+whatsNewMonth,,,Your whole month in one 10-second video,Seu mês inteiro num vídeo de 10 segundos,Todo tu mes en un vídeo de 10 segundos,Tout votre mois en une vidéo de 10 secondes,Dein ganzer Monat in einem 10-Sekunden-Video
+whatsNewRoutes,,,"Six styles, drawn from your real routes","Seis estilos, com as suas rotas de verdade","Seis estilos, con tus rutas de verdad","Six styles, avec vos vrais parcours","Sechs Stile, aus deinen echten Strecken"
+whatsNewYear,,,"With Pro: up to the whole year, on your photo","Com o Pro: até o ano inteiro, com a sua foto","Con Pro: hasta el año entero, con tu foto","Avec Pro : jusqu’à l’année entière, sur votre photo","Mit Pro: bis zum ganzen Jahr, auf deinem Foto"
+whatsNewTry,,,Try it now,Experimentar,Probar ahora,Essayer,Ausprobieren
 settingsShowIntro,Settings,,Show introduction again,Ver a introdução de novo,Ver la introducción de nuevo,Revoir l’introduction,Einführung erneut zeigen
 chartMin,,Keep {value} as is.,Min {value},Mín. {value},Mín. {value},Min {value},Min. {value}
 chartSlowest,,Keep {value} as is.,Slowest {value},Mais lento {value},Más lento {value},Plus lent {value},Langsamste {value}
@@ -364,6 +383,8 @@ sceneRidden,,Keep {unit} as is.,"{unit, select, mi{MILES RIDDEN} other{KILOMETRE
 sceneBySea,,Keep {unit} as is.,"{unit, select, mi{MILES BY THE SEA} other{KILOMETRES BY THE SEA}}","{unit, select, mi{MILHAS À BEIRA-MAR} other{QUILÔMETROS À BEIRA-MAR}}","{unit, select, mi{MILLAS JUNTO AL MAR} other{KILÓMETROS JUNTO AL MAR}}","{unit, select, mi{MILES AU BORD DE LA MER} other{KILOMÈTRES AU BORD DE LA MER}}","{unit, select, mi{MEILEN AM MEER} other{KILOMETER AM MEER}}"
 sceneClimbed,,Keep {unit} as is.,"{unit, select, mi{FEET CLIMBED} other{METRES CLIMBED}}","{unit, select, mi{PÉS DE SUBIDA} other{METROS DE SUBIDA}}","{unit, select, mi{PIES DE SUBIDA} other{METROS DE SUBIDA}}","{unit, select, mi{PIEDS DE MONTÉE} other{MÈTRES DE MONTÉE}}","{unit, select, mi{FUSS BERGAUF} other{METER BERGAUF}}"
 sceneWorkoutTime,,,WORKOUT TIME,TEMPO DE TREINO,TIEMPO DE ENTRENO,DURÉE DE LA SÉANCE,TRAININGSZEIT
+sceneTheHundred,,"Title of a Pilates video: the name of the classic Pilates exercise, usually kept in English in studios.",THE HUNDRED,THE HUNDRED,THE HUNDRED,THE HUNDRED,THE HUNDRED
+sceneBreaths,,,BREATHS,RESPIRAÇÕES,RESPIRACIONES,RESPIRATIONS,ATEMZÜGE
 ownVideoMoment,,,Choose the moment,Escolha o momento,Elige el momento,Choisis le moment,Wähle den Moment
 ownVideoRange,,"Keep {from}, {to} as is.",{from} to {to},{from} a {to},{from} a {to},{from} à {to},{from} bis {to}
 ownVideoSeconds,,Keep {count} as is.,"{count, plural, =1{1 second} other{{count} seconds}}","{count, plural, =1{1 segundo} other{{count} segundos}}","{count, plural, =1{1 segundo} other{{count} segundos}}","{count, plural, =1{1 seconde} other{{count} secondes}}","{count, plural, =1{1 Sekunde} other{{count} Sekunden}}"
@@ -466,7 +487,7 @@ contactSubject,,,run4share feedback,Comentário sobre o run4share,Comentarios so
 contactPrompt,,,Tell us what happened or what you would like to see:,Conte o que aconteceu ou o que você gostaria de ver:,Cuéntanos qué ha pasado o qué te gustaría ver:,Dites-nous ce qui s’est passé ou ce que vous aimeriez voir :,"Erzähl uns, was passiert ist oder was du dir wünschst:"
 contactCopied,,Keep {email} as is.,{email} copied,{email} copiado,{email} copiado,{email} copié,{email} kopiert
 proBenefitTemplates,,,Every video and photo template,Todos os modelos de vídeo e foto,Todas las plantillas de vídeo y foto,Tous les modèles vidéo et photo,Alle Video- und Fotovorlagen
-proBenefitData,,,"Charts, splits, shoe and route styles","Gráficos, parciais, tênis e estilos de percurso","Gráficos, parciales, zapatillas y estilos de ruta","Graphiques, temps intermédiaires, chaussures et styles de tracé","Diagramme, Splits, Schuhe und Routenstile"
+proBenefitData,,,"Charts, splits, shoe and route styles, route frames","Gráficos, parciais, tênis, estilos e molduras de percurso","Gráficos, parciales, zapatillas, estilos y marcos de ruta","Graphiques, temps intermédiaires, chaussures, styles et cadres de tracé","Diagramme, Splits, Schuhe, Routenstile und -rahmen"
 proBenefitTools,,,"Motion, Surface and Depth","Movimento, Superfície e Profundidade","Movimiento, Superficie y Profundidad","Animation, Surface et Profondeur","Bewegung, Oberfläche und Tiefe"
 proBenefitStyles,,,"All themes, stickers and photo styles","Todos os temas, stickers e estilos de foto","Todos los temas, stickers y estilos de foto","Tous les thèmes, stickers et styles de photo","Alle Designs, Sticker und Fotostile"
 mapVideoTitle,,,Map video,Vídeo do mapa,Vídeo del mapa,Vidéo carte,Kartenvideo
@@ -476,7 +497,7 @@ mapYours,,,Yours,Suas,Tuyas,Les vôtres,Deine
 mapMyPhoto,,,My photo,Minha foto,Mi foto,Ma photo,Mein Foto
 mapColours,,,Colours,Cores,Colores,Couleurs,Farben
 mapPictures,,,Pictures,Imagens,Imágenes,Images,Bilder
-mapDragHint,,,Drag the photo to move it.,Arraste a foto para movê-la.,Arrastra la foto para moverla.,Faites glisser la photo pour la déplacer.,"Zieh das Foto, um es zu verschieben."
+mapDragHint,,,"Drag to move it, pinch to zoom.",Arraste para mover e pince para dar zoom.,Arrastra para moverla y pellizca para hacer zoom.,"Faites glisser pour la déplacer, pincez pour zoomer.","Zieh zum Verschieben, spreiz zwei Finger zum Zoomen."
 mapSide,,,Side map,Mapa ao lado,Mapa lateral,Carte latérale,Karte seitlich
 mapBig,,,Big map,Mapa grande,Mapa grande,Grande carte,Große Karte
 mapLength,,,Length,Duração,Duración,Durée,Länge
@@ -505,6 +526,9 @@ reminderPlain,,"Keep {sport}, {part} as is.","{sport, select, run{Your {part} ru
 reminderRefreshOff,,,"One more step: turn on Background App Refresh, so reminders can reach you.",Falta um passo: ative a Atualização em 2º Plano para receber os avisos.,Falta un paso: activa Actualización en segundo plano para recibir los avisos.,Encore une étape : activez Actualisation en arrière-plan pour recevoir les rappels.,"Noch ein Schritt: Schalte die Hintergrundaktualisierung ein, damit Erinnerungen ankommen."
 createTitle,,,Create,Criar,Crear,Créer,Erstellen
 createChange,,,Change,Trocar,Cambiar,Changer,Ändern
+createFromWorkout,,,From this workout,Deste treino,De este entrenamiento,De cet entraînement,Aus diesem Training
+editorSelectedSticker,Editor,,Selected sticker,Adesivo selecionado,Pegatina seleccionada,Sticker sélectionné,Ausgewählter Sticker
+videoPlayAgain,,,Play again,Reproduzir de novo,Reproducir de nuevo,Revoir,Nochmal abspielen
 createOwn,,,Make your own,Faça do seu jeito,Hazlo a tu manera,Créez le vôtre,Mach deins
 createMapHint,,,Your route draws itself,Seu percurso se desenha,Tu ruta se dibuja sola,Votre parcours se dessine,Deine Route zeichnet sich
 createPhotoOrVideo,,,Your photo or video,Sua foto ou vídeo,Tu foto o vídeo,Votre photo ou vidéo,Dein Foto oder Video
@@ -519,3 +543,63 @@ videoYours,,Keep {seconds} as is.,Your workout · 9:16 · {seconds} seconds,Seu 
 routeCutSmall,,,Small,Pouco,Poco,Peu,Wenig
 routeCutMedium,,,Medium,Médio,Medio,Moyen,Mittel
 routeCutLarge,,,Large,Muito,Mucho,Beaucoup,Viel
+routeFrameTitle,,"Editor: the frame round a route sticker (none, square, rounded, circle). Pro.",Frame,Moldura,Marco,Cadre,Rahmen
+routeFrameNone,,,None,Nenhuma,Ninguno,Aucun,Keiner
+routeFrameSquare,,,Square,Quadrada,Cuadrado,Carré,Eckig
+routeFrameRounded,,,Rounded,Arredondada,Redondeado,Arrondi,Abgerundet
+routeFrameCircle,,,Circle,Círculo,Círculo,Cercle,Kreis
+routeFrameBacking,,,Inside the frame,Dentro da moldura,Dentro del marco,Dans le cadre,Im Rahmen
+shareStrava,Share screen,"Share screen button, Strava activities only (phase 40): saves the image, then opens the activity in Strava.",Add to Strava,Adicionar ao Strava,Añadir a Strava,Ajouter à Strava,Zu Strava hinzufügen
+shareStravaTitle,Share screen,,Add it to your Strava activity,Adicione à sua atividade no Strava,Añádela a tu actividad de Strava,Ajoute-la à ton activité Strava,Füg es deiner Strava-Aktivität hinzu
+shareStravaBody,Share screen,"Sheet after Add to Strava. name is the activity's name (any length, may hold emojis), so it's never on the button. Keep {name} as is.","This takes you straight to {name}, the activity you made this for. There:","Isto leva você direto para {name}, a atividade desta criação. Lá:","Esto te lleva directo a {name}, la actividad de esta creación. Allí:","Tu arrives directement sur {name}, l’activité de cette création. Ensuite :","Du landest direkt bei {name}, der Aktivität zu deinem Bild oder Video. Dort:"
+shareStravaStepEdit,Share screen,"Strava's mobile app: the ⋯ menu, then Edit Activity (Strava's help, Dec 2026). Use Strava's own label in each language.","Tap ⋯, then Edit Activity",Toque em ⋯ e depois em Editar atividade,Toca ⋯ y luego Editar actividad,"Touche ⋯, puis Modifier l’activité",Tippe auf ⋯ und dann auf Aktivität bearbeiten
+shareStravaStepPhotos,Share screen,,Add the newest photo from your library,Adicione a foto mais recente da sua galeria,Añade la foto más reciente de tu galería,Ajoute la photo la plus récente de ta galerie,Füge das neueste Foto aus deiner Mediathek hinzu
+shareStravaStepCover,Share screen,,"Tip: make it the highlight, so it shows in the feed","Dica: defina como destaque, para aparecer no feed",Consejo: ponla como destacada para que salga en el feed,Astuce : mets-la en avant pour qu’elle apparaisse dans le fil,"Tipp: Mach es zum Highlight, damit es im Feed erscheint"
+shareStravaDontShow,Share screen,,Don't show these steps again,Não mostrar estes passos de novo,No volver a mostrar estos pasos,Ne plus afficher ces étapes,Diese Schritte nicht mehr zeigen
+shareStravaOpen,Share screen,,Open in Strava,Abrir no Strava,Abrir en Strava,Ouvrir dans Strava,In Strava öffnen
+shareStravaNotNow,Share screen,,Not now,Agora não,Ahora no,Plus tard,Nicht jetzt
+shareStravaOpening,Share screen,Snackbar when the steps sheet is turned off. name is the activity's name. Keep {name} as is.,Saved to Photos. Opening {name} in Strava…,Salva nas Fotos. Abrindo {name} no Strava…,Guardada en Fotos. Abriendo {name} en Strava…,Enregistrée dans Photos. Ouverture de {name} dans Strava…,In Fotos gesichert. {name} wird in Strava geöffnet…
+shareStravaFailed,Share screen,,Couldn't open Strava.,Não foi possível abrir o Strava.,No se pudo abrir Strava.,Impossible d’ouvrir Strava.,Strava konnte nicht geöffnet werden.
+shareStravaStepVideo,Share screen,,Add the newest video from your library,Adicione o vídeo mais recente da sua galeria,Añade el vídeo más reciente de tu galería,Ajoute la vidéo la plus récente de ta galerie,Füge das neueste Video aus deiner Mediathek hinzu
+settingsAppIcon,Settings,,App icon,Ícone do app,Icono de la app,Icône de l'app,App-Symbol
+appIconBody,,,Choose how run4share looks on your home screen.,Escolha como o run4share aparece na sua tela de início.,Elige cómo se ve run4share en tu pantalla de inicio.,Choisissez l'apparence de run4share sur votre écran d'accueil.,"Wähle, wie run4share auf deinem Home-Bildschirm aussieht."
+appIconMore,,Card at the foot of the App icon screen without Pro. count is 11. Keep {count} as is.,{count} more icons with Pro,Mais {count} ícones com o Pro,{count} iconos más con Pro,{count} icônes de plus avec Pro,{count} weitere Symbole mit Pro
+appIconAndroid,,,Your home screen can take a few seconds to show the new icon.,A tela de início pode levar alguns segundos para mostrar o novo ícone.,La pantalla de inicio puede tardar unos segundos en mostrar el nuevo icono.,L'écran d'accueil peut mettre quelques secondes à afficher la nouvelle icône.,"Es kann ein paar Sekunden dauern, bis dein Home-Bildschirm das neue Symbol zeigt."
+appIconFailed,,,Couldn't change the icon. Try again.,Não deu para trocar o ícone. Tente de novo.,No se pudo cambiar el icono. Inténtalo de nuevo.,Impossible de changer l'icône. Réessayez.,Das Symbol konnte nicht geändert werden. Versuch es noch mal.
+appIconName,,Names of the custom app icons (Pro). standard is the default icon; the sport ones name the sport. Keep {id} as is.,"{id, select, white{White} black{Black} mono{Mono} neon{Neon} brasil{Brasil} run{Run} ride{Ride} hike{Hike} workout{Workout} medal{Medal} trophy{Trophy} other{Default}}","{id, select, white{Branco} black{Preto} mono{Mono} neon{Neon} brasil{Brasil} run{Corrida} ride{Pedal} hike{Trilha} workout{Treino} medal{Medalha} trophy{Troféu} other{Padrão}}","{id, select, white{Blanco} black{Negro} mono{Mono} neon{Neón} brasil{Brasil} run{Carrera} ride{Bici} hike{Senderismo} workout{Entreno} medal{Medalla} trophy{Trofeo} other{Predeterminado}}","{id, select, white{Blanc} black{Noir} mono{Mono} neon{Néon} brasil{Brésil} run{Course} ride{Vélo} hike{Rando} workout{Muscu} medal{Médaille} trophy{Trophée} other{Par défaut}}","{id, select, white{Weiß} black{Schwarz} mono{Mono} neon{Neon} brasil{Brasilien} run{Laufen} ride{Radfahren} hike{Wandern} workout{Training} medal{Medaille} trophy{Pokal} other{Standard}}"
+recapTitle,,,Recap,Retrospectiva,Resumen,Rétrospective,Rückblick
+recapMore,,,More than one workout,Mais de um treino,Más de un entrenamiento,Plusieurs séances,Mehr als ein Training
+recapHint,,,"This month, the last 30, 60 or 90 days, or the whole year","Este mês, os últimos 30, 60 ou 90 dias, ou o ano inteiro","Este mes, los últimos 30, 60 o 90 días, o todo el año","Ce mois-ci, les 30, 60 ou 90 derniers jours, ou toute l’année","Dieser Monat, die letzten 30, 60 oder 90 Tage oder das ganze Jahr"
+recapDays,,Keep {count} as is.,{count} days,{count} dias,{count} días,{count} jours,{count} Tage
+recapMyDays,,Keep {count} as is.,My last {count} days,Meus últimos {count} dias,Mis últimos {count} días,Mes {count} derniers jours,Meine letzten {count} Tage
+recapMyPeriod,,"Title drawn on the recap: ""My December"" or ""My 2026"". period is a month name or a year. Keep {period} as is.",My {period},Meu {period},Mi {period},Mon {period},Mein {period}
+recapWorkouts,,Keep {count} as is.,"{count, plural, one{workout} other{workouts}}","{count, plural, one{treino} other{treinos}}","{count, plural, one{entreno} other{entrenos}}","{count, plural, one{séance} other{séances}}","{count, plural, one{Training} other{Trainings}}"
+recapPerWeek,,,workouts a week,treinos por semana,entrenos por semana,séances par semaine,Trainings pro Woche
+recapLongest,,"Drawn before a figure: ""Longest 24.1 km"". Keep it short.",Longest,Maior,Más largo,Record,Längstes
+recapBestWeek,,,Best week,Melhor semana,Mejor semana,Top semaine,Beste Woche
+recapBestMonth,,,Best month,Melhor mês,Mejor mes,Top mois,Bester Monat
+recapMoved,,"Drawn above a big distance: ""I ran / 148 / km"". Keep {sport} as is.","{sport, select, run{I ran} ride{I rode} hike{I hiked} walk{I walked} other{I covered}}","{sport, select, run{Corri} ride{Pedalei} hike{Fiz de trilha} walk{Caminhei} other{Percorri}}","{sport, select, run{Corrí} ride{Pedaleé} hike{Hice de senderismo} walk{Caminé} other{Recorrí}}","{sport, select, run{J’ai couru} ride{J’ai roulé} hike{J’ai randonné} walk{J’ai marché} other{J’ai parcouru}}","{sport, select, run{Gelaufen} ride{Geradelt} hike{Gewandert} walk{Gegangen} other{Geschafft}}"
+recapTrained,,"Drawn above a big time: ""I trained for / 12h 30"".",I trained for,Treinei por,Entrené durante,Temps d’entraînement,Trainiert
+recapMarathons,,Keep {count} as is.,That’s {count} marathons.,São {count} maratonas.,Son {count} maratones.,Soit {count} marathons.,Das sind {count} Marathons.
+recapFavouriteDay,,,My favourite day,Meu dia favorito,Mi día favorito,Mon jour préféré,Mein Lieblingstag
+recapMyLongest,,Drawn above the longest workout.,My longest,Meu maior treino,Mi más largo,Ma plus longue,Mein längstes
+recapStyle,,Names of the recap styles. Keep {style} as is.,"{style, select, calendar{Calendar} weeks{Weeks} months{Months} flyThrough{Fly-through} bloom{Bloom} report{Report} other{Flashback}}","{style, select, calendar{Calendário} weeks{Semanas} months{Meses} flyThrough{Sobrevoo} bloom{Flor} report{Relatório} other{Flashback}}","{style, select, calendar{Calendario} weeks{Semanas} months{Meses} flyThrough{Sobrevuelo} bloom{Flor} report{Informe} other{Flashback}}","{style, select, calendar{Calendrier} weeks{Semaines} months{Mois} flyThrough{Survol} bloom{Fleur} report{Bilan} other{Flashback}}","{style, select, calendar{Kalender} weeks{Wochen} months{Monate} flyThrough{Durchflug} bloom{Blüte} report{Bericht} other{Flashback}}"
+recapImage,,,Image,Imagem,Imagen,Image,Bild
+recapImageReady,,,Image ready to share,Imagem pronta para compartilhar,Imagen lista para compartir,Image prête à partager,Bild bereit zum Teilen
+recapImageFailed,,,Couldn’t make the image. Try again.,Não foi possível criar a imagem. Tente de novo.,No se pudo crear la imagen. Inténtalo de nuevo.,Impossible de créer l’image. Réessayez.,Das Bild konnte nicht erstellt werden. Versuch es noch einmal.
+recapLoading,,Keep {date} as is.,Getting your workouts since {date},Buscando seus treinos desde {date},Buscando tus entrenos desde el {date},Récupération de vos séances depuis le {date},Deine Trainings seit dem {date} werden geladen
+recapLoadFailed,,,"Couldn’t get all your workouts from Strava, so the totals would be wrong. Try again later.","Não foi possível buscar todos os seus treinos no Strava, e os totais ficariam errados. Tente mais tarde.",No se pudieron traer todos tus entrenos de Strava y los totales serían incorrectos. Inténtalo más tarde.,Impossible de récupérer toutes vos séances depuis Strava : les totaux seraient faux. Réessayez plus tard.,"Nicht alle Trainings konnten von Strava geladen werden, die Summen wären falsch. Versuch es später noch einmal."
+recapRetry,,,Try again,Tentar de novo,Reintentar,Réessayer,Noch einmal versuchen
+recapEmpty,,,No workouts in these days yet.,Nenhum treino nesses dias ainda.,Aún no hay entrenos en esos días.,Aucune séance sur ces jours pour l’instant.,Noch keine Trainings an diesen Tagen.
+recapHistory,,,"Health Connect shares only the last 30 days, so older workouts may be missing.","O Health Connect só mostra os últimos 30 dias, então podem faltar treinos mais antigos.","Health Connect solo comparte los últimos 30 días, así que pueden faltar entrenos anteriores.",Health Connect ne partage que les 30 derniers jours : des séances plus anciennes peuvent manquer.,"Health Connect teilt nur die letzten 30 Tage, ältere Trainings können fehlen."
+recapHistoryAllow,,,Allow older ones,Permitir os antigos,Permitir los anteriores,Autoriser les anciennes,Ältere erlauben
+recapProTitle,,,Pro on this recap,Pro nesta retrospectiva,Pro en este resumen,Pro sur cette rétrospective,Pro in diesem Rückblick
+recapProBody,,,"Your photo and the other styles are Pro. Unlock Pro to share this one, or share the month’s calendar on a colour for free.",Sua foto e os outros estilos são Pro. Desbloqueie o Pro para compartilhar esta ou compartilhe de graça o calendário do mês em uma cor.,"Tu foto y los otros estilos son Pro. Desbloquea Pro para compartir este, o comparte gratis el calendario del mes sobre un color.","Votre photo et les autres styles sont Pro. Débloquez Pro pour partager celle-ci, ou partagez gratuitement le calendrier du mois sur une couleur.","Dein Foto und die anderen Stile sind Pro. Schalte Pro frei, um diesen zu teilen, oder teile den Kalender des Monats auf einer Farbe kostenlos."
+recapOff,,,Recap is taking a short break. Try again later.,A retrospectiva está em uma pausa rápida. Tente mais tarde.,El resumen está en una breve pausa. Inténtalo más tarde.,La rétrospective fait une courte pause. Réessayez plus tard.,Der Rückblick macht kurz Pause. Versuch es später noch einmal.
+proBenefitRecap,,,"Recaps of 30, 60 and 90 days, or the whole year","Retrospectivas de 30, 60 e 90 dias ou do ano inteiro","Resúmenes de 30, 60 y 90 días, o de todo el año","Rétrospectives de 30, 60 et 90 jours, ou de l’année","Rückblicke auf 30, 60 und 90 Tage oder das ganze Jahr"
+recapYourPeriod,,"On Home, above the month so far: ""Your December"". period is a month name. Keep {period} as is.",Your {period},Seu {period},Tu {period},Votre {period},Dein {period}
+recapToolPeriod,,,Period,Período,Periodo,Période,Zeitraum
+recapToolSport,,,Sport,Esporte,Deporte,Sport,Sport
+recapToolStyle,,,Style,Estilo,Estilo,Style,Stil
+recapToolBackground,,,Background,Fundo,Fondo,Fond,Hintergrund
+recapMake,,,Make my recap,Criar retrospectiva,Crear mi resumen,Créer ma rétrospective,Rückblick erstellen

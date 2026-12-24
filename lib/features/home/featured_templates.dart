@@ -43,18 +43,20 @@ final List<FeaturedCard> featuredCards = [
 ];
 
 /// Home's featured templates: one card centred, its neighbours peeking,
-/// looping, advancing by itself every 5 s; under it page dots and the
-/// centred template's name and what it shows. Tapping the centred card
+/// looping, advancing by itself every 5 s, with page dots under it. No name
+/// there on phones: it took room from the activities (Francisco, 24 Dec
+/// 2026). Tapping the centred card
 /// opens the template (there's no separate button, Francisco 29 Nov 2026);
 /// tapping a neighbour brings it to the centre.
 class FeaturedTemplates extends ConsumerStatefulWidget {
-  const FeaturedTemplates({this.cardWidth, this.centred = false, super.key});
+  const FeaturedTemplates({this.cardWidth, this.named = false, super.key});
 
   /// The centred card's; null: a third of the room, compact.
   final double? cardWidth;
 
-  /// The name under the dots in the middle, not at the start.
-  final bool centred;
+  /// The centred template's name and what it shows, under the dots: only
+  /// where there's room to spare, on an open Duo.
+  final bool named;
 
   /// Time between automatic advances.
   static const advanceEvery = Duration(seconds: 5);
@@ -317,7 +319,7 @@ class _FeaturedTemplatesState extends ConsumerState<FeaturedTemplates>
               builder: (context, index, _) {
                 final current = _cards[index % _cards.length];
                 return Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     const SizedBox(height: AppSpacing.sm),
                     Center(
@@ -326,39 +328,29 @@ class _FeaturedTemplatesState extends ConsumerState<FeaturedTemplates>
                         active: index % _cards.length,
                       ),
                     ),
-                    const SizedBox(height: AppSpacing.sm),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: AppSpacing.page,
+                    if (widget.named) ...[
+                      const SizedBox(height: AppSpacing.sm),
+                      Text(
+                        current.name,
+                        textAlign: TextAlign.center,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppText.section.copyWith(
+                          fontWeight: FontWeight.w700,
+                          fontSize: 20,
+                        ),
                       ),
-                      child: Column(
-                        crossAxisAlignment: widget.centred
-                            ? CrossAxisAlignment.stretch
-                            : CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            current.name,
-                            textAlign: widget.centred ? TextAlign.center : null,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: AppText.section.copyWith(
-                              fontWeight: FontWeight.w700,
-                              fontSize: 20,
-                            ),
-                          ),
-                          Text(
-                            current.what(l10n, isPro: isPro),
-                            textAlign: widget.centred ? TextAlign.center : null,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: AppText.body.copyWith(
-                              fontSize: 13,
-                              color: AppColors.neutral40,
-                            ),
-                          ),
-                        ],
+                      Text(
+                        current.what(l10n, isPro: isPro),
+                        textAlign: TextAlign.center,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppText.body.copyWith(
+                          fontSize: 13,
+                          color: AppColors.neutral40,
+                        ),
                       ),
-                    ),
+                    ],
                   ],
                 );
               },

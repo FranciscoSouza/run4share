@@ -221,7 +221,8 @@ class _VideoShareScreenState extends ConsumerState<VideoShareScreen> {
         width: videoWidth,
         height: height,
         stillAt: stillMoment,
-        activity: activity,
+        activityId: activity.id,
+        activityName: activity.name,
         format: draft.format,
         settings: draft.toJson(),
         tracked: {

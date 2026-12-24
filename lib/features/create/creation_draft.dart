@@ -336,6 +336,7 @@ class ExtraSticker {
 
   /// Anything but no frame is Pro to export.
   bool get framed => kind == ExtraKind.route && frame != RouteFrame.none;
+
   /// How a [ExtraKind.text] looks; null for every other kind.
   final TextLook? look;
 
@@ -377,10 +378,8 @@ class ExtraSticker {
         value: json['value']! as String,
         placement: StickerPlacement.fromJson(json),
         colour: StickerColour.values.asNameMap()[json['colour']],
-        frame:
-            RouteFrame.values.asNameMap()[json['frame']] ?? RouteFrame.none,
-        backing:
-            (json['backing'] as num?)?.toDouble().clamp(-1.0, 1.0) ?? 0.0,
+        frame: RouteFrame.values.asNameMap()[json['frame']] ?? RouteFrame.none,
+        backing: (json['backing'] as num?)?.toDouble().clamp(-1.0, 1.0) ?? 0.0,
         look: json.containsKey('textLook')
             ? TextLook.fromJson(json['textLook'])
             : null,

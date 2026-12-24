@@ -95,7 +95,8 @@ class _MapShareScreenState extends ConsumerState<MapShareScreen> {
         width: videoWidth,
         height: videoHeight,
         stillAt: mapStill(map),
-        activity: activity,
+        activityId: activity.id,
+        activityName: activity.name,
         format: ShareFormat.story,
         settings: map.toJson(),
         tracked: {

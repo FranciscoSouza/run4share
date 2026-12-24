@@ -1441,6 +1441,52 @@ English then Portuguese; `tool/store/frames_to_mp4.swift` encodes them
 where ffmpeg isn't installed (`INSTA_ENCODER`).
 
 
+**Phase 45 status (Recap):** code done on `phase-45-recap` (24 Dec 2026),
+not committed; Francisco approved it on their iPhone (24 Dec 2026). From the
+prototype Francisco approved (`design/recap/index.html`,
+https://claude.ai/artifact/PVnSbjLPuNN4XfEK8K8gSp).
+- Many workouts in one 10 s video or an image, 9:16: `lib/features/recap/`.
+  Six styles (Calendar, Weeks = Months for a year, Fly-through, Bloom,
+  Report, Flashback), all from real routes, with their ends hidden when
+  Settings says so. Opened from "More than one workout" on Create.
+- Free: a month, Calendar, on a colour. The other styles and the user's own
+  photo are Pro, tried by everyone; Share asks. 30, 60, 90 days and the year
+  are Pro and locked: a tap opens the Pro screen, nothing is fetched or shown
+  (Francisco, 24 Dec 2026: Strava's limit, and screenshots). In January the
+  year is the one that just ended.
+- Until this month's third workout the recap is the month before
+  (`recapMonthProvider`, `RecapPeriod.lastMonth`), on Home, Create and the
+  recap screen. No total on Home while older workouts may be missing.
+- Home: `RecapBand` above "Your activities" (Francisco chose option C of
+  three in the prototype, 24 Dec 2026): the month so far, each day filling in
+  with its route. Needs 3 workouts in the month; asks Strava for nothing.
+- Recap screen on phones (Francisco, 24 Dec 2026, from two options): Period,
+  Sport, Style and Background are buttons under the picture and only the open
+  one's choices show; Video | Image is in the app bar. A Duo keeps every row.
+- Home's carousel has no template name under it on phones (Francisco, 24 Dec
+  2026); cards still say it to screen readers, and an open Duo shows it.
+- Create: the workout is one small line under the title (tap to change; the
+  open Duo keeps the card). `RecapCard` plays the month as a big violet card;
+  under 3 workouts it's the small card.
+- Java: Temurin 21 in `~/.local/jdk-21`, set with `flutter config --jdk-dir`
+  (Android Studio was removed to save space). The disk is nearly full: copies
+  of the project for tests must leave out `build` and
+  `.dart_tool/flutter_build`.
+- `StravaSync.loadBackTo` loads a period in pages of 200, once; photo lists
+  aren't asked for what it loaded until the person scrolls that far. Until
+  everything is there no total is shown (`_Load`). Health Connect may hold
+  back what's older than 30 days: the screen offers to allow it.
+- Off switch: Firebase Remote Config `recap_enabled` (created, true), read by
+  `recapEnabledProvider` (`lib/features/remote/`); how to use it is in
+  `docs/firebase.md`. `firebase_remote_config` is pinned to 7.1.0: it must
+  use the same Firebase iOS SDK as the other Firebase packages.
+- My Creations: a recap has no activity (`activityId` null), settings JSON
+  `recap: true` (`recapOf`), so Edit works. NEW `video:recap` at 2.7.0.
+- Before release: Data safety and App Privacy change (`docs/firebase.md`).
+- `tool/preview/recap_preview_test.dart` renders the styles and screens.
+- Running test shards at the same time in one folder breaks the build of
+  sqlite; use a copy of the project per shard.
+
 ## Decisions already taken (do not reopen without asking)
 
 - Clean start: nothing from `~/development/src/run_sharing` (older

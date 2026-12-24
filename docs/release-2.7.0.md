@@ -40,7 +40,9 @@ config --jdk-dir`). Close the project in Xcode first.
 - 24 Dec 2026: App Store: version 2.7.0 made, What's New in five languages,
   automatic release, all users at once; App Privacy published (Device ID:
   App Functionality added). Build 11 submitted: Waiting for Review.
-- Seen on the way, not changed: App Privacy lists only Device ID, Crash,
-  Performance and Other Diagnostic Data, while `docs/firebase.md` also asks
-  for Product Interaction and Coarse Location. Play's Device or other IDs
-  also has the purpose Developer communications. Ask Francisco.
+- 24 Dec 2026: App Privacy completed with Product Interaction and Coarse
+  Location (Analytics, not linked, no tracking), agreed with Francisco.
+- For the next Android release, Play's Data safety: Approximate location
+  isn't ticked (`docs/firebase.md` asks for it), and Device or other IDs has
+  the purpose Developer communications, which the app doesn't do. Not changed
+  now: it could restart the review.
